@@ -412,7 +412,7 @@ class UsersController extends BaseController
             'title' => 'required|min_length[5]',
             'content' => 'required|min_length[20]',
             'category' => 'required',
-            'image' => 'uploaded[image]|max_size[image,2048]|ext_in[image,jpg,jpeg,png,webp]'
+            'image' => 'uploaded[image]|max_size[image,2048]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|ext_in[image,jpg,jpeg,png,webp]'
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
@@ -490,12 +490,18 @@ class UsersController extends BaseController
             'status' => 'pending'
         ];
 
-        if ($this->request->getFile('image')->isValid()) {
-            if (file_exists(FCPATH . 'uploads/articles/' . $article['image'])) {
+        $image = $this->request->getFile('image');
+        if ($image && $image->getError() !== UPLOAD_ERR_NO_FILE) {
+            if (!$this->validate([
+                'image' => 'uploaded[image]|max_size[image,2048]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|ext_in[image,jpg,jpeg,png,webp]'
+            ])) {
+                return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+            }
+
+            if (!empty($article['image']) && file_exists(FCPATH . 'uploads/articles/' . $article['image'])) {
                 unlink(FCPATH . 'uploads/articles/' . $article['image']);
             }
 
-            $image = $this->request->getFile('image');
             $imageName = $image->getRandomName();
             $image->move(FCPATH . 'uploads/articles', $imageName);
             $data['image'] = $imageName;

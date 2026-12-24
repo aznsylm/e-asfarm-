@@ -174,12 +174,24 @@ class MonitoringController extends BaseController
         return view('admin/monitoring/remaja', $data);
     }
 
+    private function canAccessMonitoring(?array $monitoring): bool
+    {
+        if (!$monitoring || empty($monitoring['user_id'])) {
+            return false;
+        }
+        if (session()->get('role') === 'superadmin') {
+            return true;
+        }
+        $user = $this->userModel->find($monitoring['user_id']);
+        return $user && (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+    }
+
     public function riwayat($monitoringId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
         }
 
@@ -548,8 +560,8 @@ class MonitoringController extends BaseController
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
         }
 
@@ -570,6 +582,12 @@ class MonitoringController extends BaseController
 
     public function updateMaster($monitoringId)
     {
+        $monitoring = $this->monitoringModel->find($monitoringId);
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
+        }
+
         $db = \Config\Database::connect();
         $db->transStart();
 
@@ -625,6 +643,10 @@ class MonitoringController extends BaseController
         }
 
         $monitoringId = $kunjungan['monitoring_id'];
+        if (!$this->canAccessMonitoring($this->monitoringModel->find($monitoringId))) {
+            session()->setFlashdata('error', 'Akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
+        }
         $db = \Config\Database::connect();
         $db->transStart();
 
@@ -702,6 +724,10 @@ class MonitoringController extends BaseController
         }
 
         $monitoringId = $kunjungan['monitoring_id'];
+        if (!$this->canAccessMonitoring($this->monitoringModel->find($monitoringId))) {
+            session()->setFlashdata('error', 'Akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
+        }
 
         if ($this->kunjunganModel->delete($kunjunganId)) {
             session()->setFlashdata('success', 'Data kunjungan berhasil dihapus');
@@ -714,6 +740,11 @@ class MonitoringController extends BaseController
 
     public function deleteMonitoring($monitoringId)
     {
+        if (!$this->canAccessMonitoring($this->monitoringModel->find($monitoringId))) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
+        }
+
         if ($this->monitoringModel->delete($monitoringId)) {
             session()->setFlashdata('success', 'Data monitoring berhasil dihapus');
         } else {

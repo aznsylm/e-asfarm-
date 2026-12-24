@@ -40,14 +40,14 @@ class Filters extends BaseConfig
     public array $globals = [
         'before' => [
             'session_timeout',
+            'csrf',
             // 'honeypot',
-            // 'csrf',
             // 'invalidchars',
         ],
         'after' => [
             'toolbar',
+            'secureheaders',
             // 'honeypot',
-            // 'secureheaders',
         ],
     ];
 

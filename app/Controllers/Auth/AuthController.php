@@ -54,6 +54,7 @@ class AuthController extends BaseController
         // Cek SuperAdmin dari .env dulu (dengan hash verification)
         if ($emailOrPhone === env('SUPERADMIN_EMAIL') && password_verify($password, env('SUPERADMIN_PASSWORD'))) {
             $this->loginAttemptModel->resetAttempts($emailOrPhone, $ipAddress);
+            session()->regenerate(true);
             session()->set([
                 'user_id' => 0,
                 'username' => env('SUPERADMIN_USERNAME'),
@@ -75,6 +76,7 @@ class AuthController extends BaseController
 
         if ($user && password_verify($password, $user['password'])) {
             $this->loginAttemptModel->resetAttempts($emailOrPhone, $ipAddress);
+            session()->regenerate(true);
             session()->set([
                 'user_id' => $user['id'],
                 'username' => $user['username'],

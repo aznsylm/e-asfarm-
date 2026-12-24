@@ -279,12 +279,24 @@ class MonitoringRemajaController extends BaseController
         }
     }
 
+    private function canAccessMonitoring(?array $monitoring): bool
+    {
+        if (!$monitoring || empty($monitoring['user_id'])) {
+            return false;
+        }
+        if (session()->get('role') === 'superadmin') {
+            return true;
+        }
+        $user = $this->userModel->find($monitoring['user_id']);
+        return $user && (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+    }
+
     public function riwayat($monitoringId)
     {
         $monitoring = $this->monitoringRemajaModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/remaja'));
         }
 
@@ -420,8 +432,8 @@ class MonitoringRemajaController extends BaseController
     {
         $monitoring = $this->monitoringRemajaModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/remaja'));
         }
 
@@ -438,6 +450,12 @@ class MonitoringRemajaController extends BaseController
 
     public function updateMaster($monitoringId)
     {
+        $monitoring = $this->monitoringRemajaModel->find($monitoringId);
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/remaja'));
+        }
+
         $db = \Config\Database::connect();
         $db->transStart();
 
@@ -471,6 +489,11 @@ class MonitoringRemajaController extends BaseController
 
     public function deleteMonitoring($monitoringId)
     {
+        if (!$this->canAccessMonitoring($this->monitoringRemajaModel->find($monitoringId))) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/remaja'));
+        }
+
         if ($this->monitoringRemajaModel->delete($monitoringId)) {
             session()->setFlashdata('success', 'Data monitoring berhasil dihapus');
         } else {
@@ -484,8 +507,8 @@ class MonitoringRemajaController extends BaseController
     {
         $monitoring = $this->monitoringRemajaModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/remaja'));
         }
 
@@ -528,6 +551,10 @@ class MonitoringRemajaController extends BaseController
         }
 
         $monitoringId = $kunjungan['monitoring_id'];
+        if (!$this->canAccessMonitoring($this->monitoringRemajaModel->find($monitoringId))) {
+            session()->setFlashdata('error', 'Akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/remaja'));
+        }
         $db = \Config\Database::connect();
         $db->transStart();
 
@@ -604,6 +631,10 @@ class MonitoringRemajaController extends BaseController
         }
 
         $monitoringId = $kunjungan['monitoring_id'];
+        if (!$this->canAccessMonitoring($this->monitoringRemajaModel->find($monitoringId))) {
+            session()->setFlashdata('error', 'Akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/remaja'));
+        }
 
         if ($this->kunjunganModel->delete($kunjunganId)) {
             session()->setFlashdata('success', 'Data kunjungan berhasil dihapus');

@@ -455,9 +455,15 @@ class Dashboard extends BaseController
         $userRole = session()->get('role') ?? 'admin';
         $targetUser = $this->userModel->find($id);
 
-        // Admin can only edit 'pengguna'
-        if ($userRole === 'admin' && $targetUser['role'] !== 'pengguna') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Anda tidak memiliki akses untuk mengubah user ini']);
+        if (!$targetUser) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Pengguna tidak ditemukan']);
+        }
+
+        // Admin can only edit 'pengguna' in their own padukuhan
+        if ($userRole === 'admin') {
+            if ($targetUser['role'] !== 'pengguna' || (int)$targetUser['padukuhan_id'] !== (int)session()->get('padukuhan_id')) {
+                return $this->response->setJSON(['success' => false, 'message' => 'Anda tidak memiliki akses untuk mengubah user ini']);
+            }
         }
 
         // Cannot change role to superadmin
@@ -475,11 +481,15 @@ class Dashboard extends BaseController
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
 
+        $padukuhanId = $userRole === 'admin'
+            ? session()->get('padukuhan_id')
+            : $this->request->getPost('padukuhan_id');
+
         $data = [
             'username' => $this->request->getPost('username'),
             'email' => $this->request->getPost('email'),
             'phone_number' => $this->request->getPost('phone_number'),
-            'padukuhan_id' => $this->request->getPost('padukuhan_id')
+            'padukuhan_id' => $padukuhanId
         ];
 
         // SuperAdmin can change role
@@ -507,6 +517,10 @@ class Dashboard extends BaseController
         $currentUserId = session()->get('user_id') ?? auth()->id();
         $targetUser = $this->userModel->find($id);
 
+        if (!$targetUser) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Pengguna tidak ditemukan']);
+        }
+
         // Cannot delete yourself
         if ($id == $currentUserId) {
             return $this->response->setJSON(['success' => false, 'message' => 'Anda tidak dapat menghapus akun sendiri']);
@@ -517,8 +531,8 @@ class Dashboard extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Akun SuperAdmin tidak dapat dihapus']);
         }
 
-        // Admin can only delete 'pengguna'
-        if ($userRole === 'admin' && $targetUser['role'] !== 'pengguna') {
+        // Admin can only delete 'pengguna' in their own padukuhan
+        if ($userRole === 'admin' && ($targetUser['role'] !== 'pengguna' || (int)$targetUser['padukuhan_id'] !== (int)session()->get('padukuhan_id'))) {
             return $this->response->setJSON(['success' => false, 'message' => 'Anda tidak memiliki akses untuk menghapus user ini']);
         }
 
@@ -542,7 +556,7 @@ class Dashboard extends BaseController
         if (!$this->validate([
             'title' => 'required|min_length[5]',
             'content' => 'required|min_length[20]',
-            'image' => 'uploaded[image]|max_size[image,2048]|is_image[image]'
+            'image' => 'uploaded[image]|max_size[image,2048]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|ext_in[image,jpg,jpeg,png,webp]'
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
@@ -638,12 +652,18 @@ class Dashboard extends BaseController
             'category' => $firstCategory['name']
         ];
 
-        if ($this->request->getFile('image')->isValid()) {
-            if ($article && file_exists(FCPATH . 'uploads/articles/' . $article['image'])) {
+        $image = $this->request->getFile('image');
+        if ($image && $image->getError() !== UPLOAD_ERR_NO_FILE) {
+            if (!$this->validate([
+                'image' => 'uploaded[image]|max_size[image,2048]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|ext_in[image,jpg,jpeg,png,webp]'
+            ])) {
+                return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+            }
+
+            if ($article && !empty($article['image']) && file_exists(FCPATH . 'uploads/articles/' . $article['image'])) {
                 unlink(FCPATH . 'uploads/articles/' . $article['image']);
             }
 
-            $image = $this->request->getFile('image');
             $imageName = $image->getRandomName();
             $image->move(FCPATH . 'uploads/articles', $imageName);
             $data['image'] = $imageName;
@@ -861,7 +881,7 @@ class Dashboard extends BaseController
         if (!$this->validate([
             'title' => 'required|min_length[5]',
             'link_drive' => 'required|valid_url',
-            'thumbnail' => 'uploaded[thumbnail]|max_size[thumbnail,2048]|is_image[thumbnail]'
+            'thumbnail' => 'uploaded[thumbnail]|max_size[thumbnail,2048]|is_image[thumbnail]|mime_in[thumbnail,image/jpg,image/jpeg,image/png,image/webp]|ext_in[thumbnail,jpg,jpeg,png,webp]'
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
@@ -914,13 +934,19 @@ class Dashboard extends BaseController
             'link_drive' => $this->request->getPost('link_drive')
         ];
 
-        if ($this->request->getFile('thumbnail')->isValid()) {
+        $thumbnail = $this->request->getFile('thumbnail');
+        if ($thumbnail && $thumbnail->getError() !== UPLOAD_ERR_NO_FILE) {
+            if (!$this->validate([
+                'thumbnail' => 'uploaded[thumbnail]|max_size[thumbnail,2048]|is_image[thumbnail]|mime_in[thumbnail,image/jpg,image/jpeg,image/png,image/webp]|ext_in[thumbnail,jpg,jpeg,png,webp]'
+            ])) {
+                return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+            }
+
             $poster = $this->posterModel->find($id);
-            if ($poster && file_exists(FCPATH . 'uploads/posters/' . $poster['thumbnail'])) {
+            if ($poster && !empty($poster['thumbnail']) && file_exists(FCPATH . 'uploads/posters/' . $poster['thumbnail'])) {
                 unlink(FCPATH . 'uploads/posters/' . $poster['thumbnail']);
             }
 
-            $thumbnail = $this->request->getFile('thumbnail');
             $thumbnailName = $thumbnail->getRandomName();
             $thumbnail->move(FCPATH . 'uploads/posters', $thumbnailName);
             $data['thumbnail'] = $thumbnailName;

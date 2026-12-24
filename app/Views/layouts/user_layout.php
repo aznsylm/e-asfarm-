@@ -3,6 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-name" content="<?= csrf_token() ?>">
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
     <title><?= $title ?? 'Dashboard' ?> - E-Asfarm</title>
     <link rel="shortcut icon" type="image/png" href="<?= base_url('assets/images/logos/E-Asfarm-Logo.png'); ?>" />
     
@@ -176,6 +178,39 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script>
+(function() {
+    var csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    var csrfName = document.querySelector('meta[name="csrf-name"]')?.content || '';
+    if (window.jQuery && csrfToken) {
+        $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': csrfToken } });
+    }
+    if (window.fetch && csrfToken) {
+        var origFetch = window.fetch;
+        window.fetch = function(input, init) {
+            init = init || {};
+            var method = (init.method || 'GET').toUpperCase();
+            if (method !== 'GET' && method !== 'HEAD') {
+                init.headers = new Headers(init.headers || {});
+                if (!init.headers.has('X-CSRF-TOKEN')) {
+                    init.headers.set('X-CSRF-TOKEN', csrfToken);
+                }
+            }
+            return origFetch(input, init);
+        };
+    }
+    document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (form && form.method && form.method.toLowerCase() === 'post' && csrfName && !form.querySelector('input[name="' + csrfName + '"]')) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = csrfName;
+            input.value = csrfToken;
+            form.appendChild(input);
+        }
+    }, true);
+})();
+</script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

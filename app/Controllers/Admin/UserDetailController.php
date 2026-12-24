@@ -31,6 +31,17 @@ use App\Models\MonitoringRemaja\KunjunganRemajaSwamedikasModel;
 
 class UserDetailController extends BaseController
 {
+    private function canAccessUser(?array $user): bool
+    {
+        if (!$user) {
+            return false;
+        }
+        if (session()->get('role') === 'superadmin') {
+            return true;
+        }
+        return (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+    }
+
     public function index($userId)
     {
         $userModel = new UserModel();
@@ -38,8 +49,8 @@ class UserDetailController extends BaseController
         
         // Get user data
         $user = $userModel->find($userId);
-        if (!$user) {
-            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan');
+        if (!$this->canAccessUser($user)) {
+            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan atau akses ditolak');
         }
         
         // Get padukuhan
@@ -145,8 +156,8 @@ class UserDetailController extends BaseController
         $padukuhanModel = new PadukuhanModel();
         
         $user = $userModel->find($userId);
-        if (!$user) {
-            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan');
+        if (!$this->canAccessUser($user)) {
+            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan atau akses ditolak');
         }
         
         $padukuhan = $user['padukuhan_id'] ? $padukuhanModel->find($user['padukuhan_id']) : null;
@@ -178,8 +189,8 @@ class UserDetailController extends BaseController
         $padukuhanModel = new PadukuhanModel();
         
         $user = $userModel->find($userId);
-        if (!$user) {
-            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan');
+        if (!$this->canAccessUser($user)) {
+            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan atau akses ditolak');
         }
         
         $padukuhan = $user['padukuhan_id'] ? $padukuhanModel->find($user['padukuhan_id']) : null;
@@ -417,15 +428,15 @@ class UserDetailController extends BaseController
 
     public function exportAllCategoriesPdf($userId)
     {
+        $userModel = new UserModel();
+        $user = $userModel->find($userId);
+        if (!$this->canAccessUser($user)) {
+            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan atau akses ditolak');
+        }
+
         $db = \Config\Database::connect();
         $query = $db->query("SELECT u.username, u.phone_number, p.nama_padukuhan FROM users u LEFT JOIN padukuhan p ON p.id = u.padukuhan_id WHERE u.id = ?", [$userId]);
         $adminInfo = $query->getRowArray();
-        
-        $userModel = new UserModel();
-        $user = $userModel->find($userId);
-        if (!$user) {
-            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan');
-        }
         
         // IBU HAMIL
         $dataIbuHamil = null;
@@ -490,15 +501,15 @@ class UserDetailController extends BaseController
 
     public function exportAllCategoriesExcel($userId)
     {
+        $userModel = new UserModel();
+        $user = $userModel->find($userId);
+        if (!$this->canAccessUser($user)) {
+            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan atau akses ditolak');
+        }
+
         $db = \Config\Database::connect();
         $query = $db->query("SELECT u.username, u.phone_number, p.nama_padukuhan FROM users u LEFT JOIN padukuhan p ON p.id = u.padukuhan_id WHERE u.id = ?", [$userId]);
         $adminInfo = $query->getRowArray();
-        
-        $userModel = new UserModel();
-        $user = $userModel->find($userId);
-        if (!$user) {
-            return redirect()->to('/admin/dashboard')->with('error', 'User tidak ditemukan');
-        }
         
         // IBU HAMIL
         $dataIbuHamil = null;

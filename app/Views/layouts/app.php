@@ -6,6 +6,8 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-name" content="<?= csrf_token() ?>" />
+    <meta name="csrf-token" content="<?= csrf_hash() ?>" />
 
     <!-- Favicon icon-->
     <link rel="shortcut icon" type="image/png" href="<?= base_url('assets/images/logos/E-Asfarm-Logo.png'); ?>" />
@@ -28,7 +30,7 @@
     <?= $this->renderSection('head') ?>
 
     <!-- Tabler Icons -->
-    <link rel="stylesheet" href="<?= base_url('assets/fonts/tabler-icon/tabler-icons.min.css'); ?>" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
 
     <!-- Font Awesome untuk icon WhatsApp -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
@@ -387,11 +389,10 @@
         </form>
     </div>
 
-    <script src="<?= base_url('assets/js/vendor.min.js'); ?>"></script>
     <!-- Import Js Files -->
     <script src="<?= base_url('assets/js/vendor.min.js'); ?>"></script>
-    <script src="<?= base_url('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js'); ?>"></script>
-    <script src="<?= base_url('assets/libs/simplebar/dist/simplebar.min.js'); ?>"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simplebar@6.2.7/dist/simplebar.min.js"></script>
     <script src="<?= base_url('assets/js/theme/app.init.js'); ?>"></script>
     <script src="<?= base_url('assets/js/theme/theme.js'); ?>"></script>
     <script src="<?= base_url('assets/js/theme/app.min.js'); ?>"></script>
@@ -632,6 +633,40 @@
         });
     </script>
 
+
+    <script>
+    (function() {
+        var csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        var csrfName = document.querySelector('meta[name="csrf-name"]')?.content || '';
+        if (window.jQuery && csrfToken) {
+            $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': csrfToken } });
+        }
+        if (window.fetch && csrfToken) {
+            var origFetch = window.fetch;
+            window.fetch = function(input, init) {
+                init = init || {};
+                var method = (init.method || 'GET').toUpperCase();
+                if (method !== 'GET' && method !== 'HEAD') {
+                    init.headers = new Headers(init.headers || {});
+                    if (!init.headers.has('X-CSRF-TOKEN')) {
+                        init.headers.set('X-CSRF-TOKEN', csrfToken);
+                    }
+                }
+                return origFetch(input, init);
+            };
+        }
+        document.addEventListener('submit', function(e) {
+            var form = e.target;
+            if (form && form.method && form.method.toLowerCase() === 'post' && csrfName && !form.querySelector('input[name="' + csrfName + '"]')) {
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = csrfName;
+                input.value = csrfToken;
+                form.appendChild(input);
+            }
+        }, true);
+    })();
+    </script>
 
 </body>
 

@@ -283,11 +283,23 @@ class MonitoringBalitaController extends BaseController
         }
     }
 
+    private function canAccessMonitoring(?array $monitoring): bool
+    {
+        if (!$monitoring || empty($monitoring['user_id'])) {
+            return false;
+        }
+        if (session()->get('role') === 'superadmin') {
+            return true;
+        }
+        $user = $this->userModel->find($monitoring['user_id']);
+        return $user && (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+    }
+
     public function riwayat($monitoringId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
-        if (!$monitoring) {
-            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
@@ -432,8 +444,8 @@ class MonitoringBalitaController extends BaseController
     public function editMaster($monitoringId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
-        if (!$monitoring) {
-            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
@@ -452,8 +464,8 @@ class MonitoringBalitaController extends BaseController
     public function updateMaster($monitoringId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
-        if (!$monitoring) {
-            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
@@ -471,8 +483,8 @@ class MonitoringBalitaController extends BaseController
     public function deleteMonitoring($monitoringId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
-        if (!$monitoring) {
-            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
         }
 
         $this->monitoringModel->delete($monitoringId);
@@ -482,8 +494,8 @@ class MonitoringBalitaController extends BaseController
     public function editKunjungan($monitoringId, $kunjunganId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
-        if (!$monitoring) {
-            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
@@ -526,6 +538,9 @@ class MonitoringBalitaController extends BaseController
         }
 
         $monitoringId = $kunjungan['monitoring_balita_id'];
+        if (!$this->canAccessMonitoring($this->monitoringModel->find($monitoringId))) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Akses ditolak');
+        }
         $db = \Config\Database::connect();
         $db->transStart();
 
@@ -618,6 +633,9 @@ class MonitoringBalitaController extends BaseController
         }
 
         $monitoringId = $kunjungan['monitoring_balita_id'];
+        if (!$this->canAccessMonitoring($this->monitoringModel->find($monitoringId))) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Akses ditolak');
+        }
         $this->kunjunganModel->delete($kunjunganId);
 
         return redirect()->to('/admin/monitoring/balita/riwayat/' . $monitoringId)->with('success', 'Data kunjungan berhasil dihapus');

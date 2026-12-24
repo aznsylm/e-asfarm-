@@ -60,19 +60,57 @@ $imgPath = file_exists(FCPATH.'uploads/articles/'.$artikel['image']) ? 'uploads/
                         <div class="card-body p-4 text-gray article-content">
                             <?php
                             $content = $artikel['content'] ?? $artikel['body'] ?? '';
-                            $content = str_replace('contenteditable="true"', '', $content);
-                            $content = str_replace('data-gramm="false"', '', $content);
                             $content = strip_tags($content, '<p><strong><em><u><a><ol><ul><li><br><h1><h2><h3><h4><h5><h6><img><blockquote><pre><code>');
-                            echo $content;
+                            if (trim($content) !== '' && class_exists('DOMDocument')) {
+                                $dom = new \DOMDocument('1.0', 'UTF-8');
+                                libxml_use_internal_errors(true);
+                                $dom->loadHTML('<?xml encoding="utf-8" ?><div>' . $content . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+                                libxml_clear_errors();
+                                $allowedAttrs = [
+                                    'a' => ['href', 'title', 'target', 'rel'],
+                                    'img' => ['src', 'alt', 'title', 'width', 'height'],
+                                ];
+                                foreach ($dom->getElementsByTagName('*') as $node) {
+                                    $tag = strtolower($node->nodeName);
+                                    $allowed = $allowedAttrs[$tag] ?? [];
+                                    if ($node->hasAttributes()) {
+                                        $toRemove = [];
+                                        foreach ($node->attributes as $attr) {
+                                            $name = strtolower($attr->nodeName);
+                                            $val = trim($attr->nodeValue);
+                                            if (!in_array($name, $allowed, true)) {
+                                                $toRemove[] = $attr->nodeName;
+                                            } elseif (in_array($name, ['href', 'src'], true) && preg_match('/^\s*(javascript|vbscript|data):/i', $val)) {
+                                                $toRemove[] = $attr->nodeName;
+                                            }
+                                        }
+                                        foreach ($toRemove as $attrName) {
+                                            $node->removeAttribute($attrName);
+                                        }
+                                    }
+                                    if ($tag === 'a' && $node->getAttribute('target') === '_blank') {
+                                        $node->setAttribute('rel', 'noopener noreferrer');
+                                    }
+                                }
+                                $wrapper = $dom->getElementsByTagName('div')->item(0);
+                                $sanitized = '';
+                                if ($wrapper) {
+                                    foreach ($wrapper->childNodes as $child) {
+                                        $sanitized .= $dom->saveHTML($child);
+                                    }
+                                }
+                                echo $sanitized;
+                            } else {
+                                echo esc($content);
+                            }
                             ?>
                         </div>
                     </div>
                     
-                    <!-- Button Edit/Hapus -->
-                    <?php if (isset(auth()->user()->id) && $artikel['author_id'] == auth()->user()->id) : ?>
+                    <!-- Button Kelola Artikel -->
+                    <?php if (session()->get('logged_in') && (int)$artikel['author_id'] === (int)session()->get('user_id')) : ?>
                         <div class="mt-3">
-                            <a href="<?= route_to('artikel.hapus', $artikel['id']); ?>" class="btn btn-danger me-2" onclick="return confirm('Yakin ingin menghapus artikel ini?')">Hapus</a>
-                            <a href="<?= route_to('artikel.edit', $artikel['id']); ?>" class="btn btn-warning">Edit</a>
+                            <a href="<?= base_url('pengguna/artikel-saya'); ?>" class="btn btn-warning">Kelola Artikel Saya</a>
                         </div>
                     <?php endif; ?>
                 </div>

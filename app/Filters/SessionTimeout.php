@@ -10,20 +10,20 @@ class SessionTimeout implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
-        // Cek apakah user sudah login
-        if (!auth()->loggedIn()) {
+        $session = session();
+
+        // Cek apakah user sudah login (custom session auth)
+        if (!$session->get('logged_in')) {
             return;
         }
 
-        $session = session();
         $lastActivity = $session->get('last_activity');
-        $timeout = 1800; // 30 menit dalam detik
+        $timeout = (int) (env('app.sessionTimeout') ?: 1800); // default 30 menit
 
         // Jika last_activity ada dan sudah timeout
         if ($lastActivity && (time() - $lastActivity > $timeout)) {
-            auth()->logout();
             $session->destroy();
-            return redirect()->to('/login')->with('error', 'Sesi Anda telah berakhir karena tidak ada aktivitas selama 30 menit. Silakan login kembali.');
+            return redirect()->to('/login')->with('error', 'Sesi Anda telah berakhir karena tidak ada aktivitas. Silakan login kembali.');
         }
 
         // Update last activity time

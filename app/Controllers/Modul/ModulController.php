@@ -77,7 +77,7 @@ class ModulController extends BaseController
         if (!$this->validate([
             'title' => 'required|min_length[5]',
             'link_drive' => 'required|valid_url',
-            'thumbnail' => 'uploaded[thumbnail]|max_size[thumbnail,2048]|is_image[thumbnail]'
+            'thumbnail' => 'uploaded[thumbnail]|max_size[thumbnail,2048]|is_image[thumbnail]|mime_in[thumbnail,image/jpg,image/jpeg,image/png,image/webp]|ext_in[thumbnail,jpg,jpeg,png,webp]'
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
@@ -130,13 +130,19 @@ class ModulController extends BaseController
             'link_drive' => $this->request->getPost('link_drive')
         ];
 
-        if ($this->request->getFile('thumbnail')->isValid()) {
+        $thumbnail = $this->request->getFile('thumbnail');
+        if ($thumbnail && $thumbnail->getError() !== UPLOAD_ERR_NO_FILE) {
+            if (!$this->validate([
+                'thumbnail' => 'uploaded[thumbnail]|max_size[thumbnail,2048]|is_image[thumbnail]|mime_in[thumbnail,image/jpg,image/jpeg,image/png,image/webp]|ext_in[thumbnail,jpg,jpeg,png,webp]'
+            ])) {
+                return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+            }
+
             $modul = $this->modulModel->find($id);
-            if ($modul && file_exists(FCPATH . 'uploads/moduls/' . $modul['thumbnail'])) {
+            if ($modul && !empty($modul['thumbnail']) && file_exists(FCPATH . 'uploads/moduls/' . $modul['thumbnail'])) {
                 unlink(FCPATH . 'uploads/moduls/' . $modul['thumbnail']);
             }
 
-            $thumbnail = $this->request->getFile('thumbnail');
             $thumbnailName = $thumbnail->getRandomName();
             $thumbnail->move(FCPATH . 'uploads/moduls', $thumbnailName);
             $data['thumbnail'] = $thumbnailName;

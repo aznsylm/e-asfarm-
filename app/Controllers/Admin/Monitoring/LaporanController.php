@@ -31,7 +31,7 @@ class LaporanController extends BaseController
 
     private function getAdminInfo()
     {
-        $userId = session()->get('id');
+        $userId = session()->get('user_id') ?? session()->get('id');
         $db = \Config\Database::connect();
         
         // Raw query untuk memastikan data terambil
@@ -468,8 +468,42 @@ class LaporanController extends BaseController
         $dompdf->stream($filename, ['Attachment' => true]);
     }
 
+    private function authorizeDetailAccess(string $tab, $id): bool
+    {
+        $role = session()->get('role');
+        if ($role === 'superadmin') {
+            return true;
+        }
+
+        $record = null;
+        if ($tab === 'ibu-hamil') {
+            $record = $this->monitoringModel->find($id);
+        } elseif ($tab === 'balita') {
+            $record = $this->balitaModel->find($id);
+        } elseif ($tab === 'remaja') {
+            $record = $this->remajaModel->find($id);
+        }
+
+        if (!$record || empty($record['user_id'])) {
+            return false;
+        }
+
+        if ($role === 'admin') {
+            $userModel = new \App\Models\UserModel();
+            $patient = $userModel->find($record['user_id']);
+            return $patient && (int)$patient['padukuhan_id'] === (int)session()->get('padukuhan_id');
+        }
+
+        // Regular pengguna can only export their own monitoring record
+        return (int)$record['user_id'] === (int)session()->get('user_id');
+    }
+
     public function exportDetailExcel($tab, $id)
     {
+        if (!$this->authorizeDetailAccess($tab, $id)) {
+            return $this->response->setStatusCode(403)->setBody('Akses ditolak');
+        }
+
         $adminInfo = $this->getAdminInfo();
         extract($adminInfo);
         
@@ -824,6 +858,10 @@ class LaporanController extends BaseController
 
     public function exportDetailPdf($tab, $id)
     {
+        if (!$this->authorizeDetailAccess($tab, $id)) {
+            return $this->response->setStatusCode(403)->setBody('Akses ditolak');
+        }
+
         $adminInfo = $this->getAdminInfo();
         extract($adminInfo);
         

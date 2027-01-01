@@ -1,8 +1,23 @@
-<!-- Floating WhatsApp Consultation Trigger -->
-<button type="button" class="wa-fab" data-open-wa aria-label="Konsultasi pakar via WhatsApp">
+<?php
+$waAdminPhone = '6285839719974';
+$waAdminText  = "Assalamualaikum / Halo Admin E-Asfarm,\n\n"
+    . "Saya ingin menghubungi Admin terkait layanan dan informasi pada platform E-Asfarm.\n"
+    . "Nama: \n"
+    . "Keperluan / Pertanyaan: \n\n"
+    . "Terima kasih atas bantuannya.";
+$waAdminUrl   = 'https://wa.me/' . $waAdminPhone . '?text=' . rawurlencode($waAdminText);
+?>
+
+<!-- Floating WhatsApp Direct Admin Trigger -->
+<a href="<?= esc($waAdminUrl) ?>"
+   target="_blank"
+   rel="noopener noreferrer"
+   class="wa-fab"
+   aria-label="Hubungi Admin E-Asfarm via WhatsApp">
+  <span class="wa-fab-pulse" aria-hidden="true"></span>
   <i class="bi bi-whatsapp"></i>
-  <span class="wa-fab-label">Konsultasi Pakar</span>
-</button>
+  <span class="wa-fab-label">Hubungi Admin</span>
+</a>
 
 <!-- WhatsApp 4-Step Consultation Modal -->
 <div class="wa-backdrop" id="waBackdrop" role="dialog" aria-modal="true" aria-labelledby="waModalTitle">

@@ -24,6 +24,21 @@ class PesertaController extends BaseController
 {
     public function index()
     {
+        return $this->renderPesertaPage('jadwal');
+    }
+
+    public function rekapKuis()
+    {
+        return $this->renderPesertaPage('rekap');
+    }
+
+    public function pantauAnak()
+    {
+        return $this->renderPesertaPage('pantau');
+    }
+
+    private function renderPesertaPage(string $activeSection)
+    {
         $userId    = (int) session()->get('user_id');
         $ortuModel = new ProfilOrangTuaModel();
         $anakModel = new ProfilAnakModel();
@@ -44,32 +59,50 @@ class PesertaController extends BaseController
         $kurikulumService = new KurikulumService();
         $ringkasan        = $kurikulumService->getRingkasanKurikulum((int) $ortu['id']);
 
-        $anakList = $anakModel->where('orang_tua_id', (int) $ortu['id'])
-            ->orderBy('anak_utama', 'DESC')
-            ->orderBy('id', 'ASC')
-            ->findAll();
+        $anakList           = [];
+        $riwayatTkb         = [];
+        $riwayatSwamedikasi = [];
+        $opsiForm           = [];
+        $apotekerList       = [];
 
-        $riwayatTkb = (new CatatanTumbuhKembangModel())
-            ->where('anak_id', (int) $anak['id'])
-            ->orderBy('tanggal_pengukuran', 'DESC')
-            ->findAll();
+        if ($activeSection === 'pantau') {
+            $anakList = $anakModel->where('orang_tua_id', (int) $ortu['id'])
+                ->orderBy('anak_utama', 'DESC')
+                ->orderBy('id', 'ASC')
+                ->findAll();
 
-        $riwayatSwamedikasi = (new CatatanSwamedikasiModel())
-            ->where('anak_id', (int) $anak['id'])
-            ->orderBy('tanggal_pencatatan', 'DESC')
-            ->orderBy('id', 'DESC')
-            ->findAll();
+            $riwayatTkb = (new CatatanTumbuhKembangModel())
+                ->where('anak_id', (int) $anak['id'])
+                ->orderBy('tanggal_pengukuran', 'DESC')
+                ->findAll();
+
+            $riwayatSwamedikasi = (new CatatanSwamedikasiModel())
+                ->where('anak_id', (int) $anak['id'])
+                ->orderBy('tanggal_pencatatan', 'DESC')
+                ->orderBy('id', 'DESC')
+                ->findAll();
+
+            $opsiForm     = (new OpsiFormulirModel())->getAllGrouped(true);
+            $apotekerList = (new WhatsappService())->getDaftarApoteker();
+        }
 
         $user          = (new UserModel())->find($userId);
         $padukuhanNama = null;
         if (! empty($user['padukuhan_id'])) {
-            $pad = (new PadukuhanModel())->find((int) $user['padukuhan_id']);
+            $pad           = (new PadukuhanModel())->find((int) $user['padukuhan_id']);
             $padukuhanNama = $pad['nama_padukuhan'] ?? null;
         }
 
+        $meta = match ($activeSection) {
+            'rekap'  => ['title' => 'Rekap Kuis', 'breadcrumb' => 'Kelas Orang Tua · Rekap Kuis'],
+            'pantau' => ['title' => 'Pantau Anak & Obat', 'breadcrumb' => 'Kelas Orang Tua · Pantau Anak'],
+            default  => ['title' => 'Jadwal Belajar', 'breadcrumb' => 'Kelas Orang Tua · Jadwal Belajar'],
+        };
+
         return view('kelas_orang_tua/peserta/dashboard', [
-            'title'              => 'Kelas Orang Tua',
-            'breadcrumb'         => 'Kelas Orang Tua',
+            'title'              => $meta['title'],
+            'breadcrumb'         => $meta['breadcrumb'],
+            'activeSection'      => $activeSection,
             'ortu'               => $ortu,
             'anak'               => $anak,
             'anakList'           => $anakList,
@@ -79,8 +112,8 @@ class PesertaController extends BaseController
             'ringkasan'          => $ringkasan,
             'riwayatTkb'         => $riwayatTkb,
             'riwayatSwamedikasi' => $riwayatSwamedikasi,
-            'opsiForm'           => (new OpsiFormulirModel())->getAllGrouped(true),
-            'apotekerList'       => (new WhatsappService())->getDaftarApoteker(),
+            'opsiForm'           => $opsiForm,
+            'apotekerList'       => $apotekerList,
         ]);
     }
 
@@ -383,7 +416,9 @@ class PesertaController extends BaseController
         $anak = (new ProfilAnakModel())->getAnakUtama((int) $ortu['id']);
         $pdf  = (new SertifikatService())->renderSertifikatPdf($sertifikat, $ortu, $anak);
 
-        $filename = 'Sertifikat_' . preg_replace('/[^A-Za-z0-9\-_]/', '_', $sertifikat['nomor_sertifikat']) . '.pdf';
+        $safeNama = preg_replace('/[^A-Za-z0-9]+/', '_', trim((string) ($ortu['nama_ortu'] ?? 'Peserta')));
+        $safeNama = trim((string) $safeNama, '_') ?: 'Peserta';
+        $filename = 'Sertifikat_Kelas_Orang_Tua_' . $safeNama . '.pdf';
         return $this->response
             ->setHeader('Content-Type', 'application/pdf')
             ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')

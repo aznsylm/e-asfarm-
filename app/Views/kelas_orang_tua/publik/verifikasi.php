@@ -6,10 +6,13 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-    'pageKicker'  => 'Kelas Orang Tua',
-    'pageHeading' => 'Verifikasi Sertifikat',
-    'pageDesc'    => 'Pengecekan keaslian sertifikat kelulusan program Kelas Orang Tua E-Asfarm.',
-    'breadcrumbs' => [
+    'headerVariant' => 'navy-feature',
+    'headerIcon'    => 'bi-patch-check-fill',
+    'pageKicker'    => 'Validasi Dokumen Resmi',
+    'pageHeading'   => 'Verifikasi Sertifikat',
+    'pageDesc'      => 'Pengecekan keaslian sertifikat kelulusan program Kelas Orang Tua E-Asfarm.',
+    'headerChips'   => ['Sertifikat Elektronik', 'FKIK UAA'],
+    'breadcrumbs'   => [
         ['label' => 'Kelas Orang Tua', 'url' => base_url('kelas-orang-tua')],
         ['label' => 'Verifikasi', 'url' => null],
     ],
@@ -39,19 +42,11 @@
               <dt class="col-sm-4 text-muted">Nama Peserta</dt>
               <dd class="col-sm-8 fw-bold"><?= esc($ortu['nama_ortu']) ?></dd>
 
-              <?php if ($anak): ?>
-                <dt class="col-sm-4 text-muted">Nama Anak</dt>
-                <dd class="col-sm-8"><?= esc($anak['nama_anak']) ?></dd>
-              <?php endif; ?>
-
-              <dt class="col-sm-4 text-muted">Modul Diselesaikan</dt>
-              <dd class="col-sm-8"><?= (int) $sertifikat['total_modul_selesai'] ?> Modul Mingguan</dd>
-
-              <dt class="col-sm-4 text-muted">Rata-rata Skor Kuis</dt>
-              <dd class="col-sm-8"><?= number_format((float) $sertifikat['rata_rata_skor'], 1) ?>%</dd>
+              <dt class="col-sm-4 text-muted">Program</dt>
+              <dd class="col-sm-8">Kelas Orang Tua E-Asfarm (<?= (int) $sertifikat['total_modul_selesai'] ?> Modul / <?= (int) $sertifikat['total_modul_selesai'] ?> JP)</dd>
 
               <dt class="col-sm-4 text-muted">Tanggal Terbit</dt>
-              <dd class="col-sm-8"><?= date('d M Y', strtotime($sertifikat['diterbitkan_pada'])) ?></dd>
+              <dd class="col-sm-8"><?= date('d/m/Y', strtotime($sertifikat['diterbitkan_pada'])) ?></dd>
             </dl>
 
             <a href="<?= base_url('kelas-orang-tua') ?>" class="btn-enamel-ghost btn-enamel-sm">

@@ -5,10 +5,14 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Panduan Lengkap',
-  'pageHeading' => 'Modul Pembelajaran Kesehatan',
-  'pageDesc'    => 'Buku saku dan panduan terstruktur untuk kader, ibu hamil, dan keluarga.',
-  'breadcrumbs' => [['label' => 'Modul Pembelajaran']]
+  'headerVariant' => 'media-showcase',
+  'headerIcon'    => 'bi-journal-text',
+  'pageKicker'    => 'Panduan Lengkap',
+  'pageHeading'   => 'Modul Pembelajaran Kesehatan',
+  'pageDesc'      => 'Buku saku dan panduan terstruktur untuk kader, ibu hamil, dan keluarga.',
+  'headerChips'   => ['Buku Saku PDF', 'Panduan Kader'],
+  'headerAction'  => ['label' => 'Lihat Poster', 'url' => base_url('poster'), 'icon' => 'bi-image'],
+  'breadcrumbs'   => [['label' => 'Modul Pembelajaran']]
 ]) ?>
 
 <section class="section">

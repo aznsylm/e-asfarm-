@@ -10,10 +10,9 @@ try {
   <div class="container">
     <div class="row gy-4">
       <div class="col-lg-4 col-md-6">
-        <div class="d-flex align-items-center gap-2 mb-3">
-          <img src="<?= base_url('favicon.svg') ?>" alt="E-Asfarm" width="32" height="32">
-          <h4 class="m-0">E-Asfarm</h4>
-        </div>
+        <a href="<?= base_url('/') ?>" class="d-inline-block bg-white rounded-3 px-2 py-1 mb-3 shadow-sm" style="max-width: 100%;" aria-label="Beranda E-Asfarm">
+          <img src="<?= base_url('assets/images/logos/logo-full.png') ?>" alt="E-Asfarm — FKIK Universitas Alma Ata" class="img-fluid d-block" style="max-height: 48px; width: auto; object-fit: contain;">
+        </a>
         <p class="mb-3 opacity-75">
           Sistem pemantauan kesehatan ibu hamil, balita, dan remaja serta edukasi kesehatan masyarakat berbasis etnomedisin tingkat padukuhan.
         </p>

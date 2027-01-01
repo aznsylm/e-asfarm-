@@ -3,17 +3,17 @@
 
 <?php if (!$hasMonitoring): ?>
 <div class="alert alert-warning">
-    <h5><i class="fas fa-exclamation-triangle"></i> Belum Ada Data Monitoring</h5>
+    <h5><i class="bi bi-exclamation-triangle"></i> Belum Ada Data Monitoring</h5>
     <p class="mb-0">Data monitoring kesehatan remaja Anda belum tersedia. Silakan hubungi kader kesehatan di padukuhan Anda.</p>
 </div>
 
 <div class="card">
     <div class="card-body text-center py-5">
-        <i class="fas fa-user-friends fa-5x text-muted mb-3"></i>
+        <i class="bi bi-people fa-5x text-muted mb-3"></i>
         <h4>Monitoring Kesehatan Remaja</h4>
         <p class="text-muted">Fitur ini akan menampilkan data monitoring kesehatan remaja yang diinput oleh tenaga kesehatan.</p>
         <a href="<?= base_url('pengguna/dashboard') ?>" class="btn btn-primary mt-3">
-            <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+            <i class="bi bi-arrow-left"></i> Kembali ke Dashboard
         </a>
     </div>
 </div>
@@ -23,11 +23,11 @@
     <div class="col-md-12">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-user"></i> Data Identitas Remaja</h3>
+                <h3 class="card-title"><i class="bi bi-person"></i> Data Identitas Remaja</h3>
                 <div class="card-tools">
                     <div class="btn-group">
-                        <button type="button" class="btn btn-sm btn-danger" onclick="window.location.href='<?= base_url('pengguna/monitoring-remaja/export-pdf/' . $monitoring['id']) ?>'"><i class="fas fa-file-pdf"></i> PDF</button>
-                        <button type="button" class="btn btn-sm btn-success" onclick="window.location.href='<?= base_url('pengguna/monitoring-remaja/export-excel/' . $monitoring['id']) ?>'"><i class="fas fa-file-excel"></i> Excel</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="window.location.href='<?= base_url('pengguna/monitoring-remaja/export-pdf/' . $monitoring['id']) ?>'"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                        <button type="button" class="btn btn-sm btn-success" onclick="window.location.href='<?= base_url('pengguna/monitoring-remaja/export-excel/' . $monitoring['id']) ?>'"><i class="bi bi-file-earmark-excel"></i> Excel</button>
                     </div>
                 </div>
             </div>
@@ -59,14 +59,14 @@
                 <h3><?= $totalKunjungan ?></h3>
                 <p>Total Kunjungan Pemeriksaan</p>
             </div>
-            <div class="icon"><i class="fas fa-clipboard-list"></i></div>
+            <div class="icon"><i class="bi bi-clipboard-check"></i></div>
         </div>
     </div>
 </div>
 
 <div class="card">
     <div class="card-header" style="background:#0E7AE6;color:#fff;">
-        <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
+        <h3 class="card-title"><i class="bi bi-clock-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
     </div>
                     <div class="card-body">
                         <?php if (empty($allKunjungan)): ?>
@@ -76,17 +76,17 @@
                                 <?php foreach ($allKunjungan as $index => $detail): ?>
                                 <div class="accordion-item">
                                     <h2 class="accordion-header">
-                                        <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapse<?= $detail['kunjungan']['id'] ?>">
+                                        <button class="btn btn-link btn-block text-left" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<?= $detail['kunjungan']['id'] ?>">
                                             <strong>Kunjungan ke-<?= $detail['kunjungan']['kunjungan_ke'] ?></strong> - <?= date('d M Y', strtotime($detail['kunjungan']['tanggal_kunjungan'])) ?>
                                             <?php if ($index === 0): ?><span class="badge badge-success">Terbaru</span><?php endif; ?>
                                         </button>
                                     </h2>
-                                    <div id="collapse<?= $detail['kunjungan']['id'] ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>" data-parent="#accordionKunjungan">
+                                    <div id="collapse<?= $detail['kunjungan']['id'] ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>" data-bs-parent="#accordionKunjungan">
                                         <div class="accordion-body">
                                             <div class="row">
                                                 <!-- Antropometri -->
                                                 <div class="col-md-6">
-                                                    <h6><i class="fas fa-ruler"></i> Antropometri</h6>
+                                                    <h6><i class="bi bi-rulers"></i> Antropometri</h6>
                                                     <?php if ($detail['antropometri']): ?>
                                                     <table class="table table-sm">
                                                         <tr><td>Berat Badan</td><td><strong><?= $detail['antropometri']['berat_badan'] ?> kg</strong></td></tr>
@@ -99,7 +99,7 @@
 
                                                 <!-- Skrining Anemia -->
                                                 <div class="col-md-6">
-                                                    <h6><i class="fas fa-heartbeat"></i> Skrining Anemia</h6>
+                                                    <h6><i class="bi bi-heart-pulse"></i> Skrining Anemia</h6>
                                                     <?php if ($detail['anemia']): ?>
                                                         <?php $gejala = json_decode($detail['anemia']['gejala_anemia'], true) ?? []; ?>
                                                         <?php if (empty($gejala) || in_array('Tidak Ada', $gejala)): ?>
@@ -117,7 +117,7 @@
                                                 <!-- Riwayat Haid (jika perempuan) -->
                                                 <?php if ($identitas['jenis_kelamin'] === 'P' && $detail['haid']): ?>
                                                 <div class="col-md-6">
-                                                    <h6><i class="fas fa-calendar"></i> Riwayat Haid</h6>
+                                                    <h6><i class="bi bi-calendar3"></i> Riwayat Haid</h6>
                                                     <table class="table table-sm">
                                                         <tr><td>Sudah Menstruasi</td><td><strong><?= $detail['haid']['sudah_menstruasi'] ?></strong></td></tr>
                                                         <tr><td>Keteraturan</td><td><strong><?= $detail['haid']['keteraturan_haid'] ?></strong></td></tr>
@@ -128,7 +128,7 @@
 
                                                 <!-- Gaya Hidup -->
                                                 <div class="col-md-6">
-                                                    <h6><i class="fas fa-running"></i> Gaya Hidup & Risiko PTM</h6>
+                                                    <h6><i class="bi bi-activity"></i> Gaya Hidup & Risiko PTM</h6>
                                                     <?php if ($detail['gaya_hidup']): ?>
                                                         <?php $risiko = json_decode($detail['gaya_hidup']['risiko_ptm'], true) ?? []; ?>
                                                         <?php if (empty($risiko) || in_array('Tidak Ada', $risiko)): ?>
@@ -145,7 +145,7 @@
 
                                                 <!-- Suplementasi -->
                                                 <div class="col-md-6">
-                                                    <h6><i class="fas fa-pills"></i> Suplementasi & Gizi</h6>
+                                                    <h6><i class="bi bi-capsule"></i> Suplementasi & Gizi</h6>
                                                     <?php if ($detail['suplementasi']): ?>
                                                     <table class="table table-sm">
                                                         <tr><td>Dapat TTD</td><td><?= $detail['suplementasi']['dapat_ttd'] ? '<span class="badge badge-success">Ya</span>' : '<span class="badge badge-secondary">Tidak</span>' ?></td></tr>
@@ -157,7 +157,7 @@
 
                                                 <!-- Swamedikasi -->
                                                 <div class="col-md-6">
-                                                    <h6><i class="fas fa-first-aid"></i> Perilaku Swamedikasi</h6>
+                                                    <h6><i class="bi bi-bandaid"></i> Perilaku Swamedikasi</h6>
                                                     <?php if ($detail['swamedikasi']): ?>
                                                         <?php $perilaku = json_decode($detail['swamedikasi']['perilaku_swamedikasi'], true) ?? []; ?>
                                                         <?php if (empty($perilaku)): ?>
@@ -186,9 +186,6 @@
                         <?php endif; ?>
                     </div>
                 </div>
-            </div>
-        </div>
     <?php endif; ?>
-</div>
 
 <?= $this->endSection() ?>

@@ -5,16 +5,29 @@
 <div class="card card-outline card-primary">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="card-title font-weight-bold">
-            <i class="fas fa-user-friends mr-2"></i>Daftar Peserta Kelas Orang Tua
+            <i class="bi bi-people mr-2"></i>Daftar Peserta Kelas Orang Tua
             <?php if (! $isSuperAdmin): ?>
                 <span class="badge badge-info ml-2">Padukuhan Anda</span>
             <?php endif; ?>
         </h3>
-        <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#modalTambahPeserta">
-            <i class="fas fa-user-plus mr-1"></i> Daftarkan Peserta
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahPeserta">
+            <i class="bi bi-person-plus mr-1"></i> Daftarkan Peserta
         </button>
     </div>
-    <div class="card-body table-responsive">
+    <div class="card-body">
+        <form method="get" action="<?= base_url('admin/kelola-kelas/peserta') ?>" class="row g-2 mb-3 align-items-center">
+            <div class="col-md-5">
+                <input type="search" name="q" data-live-search class="form-control form-control-sm"
+                       value="<?= esc($search ?? '') ?>"
+                       placeholder="Ketik nama orang tua, email, atau nomor WA...">
+            </div>
+            <?php if (! empty($search)): ?>
+            <div class="col-auto">
+                <a href="<?= base_url('admin/kelola-kelas/peserta') ?>" class="btn btn-light btn-sm border">Reset</a>
+            </div>
+            <?php endif; ?>
+        </form>
+        <div class="table-responsive">
         <table class="table table-bordered table-hover table-sm">
             <thead class="thead-light">
                 <tr>
@@ -30,12 +43,13 @@
             </thead>
             <tbody>
                 <?php if (empty($pesertaList)): ?>
-                    <tr><td colspan="8" class="text-center text-muted py-4">Belum ada peserta terdaftar.</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-4"><?= ! empty($search) ? 'Tidak ditemukan peserta untuk "' . esc($search) . '".' : 'Belum ada peserta terdaftar.' ?></td></tr>
                 <?php else: ?>
+                    <?php $rowOffset = ((int) ($currentPage ?? 1) - 1) * 10; ?>
                     <?php foreach ($pesertaList as $idx => $p): ?>
                         <?php $anak = $anakMap[(int) $p['id']] ?? null; ?>
                         <tr>
-                            <td><?= $idx + 1 ?></td>
+                            <td><?= $rowOffset + $idx + 1 ?></td>
                             <td><strong><?= esc($p['nama_ortu']) ?></strong></td>
                             <td class="small"><?= esc($p['username']) ?><br><span class="text-muted"><?= esc($p['email']) ?></span></td>
                             <td><?= esc($p['no_wa']) ?></td>
@@ -55,8 +69,11 @@
                                     <?= (int) $p['status_aktif'] === 1 ? 'Aktif' : 'Nonaktif' ?>
                                 </span>
                             </td>
-                            <td class="text-center">
-                                <button type="button" class="btn btn-xs <?= (int) $p['status_aktif'] === 1 ? 'btn-outline-danger' : 'btn-outline-success' ?> js-toggle-peserta" data-id="<?= (int) $p['id'] ?>">
+                            <td class="text-center text-nowrap">
+                                <button type="button" class="btn btn-light btn-sm border js-reset-jadwal" data-id="<?= (int) $p['id'] ?>" data-nama="<?= esc($p['nama_ortu']) ?>" title="Mulai ulang jadwal belajar tanpa menghapus nilai lulus">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm <?= (int) $p['status_aktif'] === 1 ? 'btn-outline-danger' : 'btn-outline-success' ?> js-toggle-peserta" data-id="<?= (int) $p['id'] ?>">
                                     <?= (int) $p['status_aktif'] === 1 ? 'Nonaktifkan' : 'Aktifkan' ?>
                                 </button>
                             </td>
@@ -65,7 +82,13 @@
                 <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
+    <?php if (! empty($pagerLinks)): ?>
+    <div class="card-footer">
+        <?= $pagerLinks ?>
+    </div>
+    <?php endif; ?>
 </div>
 
 <!-- Modal Daftarkan Peserta -->
@@ -74,7 +97,7 @@
         <form id="formPeserta" class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title font-weight-bold">Daftarkan Peserta Kelas Orang Tua</h5>
-                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
                 <div id="pesertaAlert"></div>
@@ -136,7 +159,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-default btn-sm" data-bs-dismiss="modal">Batal</button>
                 <button type="submit" class="btn btn-primary btn-sm">Daftarkan Peserta</button>
             </div>
         </form>
@@ -165,8 +188,34 @@ $(function () {
 
     $('.js-toggle-peserta').on('click', function () {
         $.post('<?= base_url('admin/kelola-kelas/peserta/toggle') ?>/' + $(this).data('id'))
-            .done(function () { window.location.reload(); })
-            .fail(function (xhr) { alert((xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal mengubah status peserta.'); });
+            .done(function (res) {
+                window.showToast('success', (res && res.pesan) || 'Status peserta diperbarui.');
+                setTimeout(function () { window.location.reload(); }, 600);
+            })
+            .fail(function (xhr) {
+                window.showToast('error', (xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal mengubah status peserta.');
+            });
+    });
+
+    $('.js-reset-jadwal').on('click', function () {
+        var id   = $(this).data('id');
+        var nama = $(this).data('nama') || 'peserta ini';
+        window.showConfirm({
+            title: 'Mulai Ulang Jadwal Belajar?',
+            message: 'Jadwal pekan berjalan untuk ' + nama + ' akan diselaraskan kembali ke pekan aktif saat ini tanpa menghapus nilai lulus.',
+            confirmText: 'Ya, Atur Ulang',
+            variant: 'primary',
+            onConfirm: function () {
+                return $.post('<?= base_url('admin/kelola-kelas/peserta/reset-jadwal') ?>/' + id)
+                    .done(function (res) {
+                        window.showToast('success', (res && res.pesan) || 'Jadwal peserta berhasil diatur ulang.');
+                        setTimeout(function () { window.location.reload(); }, 650);
+                    })
+                    .fail(function (xhr) {
+                        window.showToast('error', (xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal mengatur ulang jadwal.');
+                    });
+            }
+        });
     });
 });
 </script>

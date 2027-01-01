@@ -7,10 +7,13 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Tanya Jawab',
-  'pageHeading' => 'FAQ ' . $activeCatName,
-  'pageDesc'    => 'Jawaban singkat untuk pertanyaan yang sering diajukan warga.',
-  'breadcrumbs' => [
+  'headerVariant' => 'centered-editorial',
+  'headerIcon'    => 'bi-question-circle',
+  'headerSearch'  => true,
+  'pageKicker'    => 'Tanya Jawab',
+  'pageHeading'   => 'FAQ ' . $activeCatName,
+  'pageDesc'      => 'Jawaban singkat untuk pertanyaan kesehatan yang sering diajukan warga.',
+  'breadcrumbs'   => [
     ['label' => 'Tanya Jawab'],
     ['label' => $activeCatName],
   ]

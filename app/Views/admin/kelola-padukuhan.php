@@ -2,56 +2,81 @@
 <?= $this->section('content') ?>
 
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Data Padukuhan</h5>
-        <button class="btn btn-primary btn-sm" onclick="tambahPadukuhan()"><i class="fas fa-plus"></i> Tambah</button>
+    <div class="card-header">
+        <h2 class="card-title">Daftar Padukuhan</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="tambahPadukuhan()">Tambah Padukuhan</button>
     </div>
     <div class="card-body">
+        <form method="get" action="<?= base_url('admin/padukuhan') ?>" class="row g-2 mb-3">
+            <div class="col-md-5">
+                <input type="search" name="q" data-live-search class="form-control form-control-sm"
+                       value="<?= esc($search ?? '') ?>"
+                       placeholder="Ketik nama padukuhan...">
+            </div>
+            <?php if (! empty($search)): ?>
+            <div class="col-auto">
+                <a href="<?= base_url('admin/padukuhan') ?>" class="btn btn-light btn-sm border">Reset</a>
+            </div>
+            <?php endif; ?>
+        </form>
         <div class="table-responsive">
-            <table class="table table-sm table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
-                        <th>No</th>
+                        <th style="width: 48px;">No</th>
                         <th>Nama Padukuhan</th>
-                        <th style="min-width: 100px;">Aksi</th>
+                        <th class="text-end" style="min-width: 100px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php $no=1; foreach($padukuhan as $p): ?>
+                    <?php if (empty($padukuhan)): ?>
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            <?= ! empty($search) ? 'Tidak ditemukan padukuhan "' . esc($search) . '".' : 'Belum ada data Padukuhan.' ?>
+                        </td>
+                    </tr>
+                    <?php else: ?>
+                    <?php $no = 1 + (10 * (max(1, (int) ($_GET['page'] ?? 1)) - 1)); foreach ($padukuhan as $p): ?>
                     <tr>
                         <td><?= $no++ ?></td>
-                        <td><?= esc($p['nama_padukuhan']) ?></td>
-                        <td class="text-nowrap">
-                            <button class="btn btn-warning btn-sm" onclick="editPadukuhan(<?= $p['id'] ?>)" title="Edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn btn-danger btn-sm" onclick="hapusPadukuhan(<?= $p['id'] ?>)" title="Hapus"><i class="fas fa-trash"></i></button>
+                        <td class="fw-semibold"><?= esc($p['nama_padukuhan']) ?></td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-light btn-sm border" onclick="editPadukuhan(<?= (int) $p['id'] ?>)" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-light btn-sm border text-danger" onclick="hapusPadukuhan(<?= (int) $p['id'] ?>)" title="Hapus" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
                     <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
+    <?php if (isset($pager) && $pager): ?>
+    <div class="card-footer">
+        <?= $pager->links() ?>
+    </div>
+    <?php endif; ?>
 </div>
 
-<!-- Modal -->
-<div class="modal fade" id="modalPadukuhan">
+<!-- Modal Padukuhan (Bootstrap 5) -->
+<div class="modal fade" id="modalPadukuhan" tabindex="-1" aria-labelledby="titlePadukuhan" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="titlePadukuhan">Tambah Padukuhan</h5>
-                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <form id="formPadukuhan">
                 <input type="hidden" id="padukuhanId">
                 <div class="modal-body">
-                    <div class="form-group">
-                        <label>Nama Padukuhan *</label>
-                        <input type="text" class="form-control" name="nama_padukuhan" id="padukuhanName" required>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Nama Padukuhan <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-sm" name="nama_padukuhan" id="padukuhanName" required>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-light btn-sm border" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
                 </div>
             </form>
         </div>
@@ -66,56 +91,79 @@ function tambahPadukuhan() {
     $('#padukuhanId').val('');
     $('#padukuhanName').val('');
     $('#titlePadukuhan').text('Tambah Padukuhan');
-    $('#modalPadukuhan').modal('show');
+    window.bsModalShow('#modalPadukuhan');
 }
 
 function editPadukuhan(id) {
-    $.get('<?= base_url('admin/padukuhan/get/') ?>' + id, function(res) {
-        if(res.success) {
-            $('#padukuhanId').val(res.data.id);
-            $('#padukuhanName').val(res.data.nama_padukuhan);
-            $('#titlePadukuhan').text('Edit Padukuhan');
-            $('#modalPadukuhan').modal('show');
+    $.get('<?= base_url('admin/padukuhan/get/') ?>' + id)
+        .done(function(res) {
+            if (res.success) {
+                $('#padukuhanId').val(res.data.id);
+                $('#padukuhanName').val(res.data.nama_padukuhan);
+                $('#titlePadukuhan').text('Edit Padukuhan');
+                window.bsModalShow('#modalPadukuhan');
+            } else {
+                window.showToast('error', res.message || 'Data tidak ditemukan.');
+            }
+        })
+        .fail(function() {
+            window.showToast('error', 'Gagal memuat data Padukuhan.');
+        });
+}
+
+function hapusPadukuhan(id) {
+    window.showConfirm({
+        title: 'Hapus Padukuhan?',
+        message: 'Padukuhan yang sedang digunakan oleh pasien atau admin tidak dapat dihapus.',
+        confirmText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post('<?= base_url('admin/padukuhan/delete/') ?>' + id)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Padukuhan dihapus.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menghapus Padukuhan.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
         }
     });
 }
 
-function hapusPadukuhan(id) {
-    if(confirm('Yakin hapus padukuhan ini?')) {
-        $.post('<?= base_url('admin/padukuhan/delete/') ?>' + id, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
-}
-
-$('#formPadukuhan').submit(function(e) {
+$('#formPadukuhan').on('submit', function(e) {
     e.preventDefault();
     const $form = $(this);
     if ($form.data('submitting')) return false;
     const $btn = $form.find('[type="submit"]');
-    const orig = $btn.html();
+    const orig = $btn.text();
     $form.data('submitting', true);
-    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+    $btn.prop('disabled', true).text('Menyimpan...');
 
-    const id = $('#padukuhanId').val();
+    const id  = $('#padukuhanId').val();
     const url = id ? '<?= base_url('admin/padukuhan/update/') ?>' + id : '<?= base_url('admin/padukuhan/store') ?>';
 
-    $.post(url, $form.serialize(), function(res) {
-        const msg = res.message || (res.errors ? Object.values(res.errors).join('\n') : 'Gagal menyimpan.');
-        alert(msg);
-        if (res.success) {
-            $('#modalPadukuhan').modal('hide');
-            location.reload();
-        } else {
+    $.post(url, $form.serialize())
+        .done(function(res) {
+            if (res.success) {
+                window.bsModalHide('#modalPadukuhan');
+                window.showToast('success', res.message || 'Padukuhan disimpan.');
+                setTimeout(() => location.reload(), 650);
+            } else {
+                const msg = res.message || (res.errors ? Object.values(res.errors).join(' • ') : 'Gagal menyimpan.');
+                window.showToast('error', msg);
+                $form.data('submitting', false);
+                $btn.prop('disabled', false).text(orig);
+            }
+        })
+        .fail(function(xhr) {
             $form.data('submitting', false);
-            $btn.prop('disabled', false).html(orig);
-        }
-    }).fail(function() {
-        $form.data('submitting', false);
-        $btn.prop('disabled', false).html(orig);
-        alert('Terjadi kesalahan. Silakan coba lagi.');
-    });
+            $btn.prop('disabled', false).text(orig);
+            window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Terjadi kesalahan. Silakan coba lagi.');
+        });
 });
 </script>
 <?= $this->endSection() ?>

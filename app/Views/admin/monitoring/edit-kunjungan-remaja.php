@@ -3,7 +3,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/remaja/riwayat/'.$monitoring['id']) ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 <p class="mb-3">Edit data kunjungan ke-<?= $kunjunganData['kunjungan']['kunjungan_ke'] ?></p>
@@ -131,12 +131,12 @@
                 <div class="text-right">
                     <a href="<?= base_url('admin/monitoring/remaja/riwayat/'.$monitoring['id']) ?>" class="btn btn-secondary">Batal</a>
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-check"></i> Simpan Perubahan
+                        <i class="bi bi-check-lg"></i> Simpan Perubahan
                     </button>
                 </div>
             </form>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>

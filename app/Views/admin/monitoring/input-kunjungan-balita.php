@@ -3,7 +3,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/balita/riwayat/'.$monitoring['id']) ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 <p class="mb-3">Pasien: <strong><?= esc($identitas['nama_anak']) ?></strong> | Kunjungan ke-<strong><?= $nextKunjungan ?></strong></p>
@@ -278,7 +278,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Simpan Kunjungan</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Simpan Kunjungan</button>
                     <a href="<?= base_url('admin/monitoring/balita/riwayat/' . $monitoring['id']) ?>" class="btn btn-secondary">Batal</a>
                 </div>
             </form>
@@ -286,6 +286,6 @@
             </div>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>

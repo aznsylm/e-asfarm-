@@ -4,13 +4,13 @@
 
 <?php if (session()->getFlashdata('info')): ?>
     <div class="alert alert-info">
-        <i class="fas fa-info-circle mr-1"></i> <?= esc(session()->getFlashdata('info')) ?>
+        <i class="bi bi-info-circle mr-1"></i> <?= esc(session()->getFlashdata('info')) ?>
     </div>
 <?php endif; ?>
 
 <?php if (session()->getFlashdata('error')): ?>
     <div class="alert alert-danger">
-        <i class="fas fa-exclamation-triangle mr-1"></i> <?= esc(session()->getFlashdata('error')) ?>
+        <i class="bi bi-exclamation-triangle mr-1"></i> <?= esc(session()->getFlashdata('error')) ?>
     </div>
 <?php endif; ?>
 
@@ -28,13 +28,13 @@
     <div class="col-lg-9">
         <div class="card card-outline card-primary">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-user-friends mr-2"></i>Profil Orang Tua &amp; Anak — Kelas Orang Tua</h3>
+                <h3 class="card-title"><i class="bi bi-people mr-2"></i>Profil Orang Tua &amp; Anak — Kelas Orang Tua</h3>
             </div>
             <form action="<?= base_url('pengguna/kelas-orang-tua/profil') ?>" method="post">
                 <?= csrf_field() ?>
                 <input type="hidden" name="padukuhan_submitted" value="1">
                 <div class="card-body">
-                    <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-user mr-1"></i> 1. Data Peserta &amp; Padukuhan</h6>
+                    <h6 class="font-weight-bold text-primary mb-3"><i class="bi bi-person mr-1"></i> 1. Data Peserta &amp; Padukuhan</h6>
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label for="nama_ortu">Nama Orang Tua / Ibu <span class="text-danger">*</span></label>
@@ -54,7 +54,7 @@
                         <div class="col-md-6 form-group">
                             <label for="padukuhan_id">Padukuhan</label>
                             <select class="form-control" id="padukuhan_id" name="padukuhan_id">
-                                <option value="">-- Belum Memilih (Lewati / Diatur SuperAdmin) --</option>
+                                <option value="">-- Belum tahu / Pilih nanti --</option>
                                 <?php $selectedPad = old('padukuhan_id', $user['padukuhan_id'] ?? ''); ?>
                                 <?php foreach ($padukuhanList as $p): ?>
                                     <option value="<?= (int) $p['id'] ?>" <?= (string) $selectedPad === (string) $p['id'] ? 'selected' : '' ?>>
@@ -73,7 +73,7 @@
                     </div>
 
                     <hr>
-                    <h6 class="font-weight-bold text-primary mb-3"><i class="fas fa-baby mr-1"></i> 2. Data Anak (Acuan Usia, Dosis &amp; Tumbuh Kembang)</h6>
+                    <h6 class="font-weight-bold text-primary mb-3"><i class="bi bi-emoji-smile mr-1"></i> 2. Data Anak (Acuan Usia, Dosis &amp; Tumbuh Kembang)</h6>
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label for="nama_anak">Nama Anak <span class="text-danger">*</span></label>
@@ -109,7 +109,7 @@
                 <div class="card-footer d-flex flex-wrap justify-content-between align-items-center" style="gap: 0.5rem;">
                     <a href="<?= base_url($ortu ? 'pengguna/kelas-orang-tua' : 'pengguna/dashboard') ?>" class="btn btn-default">Kembali</a>
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-check mr-1"></i> <?= $ortu ? 'Simpan Perubahan' : 'Simpan & Masuk Kelas' ?>
+                        <i class="bi bi-check-lg mr-1"></i> <?= $ortu ? 'Simpan Perubahan' : 'Simpan & Masuk Kelas' ?>
                     </button>
                 </div>
             </form>

@@ -22,5 +22,7 @@ class ProfilOrangTuaModel extends Model
         'alamat_domisili',
         'status_aktif',
         'dibuat_oleh',
+        'tanggal_mulai_jadwal',
+        'dihapus_pada',
     ];
 }

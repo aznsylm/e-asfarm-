@@ -56,9 +56,10 @@ class MonitoringController extends BaseController
         $role = session()->get('role');
         $padukuhanId = null;
         
-        // Admin hanya lihat data padukuhan sendiri
+        // Admin hanya lihat data padukuhan sendiri (fail-closed)
         if ($role === 'admin') {
-            $padukuhanId = session()->get('padukuhan_id');
+            $padId       = (int) (session()->get('padukuhan_id') ?? 0);
+            $padukuhanId = $padId > 0 ? $padId : -1;
         }
         
         $perPage = 10;
@@ -108,7 +109,7 @@ class MonitoringController extends BaseController
             ->where("k.id IN ($subQuery)", null, false)
             ->orderBy('k.tanggal_kunjungan', 'DESC');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $builder->where('u.padukuhan_id', $padukuhanId);
         }
         
@@ -264,7 +265,7 @@ class MonitoringController extends BaseController
             if (session()->get('role') !== 'superadmin') {
                 $adminPadId = (int) session()->get('padukuhan_id');
                 $targetPatient = $this->userModel->find($userId);
-                if ($adminPadId <= 0 || ! $targetPatient || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
+                if ($adminPadId <= 0 || ! $targetPatient || ($targetPatient['role'] ?? '') !== 'pengguna' || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
                     $db->transRollback();
                     if ($this->request->isAJAX()) {
                         return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Akses ditolak: pasien di luar Padukuhan Anda']);

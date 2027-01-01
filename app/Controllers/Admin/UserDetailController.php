@@ -45,7 +45,9 @@ class UserDetailController extends BaseController
             return true;
         }
         $adminPadId = (int) session()->get('padukuhan_id');
-        return $adminPadId > 0 && (int) ($user['padukuhan_id'] ?? 0) === $adminPadId;
+        return $adminPadId > 0
+            && ($user['role'] ?? '') === 'pengguna'
+            && (int) ($user['padukuhan_id'] ?? 0) === $adminPadId;
     }
 
     private function resolveExportAdminInfo(array $patient): array

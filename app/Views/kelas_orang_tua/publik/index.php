@@ -6,10 +6,14 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-    'pageKicker'  => 'Program Pendampingan 12 Minggu',
-    'pageHeading' => 'Kelas Orang Tua',
-    'pageDesc'    => 'Program belajar terstruktur 12 minggu untuk orang tua dalam menangani batuk pilek anak secara rasional dan memantau tumbuh kembang bulanan.',
-    'breadcrumbs' => [
+    'headerVariant' => 'navy-feature',
+    'headerIcon'    => 'bi-mortarboard-fill',
+    'pageKicker'    => 'Program Unggulan · 12 Minggu',
+    'pageHeading'   => 'Kelas Orang Tua',
+    'pageDesc'      => 'Program belajar terstruktur 12 minggu untuk orang tua dalam menangani batuk pilek anak secara rasional dan memantau tumbuh kembang bulanan.',
+    'headerChips'   => ['12 Minggu', 'Gratis', 'Sertifikat Resmi'],
+    'headerAction'  => ['label' => 'Mulai Kelas Sekarang', 'url' => base_url('pengguna/kelas-orang-tua'), 'icon' => 'bi-arrow-right'],
+    'breadcrumbs'   => [
         ['label' => 'Kelas Orang Tua', 'url' => null],
     ],
 ]) ?>

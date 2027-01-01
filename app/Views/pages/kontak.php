@@ -5,10 +5,14 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Hubungi Kami',
-  'pageHeading' => 'Kontak & Konsultasi Warga',
-  'pageDesc'    => 'Gunakan formulir konsultasi WhatsApp untuk keluhan kesehatan atau hubungi kader di padukuhan Anda untuk pendaftaran akun monitoring.',
-  'breadcrumbs' => [['label' => 'Kontak']]
+  'headerVariant' => 'split-action',
+  'headerIcon'    => 'bi-chat-dots',
+  'pageKicker'    => 'Hubungi Kami',
+  'pageHeading'   => 'Kontak & Konsultasi Warga',
+  'pageDesc'      => 'Gunakan formulir konsultasi WhatsApp untuk keluhan kesehatan atau hubungi admin E-Asfarm untuk bantuan akun.',
+  'headerChips'   => ['Bidan · Gizi · Apoteker', 'Respon 1x24 Jam'],
+  'headerAction'  => ['label' => 'Chat Admin WA', 'url' => 'https://wa.me/6285839719974', 'icon' => 'bi-whatsapp', 'external' => true],
+  'breadcrumbs'   => [['label' => 'Kontak']]
 ]) ?>
 
 <section class="section">

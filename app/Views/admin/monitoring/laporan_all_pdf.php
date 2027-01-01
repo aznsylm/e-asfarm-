@@ -17,7 +17,12 @@
 <body>
     <?php 
     $title = 'LAPORAN MONITORING KESEHATAN - SEMUA KATEGORI';
-    $subtitle = 'Periode: ' . date('F', mktime(0,0,0,$bulan,1)) . ' ' . $tahun;
+    $bulanMapId = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+    $bulanLabel = $bulanNama ?? ($bulanMapId[(int) $bulan] ?? $bulan);
+    $subtitle = 'Periode: ' . $bulanLabel . ' ' . $tahun;
+    if (! empty($search)) {
+        $subtitle .= ' | Pencarian: "' . $search . '"';
+    }
     echo view('admin/monitoring/export_header', compact('title', 'subtitle', 'adminPadukuhan', 'adminName', 'adminPhone'));
     ?>
     

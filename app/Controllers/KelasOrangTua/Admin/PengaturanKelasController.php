@@ -31,14 +31,32 @@ class PengaturanKelasController extends BaseController
                 return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
             }
 
+            $normalizeWa = static function (string $raw): string {
+                $digits = preg_replace('/[^0-9]/', '', $raw) ?? '';
+                if (str_starts_with($digits, '6208')) {
+                    $digits = '628' . substr($digits, 4);
+                } elseif (str_starts_with($digits, '0')) {
+                    $digits = '62' . substr($digits, 1);
+                } elseif ($digits !== '' && ! str_starts_with($digits, '62')) {
+                    $digits = '62' . $digits;
+                }
+                return $digits;
+            };
+
+            $waKlinis = $normalizeWa((string) $this->request->getPost('wa_apoteker_klinis_nomor'));
+            $waEtno   = $normalizeWa((string) $this->request->getPost('wa_apoteker_etnomedisin_nomor'));
+            if (strlen($waKlinis) < 10 || strlen($waKlinis) > 15 || strlen($waEtno) < 10 || strlen($waEtno) > 15) {
+                return redirect()->back()->withInput()->with('error', 'Nomor WhatsApp Apoteker harus berisi 10–15 digit angka valid (contoh: 62819xxxx atau 0819xxxx).');
+            }
+
             $actorId = (int) session()->get('user_id');
             $fields  = [
                 'skor_minimal_lulus'            => trim((string) $this->request->getPost('skor_minimal_lulus')),
                 'izinkan_daftar_mandiri'        => $this->request->getPost('izinkan_daftar_mandiri') ? '1' : '0',
                 'wa_apoteker_klinis_nama'       => trim((string) $this->request->getPost('wa_apoteker_klinis_nama')),
-                'wa_apoteker_klinis_nomor'      => preg_replace('/[^0-9]/', '', (string) $this->request->getPost('wa_apoteker_klinis_nomor')),
+                'wa_apoteker_klinis_nomor'      => $waKlinis,
                 'wa_apoteker_etnomedisin_nama'  => trim((string) $this->request->getPost('wa_apoteker_etnomedisin_nama')),
-                'wa_apoteker_etnomedisin_nomor' => preg_replace('/[^0-9]/', '', (string) $this->request->getPost('wa_apoteker_etnomedisin_nomor')),
+                'wa_apoteker_etnomedisin_nomor' => $waEtno,
                 'template_pesan_wa'             => trim((string) $this->request->getPost('template_pesan_wa')),
                 'penandatangan_sertifikat'      => trim((string) $this->request->getPost('penandatangan_sertifikat')),
                 'jabatan_penandatangan'         => trim((string) $this->request->getPost('jabatan_penandatangan')),

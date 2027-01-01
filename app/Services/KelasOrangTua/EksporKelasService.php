@@ -44,7 +44,7 @@ class EksporKelasService
         $sheet1->setTitle('Rekap Peserta');
         $this->fillSheet($sheet1, [
             'No', 'Nama Orang Tua', 'No WA', 'Wilayah/Padukuhan', 'Nama Anak',
-            'Usia Anak (Bln)', 'Status Akun', 'Modul Lulus', 'Rata-rata Skor', 'Sertifikat', 'Tanggal Daftar',
+            'Usia Anak (Bln)', 'Status Akun', 'Status Keaktifan', 'Modul Lulus', 'Rata-rata Skor', 'Sertifikat', 'Tanggal Daftar',
         ], $pesertaRows);
 
         // Sheet 2: Riwayat Mini Quiz

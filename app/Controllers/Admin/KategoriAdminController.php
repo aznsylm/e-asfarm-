@@ -133,6 +133,9 @@ class KategoriAdminController extends BaseController
     public function getKategori($id)
     {
         $this->response->setContentType('application/json');
+        if (session()->get('role') !== 'superadmin') {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Akses ditolak']);
+        }
         $kategori = $this->categoryModel->find($id);
 
         if ($kategori) {

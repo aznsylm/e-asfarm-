@@ -1,180 +1,220 @@
 <?= $this->extend('layouts/user_layout') ?>
 
 <?= $this->section('styles') ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/kelas-orang-tua.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/kelas-orang-tua.css') ?>?v=20270104">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
+<?php
+$activeSection = $activeSection ?? 'jadwal';
+$totalModul    = (int) ($ringkasan['total_modul'] ?? 12);
+$modulLulus    = (int) ($ringkasan['modul_lulus'] ?? 0);
+$persenProgres = (int) ($ringkasan['persen_progres'] ?? 0);
+$isCompleted   = ($persenProgres >= 100 || ! empty($ringkasan['sertifikat']));
 
-<?php if (session()->getFlashdata('success')): ?>
-    <div class="alert alert-success alert-dismissible fade show">
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-        <i class="fas fa-check-circle mr-1"></i> <?= esc(session()->getFlashdata('success')) ?>
-    </div>
-<?php endif; ?>
-<?php if (session()->getFlashdata('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show">
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-        <i class="fas fa-exclamation-triangle mr-1"></i> <?= esc(session()->getFlashdata('error')) ?>
-    </div>
-<?php endif; ?>
+$activeWeekNum = null;
+if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
+    foreach ($ringkasan['tahap_list'] as $tScan) {
+        foreach ($tScan['minggu'] as $itScan) {
+            if (! empty($itScan['terbuka']) && empty($itScan['kuis']['lulus'])) {
+                $activeWeekNum = (int) $itScan['modul']['nomor_minggu'];
+                break 2;
+            }
+        }
+    }
+}
+?>
+
+<div class="kot-page-wrap">
 
 <?php if ($padukuhanKosong): ?>
-    <div class="alert alert-info alert-dismissible fade show">
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-        <i class="fas fa-map-marker-alt mr-1"></i>
-        Padukuhan Anda belum dipilih.
-        <a href="<?= base_url('pengguna/profil') ?>" class="alert-link ml-1">Pilih sekarang di Profil Akun</a> (opsional).
+<div class="mz-notice mb-3">
+    <div>
+        <strong>Padukuhan belum dipilih.</strong> Pilih Padukuhan Anda agar terhubung dengan kader setempat (opsional).
     </div>
+    <a href="<?= base_url('pengguna/profil') ?>" class="btn btn-primary btn-sm">Pilih di Profil</a>
+</div>
 <?php endif; ?>
 
-<!-- Banner Profil & Progres Belajar -->
-<div class="card kot-profile-banner mb-3">
-    <div class="card-body">
-        <div class="row align-items-center">
-            <div class="col-lg-6 mb-3 mb-lg-0">
-                <div class="d-flex align-items-center">
-                    <div class="kot-avatar mr-3">
-                        <?= strtoupper(substr((string) $ortu['nama_ortu'], 0, 2)) ?>
-                    </div>
-                    <div>
-                        <div class="d-flex flex-wrap align-items-center">
-                            <h5 class="mb-0 font-weight-bold mr-2"><?= esc($ortu['nama_ortu']) ?></h5>
-                            <span class="badge badge-info">Peserta Aktif</span>
+<!-- ===================================================================== -->
+<!-- HALAMAN 1: JADWAL BELAJAR (12 MINGGU)                                 -->
+<!-- ===================================================================== -->
+<?php if ($activeSection === 'jadwal'): ?>
+    <!-- Ringkasan Peserta & Progres Belajar (Kompak & Ramah HP) -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="kot-avatar d-none d-md-flex">
+                            <?= esc(strtoupper(substr((string) $ortu['nama_ortu'], 0, 2))) ?>
                         </div>
-                        <div class="text-muted small mt-1">
-                            Anak: <strong><?= esc($anak['nama_anak']) ?></strong> (<?= (int) $usiaBulan ?> bulan)
-                            <?php if ($padukuhanNama): ?>
-                                &bull; <?= esc($padukuhanNama) ?>
-                            <?php endif; ?>
-                        </div>
-                        <div class="mt-2 d-flex flex-wrap" style="gap: 0.4rem;">
-                            <a href="<?= base_url('pengguna/kelas-orang-tua/profil') ?>" class="btn btn-sm btn-outline-secondary">
-                                <i class="fas fa-user-edit mr-1"></i> Ubah Profil Peserta &amp; Anak
-                            </a>
-                            <?php if (! empty($ringkasan['sertifikat'])): ?>
-                                <a href="<?= base_url('pengguna/kelas-orang-tua/sertifikat/unduh') ?>" class="btn btn-sm btn-success">
-                                    <i class="fas fa-award mr-1"></i> Unduh Sertifikat (PDF)
+                        <div class="min-w-0 flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2 min-w-0">
+                                    <h5 class="mb-0 text-truncate"><?= esc($ortu['nama_ortu']) ?></h5>
+                                    <?php if (! empty($ringkasan['sertifikat'])): ?>
+                                        <span class="mz-badge mz-badge-success">Lulus</span>
+                                    <?php else: ?>
+                                        <span class="mz-badge mz-badge-neutral">Aktif</span>
+                                    <?php endif; ?>
+                                </div>
+                                <a href="<?= base_url('pengguna/kelas-orang-tua/profil') ?>" class="small fw-semibold text-decoration-none flex-shrink-0">
+                                    Profil Anak
                                 </a>
-                            <?php endif; ?>
+                            </div>
+                            <div class="text-muted small mt-1">
+                                Anak: <strong><?= esc($anak['nama_anak']) ?></strong> (<?= (int) $usiaBulan ?> bln)
+                                <?php if ($padukuhanNama): ?>
+                                    <span class="d-none d-md-inline"> · <?= esc($padukuhanNama) ?></span>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="d-flex flex-wrap justify-content-between small font-weight-bold mb-1">
-                    <span>Progres Program <?= (int) $ringkasan['total_modul'] ?> Minggu</span>
-                    <span class="text-primary">
-                        <?= (int) $ringkasan['modul_lulus'] ?> / <?= (int) $ringkasan['total_modul'] ?> Minggu (<?= (int) $ringkasan['persen_progres'] ?>%)
-                    </span>
-                </div>
-                <div class="progress kot-progress mb-1">
-                    <div class="progress-bar bg-primary" role="progressbar" style="width: <?= (int) $ringkasan['persen_progres'] ?>%"></div>
-                </div>
-                <div class="d-flex flex-wrap justify-content-between text-muted" style="font-size: 12px; gap: 0.25rem;">
-                    <span><i class="fas fa-layer-group mr-1"></i><?= esc($ringkasan['tahap_aktif']) ?></span>
-                    <span>Rata-rata Quiz: <strong><?= number_format((float) $ringkasan['rata_rata_skor'], 1) ?>%</strong></span>
+
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Progres <?= $modulLulus ?>/<?= $totalModul ?> Minggu (<?= $persenProgres ?>%)</span>
+                        <span class="text-muted">Rata-rata <strong class="text-dark"><?= number_format((float) $ringkasan['rata_rata_skor'], 1) ?>%</strong></span>
+                    </div>
+                    <div class="progress mb-2" style="height: 8px; border-radius: 99px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: <?= $persenProgres ?>%"></div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span class="small text-muted d-none d-md-inline"><?= esc($ringkasan['tahap_aktif']) ?></span>
+                        <?php if (! empty($ringkasan['sertifikat'])): ?>
+                            <a href="<?= base_url('pengguna/kelas-orang-tua/sertifikat/unduh') ?>" class="btn btn-primary btn-sm w-100 w-md-auto">
+                                Unduh Sertifikat (PDF)
+                            </a>
+                        <?php elseif ($activeWeekNum !== null): ?>
+                            <button type="button" class="btn btn-primary btn-sm w-100 w-md-auto" id="kotJumpActiveBtn">
+                                Lanjut Minggu <?= (int) $activeWeekNum ?>
+                            </button>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Navigasi 3 Tab Utama -->
-<ul class="nav nav-pills kot-tabs mb-3" id="kotMainTabs" role="tablist">
-    <li class="nav-item mr-2 mb-2">
-        <a class="nav-link active" id="tab-jadwal-link" data-toggle="pill" href="#pane-jadwal" role="tab">
-            <i class="fas fa-calendar-week mr-1"></i> Jadwal Belajar (<?= (int) $ringkasan['total_modul'] ?> Minggu)
-        </a>
-    </li>
-    <li class="nav-item mr-2 mb-2">
-        <a class="nav-link" id="tab-rekap-link" data-toggle="pill" href="#pane-rekap" role="tab">
-            <i class="fas fa-clipboard-check mr-1"></i> Rekap Mini Quiz
-        </a>
-    </li>
-    <li class="nav-item mb-2">
-        <a class="nav-link" id="tab-pantau-link" data-toggle="pill" href="#pane-pantau" role="tab">
-            <i class="fas fa-child mr-1"></i> Pantau Anak &amp; Rasionalitas Terapi
-        </a>
-    </li>
-</ul>
-
-<div class="tab-content" id="kotMainTabContent">
-    <!-- TAB 1: JADWAL BELAJAR 12 MINGGU -->
-    <div class="tab-pane fade show active" id="pane-jadwal" role="tabpanel">
-        <div class="alert kot-info-strip mb-3">
-            <i class="fas fa-info-circle mr-2"></i>
-            <strong>Aturan Pembelajaran Bertahap:</strong> Buka dan pelajari setiap materi yang tersedia pada minggu aktif terlebih dahulu agar tombol <em>Tandai Selesai</em> terbuka. Setelah seluruh materi minggu selesai, kerjakan <strong>Mini Quiz</strong> untuk membuka minggu berikutnya secara otomatis.
-        </div>
-
-        <?php if (empty($ringkasan['tahap_list'])): ?>
-            <div class="card">
-                <div class="card-body text-center py-5 text-muted">
-                    <i class="fas fa-book-open fa-2x mb-2"></i>
-                    <p class="mb-0">Belum ada modul kurikulum yang diaktifkan oleh Admin.</p>
-                </div>
+    <?php if (! $isCompleted): ?>
+        <?php if (! empty($ringkasan['batas_harian_tercapai'])): ?>
+        <div class="mz-notice mz-notice-warning mb-3">
+            <div>
+                <strong>Target Harian Tercapai:</strong> Anda sudah menyelesaikan <?= (int) ($ringkasan['lulus_hari_ini'] ?? 2) ?> modul hari ini. Lanjutkan modul berikutnya besok agar materi lebih mudah dipahami.
             </div>
+        </div>
         <?php else: ?>
-            <?php foreach ($ringkasan['tahap_list'] as $tahap): ?>
-                <div class="card mb-3">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0 font-weight-bold text-primary"><?= esc($tahap['nama_tahap']) ?></h5>
+        <div class="mz-notice mb-3">
+            <div>
+                <strong>Cara Belajar:</strong> Buka materi di minggu aktif, klik <em>Tandai Selesai</em>, lalu kerjakan kuis singkat untuk membuka minggu berikutnya (maks. <?= (int) ($ringkasan['maks_lulus_harian'] ?? 2) ?> modul lulus/hari).
+            </div>
+        </div>
+        <?php endif; ?>
+    <?php endif; ?>
+
+    <?php if (empty($ringkasan['tahap_list'])): ?>
+        <div class="card">
+            <div class="card-body text-center py-5 text-muted">
+                Belum ada materi yang tersedia saat ini.
+            </div>
+        </div>
+    <?php else: ?>
+        <?php foreach ($ringkasan['tahap_list'] as $stageIdx => $tahap): ?>
+            <?php
+                $stageTotal     = count($tahap['minggu']);
+                $stageLulus     = 0;
+                $stageHasActive = false;
+                foreach ($tahap['minggu'] as $itCheck) {
+                    if (! empty($itCheck['kuis']['lulus'])) {
+                        $stageLulus++;
+                    } elseif (! empty($itCheck['terbuka'])) {
+                        $stageHasActive = true;
+                    }
+                }
+                $stageDone  = ($stageTotal > 0 && $stageLulus >= $stageTotal);
+                $collapseId = 'kotStageCollapse' . ($stageIdx + 1);
+                $isExpanded = $isCompleted ? ($stageIdx === 0) : ($stageHasActive || ! $stageDone);
+            ?>
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-start gap-2 flex-nowrap">
+                    <div class="min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <h2 class="card-title mb-0"><?= esc($tahap['nama_tahap']) ?></h2>
+                            <?php if ($stageDone): ?>
+                                <span class="mz-badge mz-badge-success">Selesai (<?= $stageLulus ?>/<?= $stageTotal ?>)</span>
+                            <?php elseif ($stageHasActive): ?>
+                                <span class="mz-badge mz-badge-neutral">Aktif (<?= $stageLulus ?>/<?= $stageTotal ?>)</span>
+                            <?php else: ?>
+                                <span class="mz-badge mz-badge-neutral"><?= $stageLulus ?>/<?= $stageTotal ?></span>
+                            <?php endif; ?>
+                        </div>
                         <?php if (! empty($tahap['fokus_tahap'])): ?>
-                            <small class="text-muted"><?= esc($tahap['fokus_tahap']) ?></small>
+                            <div class="small text-muted mt-1"><?= esc($tahap['fokus_tahap']) ?></div>
                         <?php endif; ?>
                     </div>
+                    <button type="button"
+                            class="btn btn-light btn-sm border flex-shrink-0"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#<?= $collapseId ?>"
+                            aria-expanded="<?= $isExpanded ? 'true' : 'false' ?>"
+                            aria-controls="<?= $collapseId ?>">
+                        <?= $isExpanded ? 'Ringkas' : 'Lihat' ?>
+                    </button>
+                </div>
+                <div id="<?= $collapseId ?>" class="collapse <?= $isExpanded ? 'show' : '' ?>">
                     <div class="card-body">
-                        <div class="row">
+                        <div class="row g-3">
                             <?php foreach ($tahap['minggu'] as $item): ?>
                                 <?php
-                                    $m       = $item['modul'];
-                                    $terbuka = $item['terbuka'];
-                                    $lulus   = $item['kuis']['lulus'];
+                                    $m           = $item['modul'];
+                                    $terbuka     = $item['terbuka'];
+                                    $lulus       = $item['kuis']['lulus'];
+                                    $isActiveNow = (! $isCompleted && $activeWeekNum !== null && (int) $m['nomor_minggu'] === $activeWeekNum);
                                 ?>
-                                <div class="col-md-6 mb-3">
+                                <div class="col-md-6" <?= $isActiveNow ? 'id="kotActiveWeek" style="scroll-margin-top: 84px;"' : '' ?>>
                                     <div class="kot-week-card h-100 <?= ! $terbuka ? 'is-locked' : ($lulus ? 'is-done' : 'is-active') ?>">
-                                        <div class="d-flex justify-content-between align-items-start mb-2">
-                                            <div>
-                                                <span class="badge <?= $lulus ? 'badge-success' : ($terbuka ? 'badge-primary' : 'badge-secondary') ?>">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                            <div class="d-flex flex-wrap gap-1">
+                                                <span class="mz-badge <?= $lulus ? 'mz-badge-success' : 'mz-badge-neutral' ?>">
                                                     Minggu <?= (int) $m['nomor_minggu'] ?>
                                                 </span>
-                                                <?php if (! empty($m['penanda_utama'])): ?>
-                                                    <span class="badge badge-warning ml-1"><?= esc($m['keterangan_utama'] ?: 'Materi Utama') ?></span>
+                                                <?php if ($isActiveNow): ?>
+                                                    <span class="mz-badge mz-badge-warning">Aktif Sekarang</span>
+                                                <?php elseif (! empty($m['penanda_utama'])): ?>
+                                                    <span class="mz-badge mz-badge-warning"><?= esc($m['keterangan_utama'] ?: 'Utama') ?></span>
                                                 <?php endif; ?>
                                             </div>
-                                            <div>
+                                            <div class="small fw-semibold text-nowrap">
                                                 <?php if ($lulus): ?>
-                                                    <span class="text-success small font-weight-bold"><i class="fas fa-check-circle"></i> Lulus (<?= number_format((float) $item['kuis']['skor_terbaik'], 0) ?>%)</span>
+                                                    <span class="text-success">Lulus (<?= number_format((float) $item['kuis']['skor_terbaik'], 0) ?>%)</span>
                                                 <?php elseif ($terbuka): ?>
-                                                    <span class="text-primary small font-weight-bold"><i class="fas fa-lock-open"></i> Terbuka</span>
+                                                    <span class="text-primary">Siap Dipelajari</span>
                                                 <?php else: ?>
-                                                    <span class="text-muted small"><i class="fas fa-lock"></i> Terkunci</span>
+                                                    <span class="text-muted">Terkunci</span>
                                                 <?php endif; ?>
                                             </div>
                                         </div>
 
-                                        <ul class="list-unstyled small mb-3 kot-materi-list">
-                                            <li><i class="fas fa-file-alt text-primary mr-2"></i><strong>Artikel:</strong> <?= esc($m['judul_artikel']) ?></li>
-                                            <li><i class="fas fa-image text-info mr-2"></i><strong>Poster:</strong> <?= esc($m['judul_poster']) ?></li>
-                                            <li><i class="fas fa-play-circle text-danger mr-2"></i><strong>Video:</strong> <?= esc($m['judul_video']) ?></li>
+                                        <ul class="list-unstyled small text-secondary mb-3 kot-materi-list">
+                                            <li class="mb-1"><strong class="text-dark">Bacaan:</strong> <?= esc($m['judul_artikel']) ?></li>
+                                            <li class="mb-1"><strong class="text-dark">Poster:</strong> <?= esc($m['judul_poster']) ?></li>
+                                            <li><strong class="text-dark">Video:</strong> <?= esc($m['judul_video']) ?></li>
                                         </ul>
 
-                                        <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top" style="gap: 0.5rem;">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
                                             <small class="text-muted">
-                                                Materi selesai: <strong><?= (int) $item['materi_selesai'] ?> / <?= (int) $item['materi_total'] ?></strong>
-                                                &bull; Kuis: <?= (int) $item['jumlah_soal'] ?> soal (&ge;<?= (int) $item['batas_lulus'] ?>%)
+                                                Materi <?= (int) $item['materi_selesai'] ?>/<?= (int) $item['materi_total'] ?> · Kuis <?= (int) $item['jumlah_soal'] ?> soal
                                             </small>
                                             <?php if ($terbuka): ?>
                                                 <button type="button"
-                                                        class="btn btn-sm <?= $lulus ? 'btn-outline-success' : 'btn-primary' ?> js-open-modul"
+                                                        class="btn btn-sm <?= $lulus ? 'btn-outline-primary' : 'btn-primary' ?> js-open-modul"
                                                         data-modul-id="<?= (int) $m['id'] ?>">
-                                                    <i class="fas <?= $lulus ? 'fa-redo' : 'fa-book-reader' ?> mr-1"></i>
-                                                    <?= $lulus ? 'Ulas Materi' : 'Buka & Pelajari' ?>
+                                                    <?= $lulus ? 'Ulas Kembali' : 'Buka Materi' ?>
                                                 </button>
                                             <?php else: ?>
-                                                <button type="button" class="btn btn-sm btn-secondary" disabled title="Selesaikan & lulus Mini Quiz minggu sebelumnya">
-                                                    <i class="fas fa-lock mr-1"></i> Terkunci
-                                                </button>
+                                                <button type="button" class="btn btn-light btn-sm border text-muted" disabled>Terkunci</button>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -183,275 +223,284 @@
                         </div>
                     </div>
                 </div>
-            <?php endforeach; ?>
-        <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
+
+<!-- ===================================================================== -->
+<!-- HALAMAN 2: REKAP KUIS                                                 -->
+<!-- ===================================================================== -->
+<?php elseif ($activeSection === 'rekap'): ?>
+    <!-- Strip Identitas Anak Ringkas (Tanpa Duplikasi Progres) -->
+    <div class="kot-child-strip mb-3">
+        <div class="small">
+            <strong><?= esc($ortu['nama_ortu']) ?></strong> · Anak: <strong><?= esc($anak['nama_anak']) ?></strong> (<?= (int) $usiaBulan ?> bln)
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <?php if (! empty($ringkasan['sertifikat'])): ?>
+                <a href="<?= base_url('pengguna/kelas-orang-tua/sertifikat/unduh') ?>" class="btn btn-primary btn-sm">Unduh Sertifikat (PDF)</a>
+            <?php else: ?>
+                <a href="<?= base_url('pengguna/kelas-orang-tua') ?>" class="btn btn-primary btn-sm">Lanjut Belajar</a>
+            <?php endif; ?>
+        </div>
     </div>
 
-    <!-- TAB 2: REKAP MINI QUIZ -->
-    <div class="tab-pane fade" id="pane-rekap" role="tabpanel">
-        <div class="row mb-3">
-            <div class="col-md-4">
-                <div class="small-box bg-info">
-                    <div class="inner">
-                        <h3><?= (int) $ringkasan['modul_lulus'] ?> / <?= (int) $ringkasan['total_modul'] ?></h3>
-                        <p>Mini Quiz Lulus</p>
-                    </div>
-                    <div class="icon"><i class="fas fa-check-double"></i></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="small-box bg-success">
-                    <div class="inner">
-                        <h3><?= number_format((float) $ringkasan['rata_rata_skor'], 1) ?>%</h3>
-                        <p>Rata-rata Skor Terbaik</p>
-                    </div>
-                    <div class="icon"><i class="fas fa-chart-bar"></i></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="small-box bg-warning">
-                    <div class="inner">
-                        <h3 style="font-size: 1.4rem;"><?= ! empty($ringkasan['sertifikat']) ? 'Lulus Program' : 'Sedang Berjalan' ?></h3>
-                        <p>Status Program</p>
-                    </div>
-                    <div class="icon"><i class="fas fa-award"></i></div>
-                </div>
+    <div class="row g-3 mb-3">
+        <div class="col-6">
+            <div class="mz-kpi">
+                <div class="mz-kpi-label">Kuis Lulus</div>
+                <div class="mz-kpi-value"><?= $modulLulus ?> / <?= $totalModul ?></div>
+                <div class="mz-kpi-meta">Minggu dinyatakan lulus</div>
             </div>
         </div>
-
-        <div class="card">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
-                <div>
-                    <h3 class="card-title font-weight-bold">Rekapitulasi Hasil Mini Quiz</h3>
-                    <div class="small text-muted">Tabel disembunyikan secara default agar halaman ringkas.</div>
-                </div>
-                <div class="mt-2 mt-md-0">
-                    <button type="button" class="btn btn-sm btn-outline-primary mr-1" data-toggle="collapse" data-target="#collapseRekapKuis">
-                        <i class="fas fa-eye mr-1"></i> Lihat Rekap (<?= (int) $ringkasan['total_modul'] ?> Minggu)
-                    </button>
-                    <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/kuis') ?>" class="btn btn-sm btn-primary">
-                        <i class="fas fa-download mr-1"></i> Unduh CSV
-                    </a>
-                </div>
+        <div class="col-6">
+            <div class="mz-kpi">
+                <div class="mz-kpi-label">Rata-rata Nilai</div>
+                <div class="mz-kpi-value"><?= number_format((float) $ringkasan['rata_rata_skor'], 1) ?>%</div>
+                <div class="mz-kpi-meta">Dari nilai terbaik tiap minggu</div>
             </div>
-            <div class="collapse" id="collapseRekapKuis">
-                <div class="card-body p-0 table-responsive">
-                    <table class="table table-striped table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Minggu</th>
-                                <th>Tahap</th>
-                                <th>Topik Artikel</th>
-                                <th class="text-center">Skor Terbaik</th>
-                                <th class="text-center">Status</th>
-                                <th>Terakhir Dikerjakan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($ringkasan['tahap_list'] as $t): ?>
-                                <?php foreach ($t['minggu'] as $it): ?>
-                                    <tr>
-                                        <td><strong>Minggu <?= (int) $it['modul']['nomor_minggu'] ?></strong></td>
-                                        <td><?= esc($t['nama_tahap']) ?></td>
-                                        <td><?= esc($it['modul']['judul_artikel']) ?></td>
-                                        <td class="text-center">
-                                            <?= $it['kuis']['skor_terbaik'] !== null ? number_format((float) $it['kuis']['skor_terbaik'], 1) . '%' : '-' ?>
-                                        </td>
-                                        <td class="text-center">
-                                            <?php if ($it['kuis']['lulus']): ?>
-                                                <span class="badge badge-success">Lulus</span>
-                                            <?php elseif ($it['kuis']['total_percobaan'] > 0): ?>
-                                                <span class="badge badge-warning">Belum Lulus</span>
-                                            <?php else: ?>
-                                                <span class="badge badge-secondary">Belum Dikerjakan</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td><?= $it['kuis']['tanggal_terakhir'] ? date('d/m/Y H:i', strtotime($it['kuis']['tanggal_terakhir'])) : '-' ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="card-title mb-0">Daftar Nilai Kuis Mingguan</h2>
+            <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/kuis') ?>" class="btn btn-light btn-sm border">Unduh CSV</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Minggu</th>
+                            <th>Topik Bacaan</th>
+                            <th class="text-center">Nilai</th>
+                            <th class="text-center">Status</th>
+                            <th>Tanggal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($ringkasan['tahap_list'] as $t): ?>
+                            <?php foreach ($t['minggu'] as $it): ?>
+                                <tr>
+                                    <td class="text-nowrap fw-semibold">Minggu <?= (int) $it['modul']['nomor_minggu'] ?></td>
+                                    <td>
+                                        <div><?= esc($it['modul']['judul_artikel']) ?></div>
+                                        <div class="small text-muted"><?= esc($t['nama_tahap']) ?></div>
+                                    </td>
+                                    <td class="text-center fw-semibold">
+                                        <?= $it['kuis']['skor_terbaik'] !== null ? number_format((float) $it['kuis']['skor_terbaik'], 1) . '%' : '-' ?>
+                                    </td>
+                                    <td class="text-center">
+                                        <?php if ($it['kuis']['lulus']): ?>
+                                            <span class="mz-badge mz-badge-success">Lulus</span>
+                                        <?php elseif ($it['kuis']['total_percobaan'] > 0): ?>
+                                            <span class="mz-badge mz-badge-warning">Belum Lulus</span>
+                                        <?php else: ?>
+                                            <span class="mz-badge mz-badge-neutral">Belum</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="text-nowrap small text-muted">
+                                        <?= $it['kuis']['tanggal_terakhir'] ? date('d/m/Y', strtotime($it['kuis']['tanggal_terakhir'])) : '-' ?>
+                                    </td>
+                                </tr>
                             <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
-    <!-- TAB 3: PANTAU ANAK & RASIONALITAS TERAPI -->
-    <div class="tab-pane fade" id="pane-pantau" role="tabpanel">
-        <!-- Header Aksi Ekspor -->
-        <div class="card mb-3">
-            <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
-                <div class="mb-2 mb-md-0">
-                    <h5 class="font-weight-bold mb-1 text-primary">Catatan Tumbuh Kembang &amp; Rasionalitas Terapi Anak</h5>
-                    <small class="text-muted">Pendamping catatan Posyandu/Buku KIA di rumah untuk <strong><?= esc($anak['nama_anak']) ?></strong> (<?= (int) $usiaBulan ?> bulan).</small>
-                </div>
-                <div>
-                    <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/anak') ?>" class="btn btn-sm btn-outline-primary mr-1">
-                        <i class="fas fa-file-csv mr-1"></i> Unduh Catatan (CSV)
-                    </a>
-                    <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/kartu-kontrol') ?>" class="btn btn-sm btn-primary" target="_blank">
-                        <i class="fas fa-file-pdf mr-1"></i> Cetak Kartu Kontrol (PDF)
-                    </a>
-                </div>
-            </div>
+<!-- ===================================================================== -->
+<!-- HALAMAN 3: PANTAU ANAK & OBAT (SUB-TAB 2 PANEL ANTI-SCROLL PANJANG)   -->
+<!-- ===================================================================== -->
+<?php else: ?>
+    <!-- Strip Identitas Anak & Aksi Ekspor -->
+    <div class="kot-child-strip mb-3">
+        <div class="small">
+            Anak: <strong><?= esc($anak['nama_anak']) ?></strong> (<?= (int) $usiaBulan ?> bln) ·
+            <a href="<?= base_url('pengguna/kelas-orang-tua/profil') ?>" class="text-decoration-none fw-semibold">Ubah Profil</a>
         </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/anak') ?>" class="btn btn-light btn-sm border">Unduh CSV</a>
+            <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/kartu-kontrol') ?>" class="btn btn-primary btn-sm" target="_blank">Cetak Kartu Kontrol (PDF)</a>
+        </div>
+    </div>
 
-        <!-- Kartu Visual Cek BPOM -->
-        <?= view('kelas_orang_tua/peserta/partials/kartu_bpom') ?>
+    <!-- Sub-Tab 2 Panel: Tumbuh Kembang vs Obat & Herbal -->
+    <ul class="nav kot-subtabs mb-3" id="kotPantauTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active w-100" id="tab-tkb-btn" data-bs-toggle="tab" data-bs-target="#subpaneTkb" type="button" role="tab" aria-controls="subpaneTkb" aria-selected="true">
+                Tumbuh Kembang
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link w-100" id="tab-obat-btn" data-bs-toggle="tab" data-bs-target="#subpaneObat" type="button" role="tab" aria-controls="subpaneObat" aria-selected="false">
+                Obat &amp; Herbal
+            </button>
+        </li>
+    </ul>
 
-        <!-- 2 Form Berdampingan -->
-        <div class="row">
-            <div class="col-lg-6 mb-3">
+    <div class="tab-content">
+        <!-- PANEL 1: TUMBUH KEMBANG BULANAN -->
+        <div class="tab-pane fade show active" id="subpaneTkb" role="tabpanel" aria-labelledby="tab-tkb-btn">
+            <div class="mb-3">
                 <?= view('kelas_orang_tua/peserta/partials/form_tumbuh_kembang', [
                     'anak'     => $anak,
                     'opsiForm' => $opsiForm,
                 ]) ?>
             </div>
-            <div class="col-lg-6 mb-3">
+
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h2 class="card-title mb-0">
+                        Riwayat Tumbuh Kembang
+                        <span class="mz-badge mz-badge-neutral ms-1" id="tkbCountBadge"><?= count($riwayatTkb) ?> Catatan</span>
+                    </h2>
+                    <button type="button" class="btn btn-light btn-sm border flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#collapseRekapTkb">
+                        Lihat Riwayat
+                    </button>
+                </div>
+                <div class="collapse" id="collapseRekapTkb">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="tabelRekapTkb">
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th>Tanggal</th>
+                                        <th>Usia</th>
+                                        <th>BB (kg)</th>
+                                        <th>TB (cm)</th>
+                                        <th>LK (cm)</th>
+                                        <th>Batuk/Pilek</th>
+                                        <th>Nafsu Makan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($riwayatTkb)): ?>
+                                        <tr class="js-empty-row"><td colspan="8" class="text-center text-muted py-4">Belum ada catatan tumbuh kembang.</td></tr>
+                                    <?php else: ?>
+                                        <?php foreach ($riwayatTkb as $t): ?>
+                                            <tr>
+                                                <td class="fw-semibold text-nowrap"><?= esc($t['bulan_pencatatan']) ?></td>
+                                                <td class="text-nowrap"><?= esc($t['tanggal_pengukuran']) ?></td>
+                                                <td class="text-nowrap"><?= (int) $t['usia_saat_ukur_bulan'] ?> bln</td>
+                                                <td><?= esc($t['berat_badan_kg']) ?></td>
+                                                <td><?= esc($t['tinggi_badan_cm']) ?></td>
+                                                <td><?= esc($t['lingkar_kepala_cm'] ?? '-') ?></td>
+                                                <td><?= esc($t['frekuensi_ispa']) ?></td>
+                                                <td><?= esc($t['kondisi_nafsu_makan']) ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 2: CATATAN OBAT, HERBAL & BPOM -->
+        <div class="tab-pane fade" id="subpaneObat" role="tabpanel" aria-labelledby="tab-obat-btn">
+            <!-- Panduan Singkat Cek BPOM (Solid Flat, Collapsible di Mobile) -->
+            <?= view('kelas_orang_tua/peserta/partials/kartu_bpom') ?>
+
+            <div class="mb-3">
                 <?= view('kelas_orang_tua/peserta/partials/form_swamedikasi', [
                     'anak'         => $anak,
                     'opsiForm'     => $opsiForm,
                     'apotekerList' => $apotekerList,
                 ]) ?>
             </div>
-        </div>
 
-        <!-- Rekap Tumbuh Kembang Bulanan (Default Tertutup) -->
-        <div class="card mb-3">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
-                <div>
-                    <h3 class="card-title font-weight-bold">
-                        Rekap Tumbuh Kembang Bulanan
-                        <span class="badge badge-info ml-1" id="tkbCountBadge"><?= count($riwayatTkb) ?> Data</span>
-                    </h3>
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h2 class="card-title mb-0">
+                        Riwayat Obat &amp; Konsultasi WA
+                        <span class="mz-badge mz-badge-neutral ms-1" id="swamedikasiCountBadge"><?= count($riwayatSwamedikasi) ?> Catatan</span>
+                    </h2>
+                    <button type="button" class="btn btn-light btn-sm border flex-shrink-0" data-bs-toggle="collapse" data-bs-target="#collapseRekapSwamedikasi">
+                        Lihat Riwayat
+                    </button>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="collapse" data-target="#collapseRekapTkb">
-                    <i class="fas fa-eye mr-1"></i> Lihat Rekap Bulanan
-                </button>
-            </div>
-            <div class="collapse" id="collapseRekapTkb">
-                <div class="card-body p-0 table-responsive">
-                    <table class="table table-striped table-sm mb-0" id="tabelRekapTkb">
-                        <thead>
-                            <tr>
-                                <th>Bulan</th>
-                                <th>Periode</th>
-                                <th>Tgl Ukur</th>
-                                <th>Usia</th>
-                                <th>BB (kg)</th>
-                                <th>TB (cm)</th>
-                                <th>LK (cm)</th>
-                                <th>ISPA</th>
-                                <th>Nafsu Makan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($riwayatTkb)): ?>
-                                <tr class="js-empty-row"><td colspan="9" class="text-center text-muted py-3">Belum ada catatan tumbuh kembang.</td></tr>
-                            <?php else: ?>
-                                <?php foreach ($riwayatTkb as $t): ?>
+                <div class="collapse" id="collapseRekapSwamedikasi">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="tabelRekapSwamedikasi">
+                                <thead>
                                     <tr>
-                                        <td><strong><?= esc($t['bulan_pencatatan']) ?></strong></td>
-                                        <td><?= esc($t['periode_pencatatan']) ?></td>
-                                        <td><?= esc($t['tanggal_pengukuran']) ?></td>
-                                        <td><?= (int) $t['usia_saat_ukur_bulan'] ?> bln</td>
-                                        <td><?= esc($t['berat_badan_kg']) ?></td>
-                                        <td><?= esc($t['tinggi_badan_cm']) ?></td>
-                                        <td><?= esc($t['lingkar_kepala_cm'] ?? '-') ?></td>
-                                        <td><?= esc($t['frekuensi_ispa']) ?></td>
-                                        <td><?= esc($t['kondisi_nafsu_makan']) ?></td>
+                                        <th>Tanggal</th>
+                                        <th>Keluhan</th>
+                                        <th>Obat &amp; Takaran</th>
+                                        <th>Herbal / Tradisional</th>
+                                        <th>Status WA</th>
+                                        <th class="text-end">Konsultasi</th>
                                     </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rekap Swamedikasi & Cek WA (Default Tertutup) -->
-        <div class="card mb-3">
-            <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
-                <div>
-                    <h3 class="card-title font-weight-bold">
-                        Rekap Swamedikasi, Etnomedisin &amp; Cek WA
-                        <span class="badge badge-info ml-1" id="swamedikasiCountBadge"><?= count($riwayatSwamedikasi) ?> Data</span>
-                    </h3>
-                </div>
-                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="collapse" data-target="#collapseRekapSwamedikasi">
-                    <i class="fas fa-eye mr-1"></i> Lihat Rekap Terapi
-                </button>
-            </div>
-            <div class="collapse" id="collapseRekapSwamedikasi">
-                <div class="card-body p-0 table-responsive">
-                    <table class="table table-striped table-sm mb-0" id="tabelRekapSwamedikasi">
-                        <thead>
-                            <tr>
-                                <th>Tanggal &amp; Jenis</th>
-                                <th>Keluhan</th>
-                                <th>Obat Kimia &amp; Takar</th>
-                                <th>Etnomedisin &amp; Herbal</th>
-                                <th>Status WA</th>
-                                <th class="text-center">Konsultasi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($riwayatSwamedikasi)): ?>
-                                <tr class="js-empty-row"><td colspan="6" class="text-center text-muted py-3">Belum ada catatan swamedikasi.</td></tr>
-                            <?php else: ?>
-                                <?php foreach ($riwayatSwamedikasi as $s): ?>
-                                    <?php
-                                        $kel = json_decode((string) $s['keluhan_json'], true) ?: [];
-                                        if (! empty($s['keluhan_lainnya'])) {
-                                            $kel[] = $s['keluhan_lainnya'];
-                                        }
-                                        $etn = json_decode((string) $s['etnomedisin_json'], true) ?: [];
-                                        $hrb = json_decode((string) $s['herbal_json'], true) ?: [];
-                                    ?>
-                                    <tr>
-                                        <td>
-                                            <strong><?= esc($s['tanggal_pencatatan']) ?></strong><br>
-                                            <small class="text-muted"><?= esc($s['jenis_pengisian']) ?></small>
-                                        </td>
-                                        <td>
-                                            <?= esc(implode(', ', $kel)) ?>
-                                            <small class="d-block text-muted">Lama: <?= (int) $s['lama_keluhan_hari'] ?> hari</small>
-                                        </td>
-                                        <td>
-                                            <?= esc($s['obat_kimia']) ?>
-                                            <small class="d-block text-muted">Takar: <?= esc($s['alat_takar']) ?> | AB: <?= esc($s['status_antibiotik']) ?></small>
-                                        </td>
-                                        <td>
-                                            <small><strong>Etno:</strong> <?= esc(implode(', ', $etn) ?: '-') ?> <?= ! empty($s['etnomedisin_lainnya']) ? '(' . esc($s['etnomedisin_lainnya']) . ')' : '' ?></small><br>
-                                            <small><strong>Herbal:</strong> <?= esc(implode(', ', $hrb) ?: '-') ?> <?= ! empty($s['herbal_lainnya']) ? '(' . esc($s['herbal_lainnya']) . ')' : '' ?></small>
-                                        </td>
-                                        <td>
-                                            <?php if (! empty($s['wa_dikirim_pada'])): ?>
-                                                <span class="badge badge-success">Terkirim</span>
-                                                <small class="d-block text-muted"><?= date('d/m/Y H:i', strtotime($s['wa_dikirim_pada'])) ?></small>
-                                            <?php else: ?>
-                                                <span class="badge badge-secondary">Belum dikirim</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td class="text-center">
-                                            <button type="button" class="btn btn-sm btn-success js-kirim-wa" data-id="<?= (int) $s['id'] ?>">
-                                                <i class="fab fa-whatsapp mr-1"></i> Kirim WA
-                                            </button>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($riwayatSwamedikasi)): ?>
+                                        <tr class="js-empty-row"><td colspan="6" class="text-center text-muted py-4">Belum ada catatan obat di rumah.</td></tr>
+                                    <?php else: ?>
+                                        <?php foreach ($riwayatSwamedikasi as $s): ?>
+                                            <?php
+                                                $kel = json_decode((string) $s['keluhan_json'], true) ?: [];
+                                                if (! empty($s['keluhan_lainnya'])) {
+                                                    $kel[] = $s['keluhan_lainnya'];
+                                                }
+                                                $etn = json_decode((string) $s['etnomedisin_json'], true) ?: [];
+                                                $hrb = json_decode((string) $s['herbal_json'], true) ?: [];
+                                            ?>
+                                            <tr>
+                                                <td class="text-nowrap">
+                                                    <div class="fw-semibold"><?= esc($s['tanggal_pencatatan']) ?></div>
+                                                    <div class="small text-muted"><?= esc($s['jenis_pengisian']) ?></div>
+                                                </td>
+                                                <td class="small">
+                                                    <?= esc(implode(', ', $kel)) ?>
+                                                    <div class="text-muted">Lama: <?= (int) $s['lama_keluhan_hari'] ?> hari</div>
+                                                </td>
+                                                <td class="small">
+                                                    <?= esc($s['obat_kimia']) ?>
+                                                    <div class="text-muted">Takaran: <?= esc($s['alat_takar']) ?></div>
+                                                </td>
+                                                <td class="small">
+                                                    <div><?= esc(implode(', ', $etn) ?: '-') ?></div>
+                                                    <div class="text-muted"><?= esc(implode(', ', $hrb) ?: '-') ?></div>
+                                                </td>
+                                                <td>
+                                                    <?php if (! empty($s['wa_dikirim_pada'])): ?>
+                                                        <span class="mz-badge mz-badge-success">Terkirim</span>
+                                                    <?php else: ?>
+                                                        <span class="mz-badge mz-badge-neutral">Belum</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="text-end text-nowrap">
+                                                    <button type="button" class="btn btn-outline-success btn-sm js-kirim-wa" data-id="<?= (int) $s['id'] ?>">
+                                                        Kirim WA
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+<?php endif; ?>
+
+</div><!-- /.kot-page-wrap -->
 
 <!-- Modal Ruang Belajar & Mini Quiz -->
-<?= view('kelas_orang_tua/peserta/partials/modal_belajar') ?>
+<?php if ($activeSection === 'jadwal'): ?>
+    <?= view('kelas_orang_tua/peserta/partials/modal_belajar') ?>
+<?php endif; ?>
 
 <?= $this->endSection() ?>
 
@@ -460,6 +509,33 @@
 window.KOT_CONFIG = {
     baseUrl: '<?= rtrim(base_url('pengguna/kelas-orang-tua'), '/') ?>'
 };
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-bs-target^="#kotStageCollapse"]').forEach(function (btn) {
+        var targetSel = btn.getAttribute('data-bs-target');
+        var targetEl  = targetSel ? document.querySelector(targetSel) : null;
+        if (!targetEl) return;
+        targetEl.addEventListener('shown.bs.collapse', function () { btn.textContent = 'Ringkas'; });
+        targetEl.addEventListener('hidden.bs.collapse', function () { btn.textContent = 'Lihat'; });
+    });
+
+    var activeCard = document.getElementById('kotActiveWeek');
+    var jumpBtn    = document.getElementById('kotJumpActiveBtn');
+    var scrollToActive = function () {
+        if (!activeCard) return;
+        activeCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    if (jumpBtn) {
+        jumpBtn.addEventListener('click', scrollToActive);
+    }
+
+    <?php if ($activeSection === 'jadwal' && ! $isCompleted): ?>
+    if (activeCard) {
+        setTimeout(scrollToActive, 220);
+    }
+    <?php endif; ?>
+});
 </script>
-<script src="<?= base_url('assets/js/kelas-orang-tua.js') ?>"></script>
+<script src="<?= base_url('assets/js/kelas-orang-tua.js') ?>?v=20270104"></script>
 <?= $this->endSection() ?>

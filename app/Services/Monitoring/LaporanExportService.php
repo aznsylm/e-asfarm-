@@ -28,7 +28,17 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class LaporanExportService
 {
-    public function streamAllExcel(array $dataIbuHamil, array $dataBalita, array $dataRemaja, array $adminInfo, string $bulan, string $tahun): void
+    private static function namaBulanId(string $bulan): string
+    {
+        $map = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        return $map[(int) $bulan] ?? $bulan;
+    }
+
+    public function streamAllExcel(array $dataIbuHamil, array $dataBalita, array $dataRemaja, array $adminInfo, string $bulan, string $tahun, string $search = ''): void
     {
         $adminPadukuhan = $adminInfo['adminPadukuhan'] ?? 'Semua Padukuhan';
         $adminName      = $adminInfo['adminName'] ?? 'Admin';
@@ -43,7 +53,11 @@ class LaporanExportService
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
         $sheet->getStyle('A1')->getAlignment()->setHorizontal('center');
 
-        $sheet->setCellValue('A2', 'Periode: ' . date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . $tahun);
+        $periodeLabel = 'Periode: ' . self::namaBulanId($bulan) . ' ' . $tahun;
+        if ($search !== '') {
+            $periodeLabel .= ' | Filter Pencarian: "' . $search . '"';
+        }
+        $sheet->setCellValue('A2', $periodeLabel);
         $sheet->mergeCells('A2:G2');
         $sheet->getStyle('A2')->getAlignment()->setHorizontal('center');
 
@@ -160,14 +174,18 @@ class LaporanExportService
         }
 
         $spreadsheet->setActiveSheetIndex(0);
-        $this->outputSpreadsheet($spreadsheet, 'Laporan_Semua_Kategori_' . $bulan . '_' . $tahun . '.xlsx');
+        $bulanSlug = self::namaBulanId($bulan);
+        $this->outputSpreadsheet($spreadsheet, 'Laporan_Monitoring_Semua_Kategori_' . $bulanSlug . '_' . $tahun . '.xlsx');
     }
 
-    public function streamAllPdf(array $dataIbuHamil, array $dataBalita, array $dataRemaja, array $adminInfo, string $bulan, string $tahun): void
+    public function streamAllPdf(array $dataIbuHamil, array $dataBalita, array $dataRemaja, array $adminInfo, string $bulan, string $tahun, string $search = ''): void
     {
-        $html = view('admin/monitoring/laporan_all_pdf', [
+        $bulanNama = self::namaBulanId($bulan);
+        $html      = view('admin/monitoring/laporan_all_pdf', [
             'bulan'          => $bulan,
+            'bulanNama'      => $bulanNama,
             'tahun'          => $tahun,
+            'search'         => $search,
             'dataIbuHamil'   => $dataIbuHamil,
             'dataBalita'     => $dataBalita,
             'dataRemaja'     => $dataRemaja,
@@ -180,7 +198,7 @@ class LaporanExportService
         $dompdf->loadHtml($html);
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
-        $dompdf->stream('Laporan_Semua_Kategori_' . $bulan . '_' . $tahun . '.pdf', ['Attachment' => true]);
+        $dompdf->stream('Laporan_Monitoring_Semua_Kategori_' . $bulanNama . '_' . $tahun . '.pdf', ['Attachment' => true]);
     }
 
     public function streamDetailExcel(string $tab, int $id, array $adminInfo): void
@@ -414,15 +432,19 @@ class LaporanExportService
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
-        $this->outputSpreadsheet($spreadsheet, 'Detail_' . ucwords(str_replace('-', '_', $tab)) . '_' . $id . '.xlsx');
+        $namaPasien = $identitas['nama_ibu'] ?? $identitas['nama_anak'] ?? $identitas['nama_lengkap'] ?? ('Pasien_' . $id);
+        $safeNama   = trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', (string) $namaPasien), '_') ?: ('Pasien_' . $id);
+        $katLabel   = ucwords(str_replace('-', '_', $tab));
+        $this->outputSpreadsheet($spreadsheet, 'Detail_Monitoring_' . $katLabel . '_' . $safeNama . '.xlsx');
     }
 
     public function streamDetailPdf(string $tab, int $id, array $adminInfo): void
     {
         $detail = $this->loadDetailData($tab, $id);
+        $ident  = $detail['identitas'] ?? [];
         $html   = view('admin/monitoring/laporan_detail_pdf', [
             'tab'            => $tab,
-            'identitas'      => $detail['identitas'] ?? [],
+            'identitas'      => $ident,
             'riwayat'        => $detail['riwayat'],
             'skrining'       => $detail['skrining'],
             'kunjunganList'  => $detail['kunjunganList'],
@@ -431,11 +453,15 @@ class LaporanExportService
             'adminPadukuhan' => $adminInfo['adminPadukuhan'] ?? 'Semua Padukuhan',
         ]);
 
+        $namaPasien = $ident['nama_ibu'] ?? $ident['nama_anak'] ?? $ident['nama_lengkap'] ?? ('Pasien_' . $id);
+        $safeNama   = trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', (string) $namaPasien), '_') ?: ('Pasien_' . $id);
+        $katLabel   = ucwords(str_replace('-', '_', $tab));
+
         $dompdf = new Dompdf();
         $dompdf->loadHtml($html);
         $dompdf->setPaper('A4', 'portrait');
         $dompdf->render();
-        $dompdf->stream('Detail_' . ucwords(str_replace('-', '_', $tab)) . '_' . $id . '.pdf', ['Attachment' => true]);
+        $dompdf->stream('Detail_Monitoring_' . $katLabel . '_' . $safeNama . '.pdf', ['Attachment' => true]);
     }
 
     private function loadDetailData(string $tab, int $id): array
@@ -481,6 +507,18 @@ class LaporanExportService
 
     private function outputSpreadsheet(Spreadsheet $spreadsheet, string $filename): void
     {
+        // Lindungi seluruh sel string dari Excel Formula Injection (=, +, -, @, tab, CR)
+        foreach ($spreadsheet->getAllSheets() as $ws) {
+            foreach ($ws->getRowIterator() as $r) {
+                foreach ($r->getCellIterator() as $cell) {
+                    $val = $cell->getValue();
+                    if (is_string($val) && $val !== '' && preg_match('/^[=+\-@\t\r]/', $val)) {
+                        $cell->setValueExplicit("'" . $val, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                    }
+                }
+            }
+        }
+
         $writer = new Xlsx($spreadsheet);
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="' . $filename . '"');

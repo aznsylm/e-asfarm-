@@ -13,7 +13,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/riwayat/'.$monitoring['id']) ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 
@@ -25,7 +25,7 @@
             Kunjungan ke-<?= $kunjunganKe ?> dari maksimal <?= $maxKunjungan ?>
         </span>
         <?php if($kunjunganKe >= 13): ?>
-            <span class="badge badge-warning ml-2"><i class="fas fa-exclamation-triangle mr-1"></i>Mendekati Batas Maksimal</span>
+            <span class="badge badge-warning ml-2"><i class="bi bi-exclamation-triangle mr-1"></i>Mendekati Batas Maksimal</span>
         <?php endif; ?>
         <?php endif; ?>
     </div>
@@ -38,7 +38,7 @@
                     <div class="alert alert-<?= $isEdit ? 'warning' : 'info' ?> mb-4">
                         <div class="row align-items-center">
                             <div class="col-md-6">
-                                <h5 class="mb-0"><i class="fas fa-calendar"></i> <?= $isEdit ? 'Edit' : '' ?> Kunjungan ke-<?= $kunjunganKe ?></h5>
+                                <h5 class="mb-0"><i class="bi bi-calendar3"></i> <?= $isEdit ? 'Edit' : '' ?> Kunjungan ke-<?= $kunjunganKe ?></h5>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label mb-1">Tanggal Kunjungan *</label>
@@ -299,13 +299,13 @@
 
                         <div class="wizard-navigation mt-4">
                             <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="display:none;">
-                                <i class="fas fa-arrow-left"></i> Kembali
+                                <i class="bi bi-arrow-left"></i> Kembali
                             </button>
                             <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeStep(1)">
-                                Lanjut <i class="fas fa-arrow-right"></i>
+                                Lanjut <i class="bi bi-arrow-right"></i>
                             </button>
                             <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">
-                                <i class="fas fa-check"></i> <?= $isEdit ? 'Update' : 'Simpan' ?> Kunjungan
+                                <i class="bi bi-check-lg"></i> <?= $isEdit ? 'Update' : 'Simpan' ?> Kunjungan
                             </button>
                         </div>
                     </form>
@@ -313,7 +313,7 @@
             </div>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>
 
@@ -410,7 +410,7 @@ document.getElementById('kunjunganForm').addEventListener('submit', function(e) 
     
     const submitBtn = document.getElementById('submitBtn');
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="ti ti-loader"></i> Menyimpan...';
+    submitBtn.innerHTML = 'Menyimpan...';
 });
 </script>
 <?= $this->endSection() ?>

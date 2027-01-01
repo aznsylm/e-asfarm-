@@ -11,36 +11,31 @@ $unassignedCount = (int) ($unassignedCount ?? 0);
 ?>
 
 <?php if ($isSuperAdmin && $unassignedCount > 0 && $filterPadukuhan !== 'none'): ?>
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 p-3 rounded" style="background:#FFF8E6;border:1px solid #FDE293;border-left:4px solid #F59E0B;color:#78350F;gap:0.75rem;">
+<div class="mz-notice mz-notice-warning">
     <div>
-        <i class="fas fa-exclamation-circle mr-1"></i>
-        Ada <strong><?= $unassignedCount ?> pasien</strong> yang belum memilih Padukuhan. Klik <strong>Edit</strong> untuk menetapkan Padukuhan mereka.
+        Ada <strong><?= $unassignedCount ?> pasien</strong> yang belum memilih Padukuhan. Klik <strong>Edit</strong> untuk menetapkan wilayahnya.
     </div>
-    <a href="<?= base_url('admin/kelola-pengguna?padukuhan=none') ?>" class="btn btn-warning btn-sm font-weight-bold">
-        Lihat Pasien Belum Pilih Padukuhan
+    <a href="<?= base_url('admin/kelola-pengguna?padukuhan=none') ?>" class="btn btn-light btn-sm border">
+        Filter Belum Memilih
     </a>
 </div>
 <?php endif; ?>
 
 <div class="card">
     <div class="card-header">
-        <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 0.5rem;">
-            <h3 class="card-title mb-0">Data Pasien</h3>
-            <button class="btn btn-primary btn-sm" onclick="tambahPengguna()">
-                <i class="fas fa-plus mr-1"></i> Tambah Manual
-            </button>
-        </div>
+        <h2 class="card-title">Daftar Pasien</h2>
+        <button type="button" class="btn btn-primary btn-sm" onclick="tambahPengguna()">Tambah Pasien</button>
     </div>
     <div class="card-body">
-        <form method="get" action="<?= base_url('admin/kelola-pengguna') ?>" class="row mb-3">
-            <div class="col-md-5 col-sm-12 mb-2 mb-md-0">
-                <input type="text" name="q" class="form-control form-control-sm"
+        <form method="get" action="<?= base_url('admin/kelola-pengguna') ?>" class="row g-2 mb-3 align-items-center">
+            <div class="col-md-5">
+                <input type="search" name="q" data-live-search class="form-control form-control-sm"
                        value="<?= esc($search) ?>"
-                       placeholder="Cari nama, email, atau nomor WA...">
+                       placeholder="Ketik nama, email, atau nomor WA...">
             </div>
             <?php if ($isSuperAdmin): ?>
-            <div class="col-md-4 col-sm-8 mb-2 mb-md-0">
-                <select name="padukuhan" class="form-control form-control-sm">
+            <div class="col-md-4">
+                <select name="padukuhan" data-auto-filter class="form-select form-select-sm">
                     <option value="">Semua Padukuhan</option>
                     <option value="none" <?= $filterPadukuhan === 'none' ? 'selected' : '' ?>>Belum Pilih Padukuhan (<?= $unassignedCount ?>)</option>
                     <?php foreach ($padukuhanList as $p): ?>
@@ -51,29 +46,30 @@ $unassignedCount = (int) ($unassignedCount ?? 0);
                 </select>
             </div>
             <?php endif; ?>
-            <div class="col-md-3 col-sm-4 d-flex" style="gap: 0.4rem;">
-                <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search mr-1"></i> Cari</button>
-                <?php if ($search !== '' || $filterPadukuhan !== ''): ?>
-                    <a href="<?= base_url('admin/kelola-pengguna') ?>" class="btn btn-default btn-sm">Reset</a>
-                <?php endif; ?>
+            <?php if ($search !== '' || $filterPadukuhan !== ''): ?>
+            <div class="col-auto">
+                <a href="<?= base_url('admin/kelola-pengguna') ?>" class="btn btn-light btn-sm border">Reset</a>
             </div>
+            <?php endif; ?>
         </form>
 
         <div class="table-responsive">
-            <table class="table table-sm table-hover mb-0">
+            <table class="table table-hover">
                 <thead>
                     <tr>
                         <th style="width: 48px;">No</th>
                         <th>Nama Pasien</th>
                         <th>Email</th>
                         <th>No. WhatsApp</th>
+                        <?php if ($isSuperAdmin): ?>
                         <th>Padukuhan</th>
-                        <th style="min-width: 130px;">Aksi</th>
+                        <?php endif; ?>
+                        <th class="text-end" style="min-width: 120px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php
-                    $no = 1 + (10 * (max(1, (int) ($_GET['page'] ?? 1)) - 1));
+                    $no      = 1 + (10 * (max(1, (int) ($_GET['page'] ?? 1)) - 1));
                     $hasRows = false;
                     foreach ($users as $u):
                         if ($u['role'] !== 'pengguna') {
@@ -88,37 +84,42 @@ $unassignedCount = (int) ($unassignedCount ?? 0);
                     <tr>
                         <td><?= $no++ ?></td>
                         <td>
-                            <div class="font-weight-bold"><?= esc($displayName) ?></div>
-                            <small class="text-muted">
-                                <?php if ($isGoogle): ?>
-                                    <span class="badge badge-light border text-primary"><i class="fab fa-google mr-1"></i>Google</span>
-                                <?php else: ?>
-                                    <span class="badge badge-light border text-secondary">Manual</span>
-                                <?php endif; ?>
+                            <div class="fw-semibold"><?= esc($displayName) ?></div>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                <span class="mz-badge mz-badge-neutral"><?= $isGoogle ? 'Google' : 'Manual' ?></span>
                                 <?php if (! $isActive): ?>
-                                    <span class="badge badge-danger ml-1">Nonaktif</span>
+                                    <span class="mz-badge mz-badge-danger">Nonaktif</span>
                                 <?php endif; ?>
-                            </small>
+                            </div>
                         </td>
                         <td><?= esc($u['email'] ?? '-') ?></td>
                         <td><?= ! empty($u['phone_number']) ? esc($u['phone_number']) : '<span class="text-muted">Belum diisi</span>' ?></td>
+                        <?php if ($isSuperAdmin): ?>
                         <td>
                             <?php if ($padId > 0 && isset($padukuhanMap[$padId])): ?>
                                 <?= esc($padukuhanMap[$padId]) ?>
                             <?php else: ?>
-                                <span class="badge badge-warning">Belum Memilih</span>
+                                <span class="mz-badge mz-badge-warning">Belum Memilih</span>
                             <?php endif; ?>
                         </td>
-                        <td class="text-nowrap">
-                            <a href="<?= base_url('admin/user-detail/' . $u['id']) ?>" class="btn btn-info btn-sm" title="Detail Pasien"><i class="fas fa-eye"></i></a>
-                            <button class="btn btn-warning btn-sm" onclick="editPengguna(<?= (int) $u['id'] ?>)" title="Edit Profil Pasien"><i class="fas fa-edit"></i></button>
-                            <button class="btn btn-danger btn-sm" onclick="hapusPengguna(<?= (int) $u['id'] ?>)" title="Hapus"><i class="fas fa-trash"></i></button>
+                        <?php endif; ?>
+                        <td class="text-end text-nowrap">
+                            <a href="<?= base_url('admin/user-detail/' . (int) $u['id']) ?>" class="btn btn-light btn-sm border" title="Detail Pasien" aria-label="Detail Pasien"><i class="bi bi-eye"></i></a>
+                            <button type="button" class="btn btn-light btn-sm border" onclick="editPengguna(<?= (int) $u['id'] ?>)" title="Edit Profil Pasien" aria-label="Edit Profil Pasien"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-light btn-sm border text-danger" onclick="hapusPengguna(<?= (int) $u['id'] ?>)" title="Hapus" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (! $hasRows): ?>
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">Belum ada data pasien yang sesuai.</td>
+                        <td colspan="<?= $isSuperAdmin ? 6 : 5 ?>" class="text-center text-muted py-4">
+                            Belum ada data pasien yang sesuai.
+                            <?php if ($search === '' && $filterPadukuhan === ''): ?>
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="tambahPengguna()">Tambah Pasien</button>
+                                </div>
+                            <?php endif; ?>
+                        </td>
                     </tr>
                     <?php endif; ?>
                 </tbody>
@@ -132,11 +133,10 @@ $unassignedCount = (int) ($unassignedCount ?? 0);
     <?php endif; ?>
 </div>
 
-<!-- MODALS -->
-<?= view('admin/modals/pengguna', ['users' => $users ?? []]) ?>
+<?= view('admin/modals/pengguna', ['users' => $users ?? [], 'padukuhanList' => $padukuhanList]) ?>
 
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/admin-dashboard.js') ?>"></script>
+<script src="<?= base_url('assets/js/admin-dashboard.js') ?>?v=20270101"></script>
 <?= $this->endSection() ?>

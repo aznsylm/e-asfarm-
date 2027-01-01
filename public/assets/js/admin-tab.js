@@ -37,32 +37,26 @@ function tambahAdmin() {
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
 
-    $('#modalPengguna').modal('show');
+    window.bsModalShow('#modalPengguna');
 }
 
-// Handle tab switching from sidebar
+// Handle tab switching (scoped hanya ke .nav-tabs agar sidebar tidak ikut nonaktif)
 function showTab(tabId) {
-    // Remove active class from all tabs
-    document.querySelectorAll('.nav-link').forEach(tab => {
-        tab.classList.remove('active');
-    });
-    document.querySelectorAll('.tab-pane').forEach(pane => {
-        pane.classList.remove('show', 'active');
-    });
-    
-    // Activate the target tab
     const targetTab = document.getElementById(tabId + '-tab');
     const targetPane = document.getElementById(tabId);
-    
-    if (targetTab && targetPane) {
+    if (!targetTab || !targetPane) return false;
+
+    if (window.bootstrap && window.bootstrap.Tab) {
+        window.bootstrap.Tab.getOrCreateInstance(targetTab).show();
+    } else {
+        document.querySelectorAll('.nav-tabs .nav-link').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('show', 'active'));
         targetTab.classList.add('active');
         targetPane.classList.add('show', 'active');
     }
-    
     return false;
 }
 
-// Handle hash on page load
 document.addEventListener('DOMContentLoaded', function() {
     const hash = window.location.hash.substring(1);
     if (hash) {

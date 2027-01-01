@@ -125,6 +125,28 @@ class ModulAdminController extends BaseController
             $payload['file_poster'] = $newPoster;
         }
 
+        // Guard integritas: modul berstatus 'aktif' wajib punya minimal 1 materi & minimal 1 soal kuis aktif
+        if ($payload['status_konten'] === 'aktif') {
+            $effArtikel = $payload['file_artikel'] ?? ($modul['file_artikel'] ?? null);
+            $effPoster  = $payload['file_poster'] ?? ($modul['file_poster'] ?? null);
+            $hasMateri  = ! empty($payload['konten_artikel']) || ! empty($effArtikel) || ! empty($effPoster) || ! empty($payload['url_video']);
+            if (! $hasMateri) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status' => 'error',
+                    'pesan'  => 'Modul tidak dapat diaktifkan tanpa minimal 1 materi (artikel, poster, atau video).',
+                ]);
+            }
+            $soalAktifCount = (new \App\Models\KelasOrangTua\SoalKuisModel())
+                ->where(['modul_id' => $id, 'aktif' => 1])
+                ->countAllResults();
+            if ($soalAktifCount < 1) {
+                return $this->response->setStatusCode(422)->setJSON([
+                    'status' => 'error',
+                    'pesan'  => 'Modul tidak dapat diaktifkan sebelum memiliki minimal 1 soal Mini Quiz aktif.',
+                ]);
+            }
+        }
+
         $model->update($id, $payload);
         return $this->response->setJSON(['status' => 'sukses', 'pesan' => 'Modul kurikulum berhasil diperbarui.']);
     }

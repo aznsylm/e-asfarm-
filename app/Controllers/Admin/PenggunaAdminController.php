@@ -96,11 +96,24 @@ class PenggunaAdminController extends BaseController
             return redirect()->to('/admin/dashboard')->with('error', 'Akses ditolak. Kelola Admin khusus SuperAdmin.');
         }
 
-        $users = $this->userModel->where('role', 'admin')->orderBy('created_at', 'DESC')->findAll();
+        $search = trim((string) $this->request->getGet('q'));
+        $query  = $this->userModel->where('role', 'admin');
+        if ($search !== '') {
+            $query = $query->groupStart()
+                ->like('username', $search)
+                ->orLike('email', $search)
+                ->orLike('phone_number', $search)
+                ->groupEnd();
+        }
+
+        $users = $query->orderBy('created_at', 'DESC')->paginate(10);
+        $pager = $this->userModel->pager;
 
         return view('admin/kelola-admin', [
             'user'             => $this->getAuthUser(),
             'users'            => $users ?? [],
+            'pager'            => $pager,
+            'search'           => $search,
             'articles'         => [],
             'pending_articles' => [],
             'faqs'             => [],

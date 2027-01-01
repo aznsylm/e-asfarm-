@@ -67,6 +67,16 @@ class KurikulumService
             return true;
         }
 
+        // Modul yang sudah pernah diluluskan peserta selalu tetap terbuka (aman dari mutasi modul di tengah)
+        $sudahLulusTarget = $this->riwayatModel
+            ->where('orang_tua_id', $orangTuaId)
+            ->where('modul_id', $modulId)
+            ->where('lulus', 1)
+            ->countAllResults() > 0;
+        if ($sudahLulusTarget) {
+            return true;
+        }
+
         $modulSebelumnyaId = (int) $semuaModul[$indexTarget - 1]['id'];
         return $this->riwayatModel
             ->where('orang_tua_id', $orangTuaId)
@@ -191,16 +201,38 @@ class KurikulumService
         ];
     }
 
+    /** Batas maksimal modul baru yang dapat diluluskan dalam 1 hari (default: 2 modul/hari) */
+    public function getMaksLulusHarian(): int
+    {
+        $val = (int) $this->pengaturanModel->getNilai('maks_modul_lulus_per_hari', '2');
+        return $val > 0 ? $val : 2;
+    }
+
+    /** Hitung jumlah modul unik yang baru diluluskan peserta pada hari ini */
+    public function hitungModulLulusHariIni(int $orangTuaId, ?int $excludeModulId = null): int
+    {
+        $db      = \Config\Database::connect();
+        $today   = date('Y-m-d');
+        $builder = $db->table('kot_riwayat_kuis')
+            ->select('modul_id')
+            ->where('orang_tua_id', $orangTuaId)
+            ->where('lulus', 1)
+            ->where('DATE(dikerjakan_pada)', $today)
+            ->groupBy('modul_id');
+
+        if ($excludeModulId !== null && $excludeModulId > 0) {
+            $builder->where('modul_id !=', $excludeModulId);
+        }
+
+        return count($builder->get()->getResultArray());
+    }
+
     /** Evaluasi jawaban kuis fleksibel (dinamis 1..N soal & bobot otomatis/custom) */
     public function evaluasiDanSimpanKuis(int $orangTuaId, int $modulId, array $jawabanUser): array
     {
         $modul = $this->modulModel->where('status_konten', 'aktif')->find($modulId);
-        if (! $modul || ! $this->apakahModulTerbuka($orangTuaId, $modulId)) {
-            throw new \RuntimeException('Modul terkunci atau tidak ditemukan.');
-        }
-
-        if (! $this->apakahSemuaMateriSelesai($orangTuaId, $modulId)) {
-            throw new \RuntimeException('Selesaikan seluruh materi yang tersedia pada minggu ini terlebih dahulu.');
+        if (! $modul) {
+            throw new \RuntimeException('Modul tidak ditemukan atau tidak aktif.');
         }
 
         $daftarSoal = $this->soalModel
@@ -247,35 +279,86 @@ class KurikulumService
         $isLulus    = $skorPersen >= $batasLulus ? 1 : 0;
 
         $db = \Config\Database::connect();
-        $db->transStart();
+        $db->transBegin();
 
-        // Kunci baris peserta agar percobaan_ke & penerbitan sertifikat aman dari submit paralel
-        $db->query('SELECT id FROM kot_profil_orang_tua WHERE id = ? FOR UPDATE', [$orangTuaId]);
+        try {
+            // Kunci baris peserta di awal agar kuota harian, percobaan_ke, & sertifikat bebas race condition
+            $db->query('SELECT id FROM kot_profil_orang_tua WHERE id = ? FOR UPDATE', [$orangTuaId]);
 
-        $percobaanKe = $this->riwayatModel
-            ->where('orang_tua_id', $orangTuaId)
-            ->where('modul_id', $modulId)
-            ->countAllResults() + 1;
+            if (! $this->apakahModulTerbuka($orangTuaId, $modulId)) {
+                throw new \RuntimeException('Modul masih terkunci. Selesaikan minggu sebelumnya terlebih dahulu.');
+            }
 
-        $this->riwayatModel->insert([
-            'orang_tua_id'         => $orangTuaId,
-            'modul_id'             => $modulId,
-            'percobaan_ke'         => $percobaanKe,
-            'total_soal'           => count($daftarSoal),
-            'jumlah_benar'         => $jumlahBenar,
-            'skor_persen'          => $skorPersen,
-            'batas_lulus_saat_itu' => $batasLulus,
-            'lulus'                => $isLulus,
-            'detail_jawaban_json'  => json_encode($detail, JSON_UNESCAPED_UNICODE),
-            'dikerjakan_pada'      => date('Y-m-d H:i:s'),
-        ]);
+            if (! $this->apakahSemuaMateriSelesai($orangTuaId, $modulId)) {
+                throw new \RuntimeException('Selesaikan seluruh materi yang tersedia pada minggu ini terlebih dahulu.');
+            }
 
-        $sertifikatBaru = false;
-        if ($isLulus === 1) {
-            $sertifikatBaru = $this->cekDanTerbitkanSertifikat($orangTuaId);
+            // Anti-double-submit (idempotency 5 detik untuk modul yang sama)
+            $recentAttempt = $this->riwayatModel
+                ->where('orang_tua_id', $orangTuaId)
+                ->where('modul_id', $modulId)
+                ->where('dikerjakan_pada >=', date('Y-m-d H:i:s', time() - 5))
+                ->orderBy('id', 'DESC')
+                ->first();
+
+            if ($recentAttempt) {
+                $db->transRollback();
+                $recentDetail = json_decode((string) ($recentAttempt['detail_jawaban_json'] ?? '[]'), true) ?: $detail;
+                return [
+                    'skor_persen'     => (float) $recentAttempt['skor_persen'],
+                    'batas_lulus'     => (float) $recentAttempt['batas_lulus_saat_itu'],
+                    'lulus'           => (int) $recentAttempt['lulus'] === 1,
+                    'benar'           => (int) $recentAttempt['jumlah_benar'],
+                    'total_soal'      => (int) $recentAttempt['total_soal'],
+                    'percobaan_ke'    => (int) $recentAttempt['percobaan_ke'],
+                    'sertifikat_baru' => false,
+                    'pembahasan'      => $recentDetail,
+                ];
+            }
+
+            // Batas kebut harian ringan: maks. 2 modul baru lulus/hari (ulasan modul yang sudah lulus tetap diizinkan)
+            $sudahLulusSebelumnya = $this->riwayatModel
+                ->where(['orang_tua_id' => $orangTuaId, 'modul_id' => $modulId, 'lulus' => 1])
+                ->countAllResults() > 0;
+
+            if (! $sudahLulusSebelumnya) {
+                $maksHarian   = $this->getMaksLulusHarian();
+                $lulusHariIni = $this->hitungModulLulusHariIni($orangTuaId, $modulId);
+                if ($lulusHariIni >= $maksHarian) {
+                    throw new \RuntimeException(
+                        "Anda sudah menyelesaikan {$maksHarian} modul hari ini. Istirahat sejenak dan lanjutkan modul berikutnya besok agar materi lebih mudah dipahami."
+                    );
+                }
+            }
+
+            $percobaanKe = $this->riwayatModel
+                ->where('orang_tua_id', $orangTuaId)
+                ->where('modul_id', $modulId)
+                ->countAllResults() + 1;
+
+            $this->riwayatModel->insert([
+                'orang_tua_id'         => $orangTuaId,
+                'modul_id'             => $modulId,
+                'percobaan_ke'         => $percobaanKe,
+                'total_soal'           => count($daftarSoal),
+                'jumlah_benar'         => $jumlahBenar,
+                'skor_persen'          => $skorPersen,
+                'batas_lulus_saat_itu' => $batasLulus,
+                'lulus'                => $isLulus,
+                'detail_jawaban_json'  => json_encode($detail, JSON_UNESCAPED_UNICODE),
+                'dikerjakan_pada'      => date('Y-m-d H:i:s'),
+            ]);
+
+            $sertifikatBaru = false;
+            if ($isLulus === 1) {
+                $sertifikatBaru = $this->cekDanTerbitkanSertifikat($orangTuaId);
+            }
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
         }
-
-        $db->transComplete();
 
         return [
             'skor_persen'     => $skorPersen,
@@ -319,7 +402,9 @@ class KurikulumService
 
         $avg = round(array_sum(array_column($lulusRows, 'skor_terbaik')) / count($lulusRows), 2);
 
-        // Gunakan AUTO_INCREMENT ID untuk nomor sertifikat agar bebas race condition & tidak pernah terpakai ulang
+        // Gunakan transaksi + AUTO_INCREMENT ID untuk nomor sertifikat agar bebas race condition & bebas placeholder TMP-
+        $db = \Config\Database::connect();
+        $db->transStart();
         try {
             $tempNomor = 'TMP-' . bin2hex(random_bytes(8));
             $newId     = (int) $this->sertifikatModel->insert([
@@ -333,11 +418,14 @@ class KurikulumService
 
             if ($newId > 0) {
                 $this->sertifikatModel->update($newId, [
-                    'nomor_sertifikat' => sprintf('EASFARM-KOT-%s-%04d', date('Y'), $newId),
+                    'nomor_sertifikat' => sprintf('%03d/SERT-KOT/%s/%s', $newId, date('m'), date('Y')),
                 ]);
-                return true;
+                $db->transComplete();
+                return $db->transStatus();
             }
+            $db->transComplete();
         } catch (\Throwable $e) {
+            $db->transRollback();
             // Jika request paralel sudah menerbitkan sertifikat untuk orang_tua_id ini, perlakukan idempoten
             if ($this->sertifikatModel->where('orang_tua_id', $orangTuaId)->first()) {
                 return false;
@@ -372,20 +460,31 @@ class KurikulumService
             $mid = (int) $r['modul_id'];
             if (! isset($riwayatMap[$mid])) {
                 $riwayatMap[$mid] = [
-                    'lulus'            => false,
-                    'skor_terbaik'     => 0.0,
-                    'total_percobaan'  => 0,
-                    'tanggal_terakhir' => $r['dikerjakan_pada'],
+                    'lulus'              => false,
+                    'skor_terbaik'       => 0.0,
+                    'skor_terbaik_lulus' => null,
+                    'total_percobaan'    => 0,
+                    'tanggal_terakhir'   => $r['dikerjakan_pada'],
                 ];
             }
             $riwayatMap[$mid]['total_percobaan']++;
-            if ((float) $r['skor_persen'] > $riwayatMap[$mid]['skor_terbaik']) {
-                $riwayatMap[$mid]['skor_terbaik'] = (float) $r['skor_persen'];
+            $skor = (float) $r['skor_persen'];
+            if ($skor > $riwayatMap[$mid]['skor_terbaik']) {
+                $riwayatMap[$mid]['skor_terbaik'] = $skor;
             }
             if ((int) $r['lulus'] === 1) {
                 $riwayatMap[$mid]['lulus'] = true;
+                if ($riwayatMap[$mid]['skor_terbaik_lulus'] === null || $skor > $riwayatMap[$mid]['skor_terbaik_lulus']) {
+                    $riwayatMap[$mid]['skor_terbaik_lulus'] = $skor;
+                }
             }
         }
+        foreach ($riwayatMap as &$rm) {
+            if ($rm['lulus'] && $rm['skor_terbaik_lulus'] !== null) {
+                $rm['skor_terbaik'] = $rm['skor_terbaik_lulus'];
+            }
+        }
+        unset($rm);
 
         $soalCounts = [];
         $soalRows   = $this->soalModel->select('modul_id, COUNT(id) as jml')->where('aktif', 1)->groupBy('modul_id')->findAll();
@@ -401,7 +500,6 @@ class KurikulumService
 
         foreach ($modulList as $idx => $m) {
             $mid        = (int) $m['id'];
-            $terbuka    = ($idx === 0) ? true : $prevLulus;
             $wajib      = $this->getMateriWajib($m);
             $progModul  = $progresMap[$mid] ?? [];
             $jmlSelesai = 0;
@@ -418,6 +516,9 @@ class KurikulumService
                 'total_percobaan'  => 0,
                 'tanggal_terakhir' => null,
             ];
+
+            // Modul yang sudah pernah lulus tetap terbuka meski modul sebelumnya berubah status
+            $terbuka = ($idx === 0) ? true : ($prevLulus || $kuisInfo['lulus']);
 
             if ($kuisInfo['lulus']) {
                 $jumlahLulus++;
@@ -452,21 +553,41 @@ class KurikulumService
             $prevLulus = $kuisInfo['lulus'];
         }
 
-        $totalModul = count($modulList);
+        $totalModul      = count($modulList);
+        $daftarModulFlat = [];
+        foreach ($tahapGrouped as $tg) {
+            foreach ($tg['minggu'] as $it) {
+                $daftarModulFlat[] = [
+                    'nomor_minggu' => (int) $it['modul']['nomor_minggu'],
+                    'nama_tahap'   => (string) $it['modul']['nama_tahap'],
+                    'judul_bacaan' => (string) $it['modul']['judul_artikel'],
+                    'kuis_lulus'   => (bool) $it['kuis']['lulus'],
+                    'skor_terbaik' => $it['kuis']['skor_terbaik'],
+                ];
+            }
+        }
+
         if ($totalModul > 0 && $jumlahLulus === $totalModul) {
             $tahapAktif = 'Program 12 Minggu Selesai';
         } elseif ($totalModul > 0 && $tahapAktif === 'Belum ada modul aktif') {
             $tahapAktif = $modulList[0]['nama_tahap'];
         }
 
+        $maksHarian   = $this->getMaksLulusHarian();
+        $lulusHariIni = $this->hitungModulLulusHariIni($orangTuaId);
+
         return [
-            'tahap_list'      => array_values($tahapGrouped),
-            'total_modul'     => $totalModul,
-            'modul_lulus'     => $jumlahLulus,
-            'persen_progres'  => $totalModul > 0 ? round(($jumlahLulus / $totalModul) * 100) : 0,
-            'rata_rata_skor'  => $jumlahLulus > 0 ? round($totalSkor / $jumlahLulus, 1) : 0,
-            'tahap_aktif'     => $tahapAktif,
-            'sertifikat'      => $this->sertifikatModel->where('orang_tua_id', $orangTuaId)->first(),
+            'tahap_list'            => array_values($tahapGrouped),
+            'daftar_modul'          => $daftarModulFlat,
+            'total_modul'           => $totalModul,
+            'modul_lulus'           => $jumlahLulus,
+            'persen_progres'        => $totalModul > 0 ? round(($jumlahLulus / $totalModul) * 100) : 0,
+            'rata_rata_skor'        => $jumlahLulus > 0 ? round($totalSkor / $jumlahLulus, 1) : 0,
+            'tahap_aktif'           => $tahapAktif,
+            'lulus_hari_ini'        => $lulusHariIni,
+            'maks_lulus_harian'     => $maksHarian,
+            'batas_harian_tercapai' => $lulusHariIni >= $maksHarian,
+            'sertifikat'            => $this->sertifikatModel->where('orang_tua_id', $orangTuaId)->first(),
         ];
     }
 

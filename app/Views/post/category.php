@@ -11,10 +11,13 @@ $allArtCats = $catModel->where(['type' => 'artikel', 'is_active' => 1])->findAll
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Artikel Kesehatan',
-  'pageHeading' => $displayName,
-  'pageDesc'    => 'Bacaan singkat dari bidang Farmasi, Gizi, dan Kebidanan untuk keluarga.',
-  'breadcrumbs' => [
+  'headerVariant' => 'centered-editorial',
+  'headerIcon'    => 'bi-newspaper',
+  'headerSearch'  => true,
+  'pageKicker'    => 'Artikel Kesehatan',
+  'pageHeading'   => $displayName,
+  'pageDesc'      => 'Bacaan singkat dari bidang Farmasi, Gizi, dan Kebidanan untuk keluarga.',
+  'breadcrumbs'   => [
     ['label' => 'Artikel', 'url' => base_url('artikel')],
     ['label' => $displayName],
   ]

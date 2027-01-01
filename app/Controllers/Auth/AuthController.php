@@ -165,16 +165,23 @@ class AuthController extends BaseController
                 $this->loginAttemptModel->resetAttempts($email, $ipAddress);
                 $this->userModel->update((int) $user['id'], ['last_active' => date('Y-m-d H:i:s')]);
 
+                $padNama = null;
+                if (! empty($user['padukuhan_id'])) {
+                    $pad     = (new \App\Models\PadukuhanModel())->select('nama_padukuhan')->find((int) $user['padukuhan_id']);
+                    $padNama = $pad['nama_padukuhan'] ?? null;
+                }
+
                 session()->regenerate(true);
                 session()->set([
-                    'user_id'       => (int) $user['id'],
-                    'username'      => $user['username'],
-                    'email'         => $user['email'],
-                    'role'          => $role,
-                    'auth_provider' => 'manual',
-                    'padukuhan_id'  => $user['padukuhan_id'],
-                    'logged_in'     => true,
-                    'last_activity' => time(),
+                    'user_id'        => (int) $user['id'],
+                    'username'       => $user['username'],
+                    'email'          => $user['email'],
+                    'role'           => $role,
+                    'auth_provider'  => 'manual',
+                    'padukuhan_id'   => $user['padukuhan_id'],
+                    'padukuhan_nama' => $padNama,
+                    'logged_in'      => true,
+                    'last_activity'  => time(),
                 ]);
 
                 return $this->redirectToDashboard($redirect);

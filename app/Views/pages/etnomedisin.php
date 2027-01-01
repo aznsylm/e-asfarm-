@@ -6,10 +6,13 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Indeks Etnomedisin',
-  'pageHeading' => 'Panduan Etnomedisin Aman',
-  'pageDesc'    => 'Ketuk nama bahan untuk melihat manfaat, cara penyajian rumah tangga, dan batas aman dari bidang Farmasi.',
-  'breadcrumbs' => [['label' => 'Panduan Etnomedisin']]
+  'headerVariant' => 'botanical-soft',
+  'headerIcon'    => 'bi-flower1',
+  'pageKicker'    => 'Indeks Etnomedisin',
+  'pageHeading'   => 'Panduan Etnomedisin Aman',
+  'pageDesc'      => 'Ketuk nama bahan untuk melihat manfaat, cara penyajian rumah tangga, dan batas aman dari bidang Farmasi.',
+  'headerChips'   => ['Aman & Terukur', 'Berbasis Bukti Farmasi'],
+  'breadcrumbs'   => [['label' => 'Panduan Etnomedisin']]
 ]) ?>
 
 <section class="section">

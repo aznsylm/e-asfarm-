@@ -5,10 +5,14 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Rincian Program',
-  'pageHeading' => 'Parameter Monitoring & Layanan Warga',
-  'pageDesc'    => 'Detail catatan kesehatan yang dipantau kader di padukuhan serta fasilitas yang dapat diakses warga secara mandiri.',
-  'breadcrumbs' => [['label' => 'Layanan']]
+  'headerVariant' => 'split-action',
+  'headerIcon'    => 'bi-heart-pulse',
+  'pageKicker'    => 'Rincian Program',
+  'pageHeading'   => 'Parameter Monitoring & Layanan Warga',
+  'pageDesc'      => 'Detail catatan kesehatan yang dipantau kader di padukuhan serta fasilitas yang dapat diakses warga secara mandiri.',
+  'headerChips'   => ['Ibu Hamil', 'Balita & Anak', 'Remaja'],
+  'headerAction'  => ['label' => 'Masuk Akun', 'url' => base_url('login'), 'icon' => 'bi-box-arrow-in-right'],
+  'breadcrumbs'   => [['label' => 'Layanan']]
 ]) ?>
 
 <!-- Rincian Parameter Monitoring per Sasaran (Berbeda dari Beranda!) -->

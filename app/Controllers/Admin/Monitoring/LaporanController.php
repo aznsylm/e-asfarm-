@@ -80,7 +80,8 @@ class LaporanController extends BaseController
             $this->getAllDataForExport('remaja', $padukuhanId, $search),
             $this->getAdminInfo(),
             $bulan,
-            $tahun
+            $tahun,
+            $search
         );
     }
 
@@ -97,7 +98,8 @@ class LaporanController extends BaseController
             $this->getAllDataForExport('remaja', $padukuhanId, $search),
             $this->getAdminInfo(),
             $bulan,
-            $tahun
+            $tahun,
+            $search
         );
     }
 
@@ -137,7 +139,7 @@ class LaporanController extends BaseController
 
     private function getTotalRemaja(?int $padukuhanId): int
     {
-        $builder = $this->remajaModel->join('users', 'users.id = monitoring_remaja.user_id');
+        $builder = $this->remajaModel->join('users', 'users.id = monitoring_remaja.user_id')->where('monitoring_remaja.status', 'active');
         if ($padukuhanId !== null) {
             $builder->where('users.padukuhan_id', $padukuhanId);
         }
@@ -176,7 +178,8 @@ class LaporanController extends BaseController
         if ($tab === 'remaja') {
             $builder = $this->remajaModel->select('monitoring_remaja.*, monitoring_remaja_identitas.nama_lengkap, monitoring_remaja_identitas.tanggal_lahir, monitoring_remaja_identitas.jenis_kelamin, users.username')
                 ->join('users', 'users.id = monitoring_remaja.user_id')
-                ->join('monitoring_remaja_identitas', 'monitoring_remaja_identitas.monitoring_id = monitoring_remaja.id', 'left');
+                ->join('monitoring_remaja_identitas', 'monitoring_remaja_identitas.monitoring_id = monitoring_remaja.id', 'left')
+                ->where('monitoring_remaja.status', 'active');
             if ($padukuhanId !== null) {
                 $builder->where('users.padukuhan_id', $padukuhanId);
             }
@@ -231,7 +234,8 @@ class LaporanController extends BaseController
         if ($tab === 'remaja') {
             $builder = $this->remajaModel->select('monitoring_remaja.*, monitoring_remaja_identitas.nama_lengkap, monitoring_remaja_identitas.tanggal_lahir, monitoring_remaja_identitas.jenis_kelamin, users.username')
                 ->join('users', 'users.id = monitoring_remaja.user_id')
-                ->join('monitoring_remaja_identitas', 'monitoring_remaja_identitas.monitoring_id = monitoring_remaja.id', 'left');
+                ->join('monitoring_remaja_identitas', 'monitoring_remaja_identitas.monitoring_id = monitoring_remaja.id', 'left')
+                ->where('monitoring_remaja.status', 'active');
             if ($padukuhanId !== null) {
                 $builder->where('users.padukuhan_id', $padukuhanId);
             }

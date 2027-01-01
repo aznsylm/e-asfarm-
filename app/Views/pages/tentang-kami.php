@@ -5,10 +5,13 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Profil Program',
-  'pageHeading' => 'Tentang E-Asfarm',
-  'pageDesc'    => 'Program pendampingan dan edukasi kesehatan masyarakat tingkat padukuhan yang dikembangkan bersama FKIK Universitas Alma Ata.',
-  'breadcrumbs' => [['label' => 'Tentang Kami']]
+  'headerVariant' => 'split-action',
+  'headerIcon'    => 'bi-info-circle',
+  'pageKicker'    => 'Profil Program',
+  'pageHeading'   => 'Tentang E-Asfarm',
+  'pageDesc'      => 'Program pendampingan dan edukasi kesehatan masyarakat tingkat padukuhan yang dikembangkan bersama FKIK Universitas Alma Ata.',
+  'headerChips'   => ['FKIK Universitas Alma Ata', 'Diktisaintek Berdampak'],
+  'breadcrumbs'   => [['label' => 'Tentang Kami']]
 ]) ?>
 
 <section class="section">

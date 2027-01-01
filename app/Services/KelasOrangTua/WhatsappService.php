@@ -57,20 +57,35 @@ class WhatsappService
         $herbal   = $this->decodeList($catatan['herbal_json'] ?? '[]');
         $cekKlik  = $this->decodeList($catatan['cek_klik_json'] ?? '[]');
 
-        $template = $this->pengaturanModel->getNilai(
-            'template_pesan_wa',
-            "Halo Apoteker E-Asfarm, saya ingin cek rasionalitas terapi anak dari fitur *Kelas Orang Tua*:\n"
-            . "• Orang Tua / Anak : {nama_ortu} / {nama_anak} ({usia_bulan} bln)\n"
-            . "• Riwayat Alergi   : {riwayat_alergi}\n"
-            . "• Periode Laporan  : {periode_laporan} ({tanggal})\n"
-            . "• BB / TB Terakhir : {bb_kg} kg / {tb_cm} cm\n"
-            . "• Keluhan ({lama_hari} hari) : {keluhan_dipilih}\n"
-            . "• Obat Kimia       : {obat_kimia} | Alat Takar: {alat_takar} | Antibiotik: {status_antibiotik}\n"
-            . "• Praktik Etnomedisin : {etnomedisin_dipilih} {etnomedisin_lainnya}\n"
-            . "• Herbal / Bahan Alam : {herbal_dipilih} {herbal_lainnya}\n"
-            . "• Cek KLIK & BPOM  : {cek_klik_status}\n"
-            . "Mohon arahan rasionalitas terapinya. Terima kasih."
-        );
+        $etnoLengkap = $etno;
+        if (! empty($catatan['etnomedisin_lainnya'])) {
+            $etnoLengkap[] = trim((string) $catatan['etnomedisin_lainnya']);
+        }
+        $herbalLengkap = $herbal;
+        if (! empty($catatan['herbal_lainnya'])) {
+            $herbalLengkap[] = trim((string) $catatan['herbal_lainnya']);
+        }
+
+        $defaultTemplate = "Assalamualaikum / Selamat pagi Apoteker E-Asfarm,\n\n"
+            . "Saya ingin berkonsultasi mengenai penggunaan obat dan perawatan anak dari Kelas Orang Tua E-Asfarm:\n\n"
+            . "Data Anak\n"
+            . "- Nama Orang Tua : {nama_ortu}\n"
+            . "- Nama Anak : {nama_anak} ({usia_bulan} bulan)\n"
+            . "- Riwayat Alergi : {riwayat_alergi}\n"
+            . "- BB / TB Terakhir : {bb_kg} kg / {tb_cm} cm\n\n"
+            . "Catatan Keluhan & Terapi ({tanggal})\n"
+            . "- Jenis Laporan : {periode_laporan}\n"
+            . "- Keluhan : {keluhan_dipilih} (selama {lama_hari} hari)\n"
+            . "- Obat Apotek : {obat_kimia}\n"
+            . "- Alat Takar : {alat_takar}\n"
+            . "- Antibiotik : {status_antibiotik}\n"
+            . "- Perawatan Luar : {etnomedisin_lengkap}\n"
+            . "- Herbal Diminum : {herbal_lengkap}\n"
+            . "- Status Cek KLIK : {cek_klik_status}\n\n"
+            . "Mohon arahan apakah penggunaan obat dan perawatan tersebut sudah aman dan tepat untuk anak saya. Terima kasih.";
+
+        $savedTemplate = trim((string) $this->pengaturanModel->getNilai('template_pesan_wa', ''));
+        $template      = $savedTemplate !== '' ? $savedTemplate : $defaultTemplate;
 
         $replacements = [
             '{nama_ortu}'           => $ortu['nama_ortu'] ?? '-',
@@ -83,9 +98,11 @@ class WhatsappService
             '{tb_cm}'               => $tkbTerakhir ? (string) $tkbTerakhir['tinggi_badan_cm'] : '-',
             '{lama_hari}'           => (string) ($catatan['lama_keluhan_hari'] ?? 0),
             '{keluhan_dipilih}'     => ! empty($keluhan) ? implode(', ', $keluhan) : '-',
-            '{obat_kimia}'          => trim((string) ($catatan['obat_kimia'] ?? 'Tidak menggunakan obat kimia')),
+            '{obat_kimia}'          => trim((string) ($catatan['obat_kimia'] ?? 'Tidak ada')),
             '{alat_takar}'          => $catatan['alat_takar'] ?? '-',
             '{status_antibiotik}'   => $catatan['status_antibiotik'] ?? '-',
+            '{etnomedisin_lengkap}' => ! empty($etnoLengkap) ? implode(', ', $etnoLengkap) : 'Tidak ada',
+            '{herbal_lengkap}'      => ! empty($herbalLengkap) ? implode(', ', $herbalLengkap) : 'Tidak ada',
             '{etnomedisin_dipilih}' => ! empty($etno) ? implode(', ', $etno) : 'Tidak ada',
             '{etnomedisin_lainnya}' => ! empty($catatan['etnomedisin_lainnya']) ? '(' . $catatan['etnomedisin_lainnya'] . ')' : '',
             '{herbal_dipilih}'      => ! empty($herbal) ? implode(', ', $herbal) : 'Tidak ada',
@@ -116,6 +133,9 @@ class WhatsappService
     private function normalizeWa(string $nomor): string
     {
         $digits = preg_replace('/[^0-9]/', '', $nomor) ?? '';
+        if (str_starts_with($digits, '6208')) {
+            return '628' . substr($digits, 4);
+        }
         if (str_starts_with($digits, '0')) {
             return '62' . substr($digits, 1);
         }

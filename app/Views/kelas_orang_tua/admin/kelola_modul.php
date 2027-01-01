@@ -1,107 +1,114 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 
 <?= $this->section('styles') ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs4.min.css">
+<?php if ($isSuperAdmin): ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.css">
+<?php endif; ?>
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
 
 <?php if (! $isSuperAdmin): ?>
-    <div class="alert alert-info">
-        <i class="fas fa-lock mr-1"></i>
-        <strong>Mode Lihat Saja (Read-Only):</strong> Kurikulum 12 Minggu dikelola secara terpusat oleh SuperAdmin agar standar klinis seragam di seluruh wilayah.
+    <div class="mz-notice">
+        <div>
+            <strong>Mode Lihat Saja (Read-Only):</strong> Kurikulum 12 Minggu dikelola terpusat oleh SuperAdmin agar standar klinis seragam di seluruh wilayah.
+        </div>
     </div>
 <?php endif; ?>
 
-<div class="card card-outline card-primary">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title font-weight-bold"><i class="fas fa-book-medical mr-2"></i>Daftar Modul Kurikulum Mingguan</h3>
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Daftar Modul Kurikulum Mingguan</h2>
         <?php if ($isSuperAdmin): ?>
-            <button type="button" class="btn btn-sm btn-primary" id="btnTambahModul">
-                <i class="fas fa-plus mr-1"></i> Tambah Modul Minggu
-            </button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnTambahModul">Tambah Modul Minggu</button>
         <?php endif; ?>
     </div>
-    <div class="card-body table-responsive">
-        <table class="table table-bordered table-hover table-sm">
-            <thead class="thead-light">
-                <tr>
-                    <th>Minggu</th>
-                    <th>Tahap</th>
-                    <th>Artikel / Poster / Video</th>
-                    <th class="text-center">Media</th>
-                    <th class="text-center">Soal Aktif</th>
-                    <th class="text-center">Status</th>
-                    <th class="text-center">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($modulList as $m): ?>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
                     <tr>
-                        <td class="text-center">
-                            <strong>M<?= (int) $m['nomor_minggu'] ?></strong>
-                            <?php if (! empty($m['penanda_utama'])): ?>
-                                <div><span class="badge badge-warning">★ Utama</span></div>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <div class="small font-weight-bold"><?= esc($m['nama_tahap']) ?></div>
-                            <small class="text-muted"><?= esc($m['fokus_tahap'] ?? '') ?></small>
-                        </td>
-                        <td class="small">
-                            <div><strong>A:</strong> <?= esc($m['judul_artikel']) ?></div>
-                            <div><strong>P:</strong> <?= esc($m['judul_poster']) ?></div>
-                            <div><strong>V:</strong> <?= esc($m['judul_video']) ?></div>
-                        </td>
-                        <td class="text-center small">
-                            <span class="badge <?= ! empty($m['konten_artikel']) || ! empty($m['file_artikel']) ? 'badge-success' : 'badge-secondary' ?>">Artikel</span>
-                            <span class="badge <?= ! empty($m['file_poster']) ? 'badge-success' : 'badge-secondary' ?>">Poster</span>
-                            <span class="badge <?= ! empty($m['url_video']) ? 'badge-success' : 'badge-secondary' ?>">Video</span>
-                        </td>
-                        <td class="text-center">
-                            <a href="<?= base_url('admin/kelola-kelas/soal/' . (int) $m['id']) ?>" class="btn btn-xs btn-outline-info">
-                                <i class="fas fa-question-circle mr-1"></i> <?= (int) ($soalCounts[(int) $m['id']] ?? 0) ?> Soal
-                            </a>
-                        </td>
-                        <td class="text-center">
-                            <?php
-                                $stBadge = match ($m['status_konten']) {
-                                    'aktif'       => 'badge-success',
-                                    'siap_unggah' => 'badge-warning',
-                                    default       => 'badge-secondary',
-                                };
-                            ?>
-                            <span class="badge <?= $stBadge ?>"><?= esc(strtoupper(str_replace('_', ' ', $m['status_konten']))) ?></span>
-                        </td>
-                        <td class="text-center text-nowrap">
-                            <a href="<?= base_url('admin/kelola-kelas/soal/' . (int) $m['id']) ?>" class="btn btn-xs btn-info" title="Bank Soal">
-                                <i class="fas fa-list-ol"></i>
-                            </a>
-                            <?php if ($isSuperAdmin): ?>
-                                <button type="button" class="btn btn-xs btn-warning js-edit-modul"
-                                        data-modul='<?= esc(json_encode($m), 'attr') ?>' title="Edit Modul">
-                                    <i class="fas fa-edit"></i>
-                                </button>
-                                <button type="button" class="btn btn-xs btn-danger js-hapus-modul" data-id="<?= (int) $m['id'] ?>" title="Hapus">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            <?php endif; ?>
-                        </td>
+                        <th>Minggu</th>
+                        <th>Tahap</th>
+                        <th>Artikel / Poster / Video</th>
+                        <th class="text-center">Media</th>
+                        <th class="text-center">Soal Aktif</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php if (empty($modulList)): ?>
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">Belum ada modul kurikulum terdaftar.</td>
+                        </tr>
+                    <?php else: ?>
+                    <?php foreach ($modulList as $m): ?>
+                        <tr>
+                            <td class="text-nowrap">
+                                <strong>M<?= (int) $m['nomor_minggu'] ?></strong>
+                                <?php if (! empty($m['penanda_utama'])): ?>
+                                    <div class="mt-1"><span class="mz-badge mz-badge-warning">Utama</span></div>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold"><?= esc($m['nama_tahap']) ?></div>
+                                <div class="small text-muted"><?= esc($m['fokus_tahap'] ?? '') ?></div>
+                            </td>
+                            <td class="small">
+                                <div><strong>A:</strong> <?= esc($m['judul_artikel']) ?></div>
+                                <div><strong>P:</strong> <?= esc($m['judul_poster']) ?></div>
+                                <div><strong>V:</strong> <?= esc($m['judul_video']) ?></div>
+                            </td>
+                            <td class="text-center text-nowrap">
+                                <span class="mz-badge <?= ! empty($m['konten_artikel']) || ! empty($m['file_artikel']) ? 'mz-badge-success' : 'mz-badge-neutral' ?>">A</span>
+                                <span class="mz-badge <?= ! empty($m['file_poster']) ? 'mz-badge-success' : 'mz-badge-neutral' ?>">P</span>
+                                <span class="mz-badge <?= ! empty($m['url_video']) ? 'mz-badge-success' : 'mz-badge-neutral' ?>">V</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="<?= base_url('admin/kelola-kelas/soal/' . (int) $m['id']) ?>" class="btn btn-light btn-sm border">
+                                    <?= (int) ($soalCounts[(int) $m['id']] ?? 0) ?> Soal
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <?php
+                                    $stBadge = match ($m['status_konten']) {
+                                        'aktif'       => 'mz-badge-success',
+                                        'siap_unggah' => 'mz-badge-warning',
+                                        default       => 'mz-badge-neutral',
+                                    };
+                                ?>
+                                <span class="mz-badge <?= $stBadge ?>"><?= esc(ucfirst(str_replace('_', ' ', $m['status_konten']))) ?></span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a href="<?= base_url('admin/kelola-kelas/soal/' . (int) $m['id']) ?>" class="btn btn-light btn-sm border" title="Bank Soal" aria-label="Bank Soal"><i class="bi bi-list-ol"></i></a>
+                                <?php if ($isSuperAdmin): ?>
+                                    <button type="button" class="btn btn-light btn-sm border js-edit-modul"
+                                            data-modul='<?= esc(json_encode($m), 'attr') ?>' title="Edit Modul" aria-label="Edit Modul">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-light btn-sm border text-danger js-hapus-modul" data-id="<?= (int) $m['id'] ?>" title="Hapus" aria-label="Hapus">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <?php if ($isSuperAdmin): ?>
 <!-- Modal Tambah/Edit Modul -->
-<div class="modal fade" id="modalModul" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+<div class="modal fade" id="modalModul" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <form id="formModul" enctype="multipart/form-data" class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title font-weight-bold" id="modalModulTitle">Tambah Modul Kurikulum</h5>
-                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalModulTitle">Tambah Modul Kurikulum</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="modulId" value="">
@@ -192,8 +199,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-primary btn-sm" id="btnSimpanModul"><i class="fas fa-save mr-1"></i> Simpan Modul</button>
+                <button type="button" class="btn btn-light btn-sm border" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="btnSimpanModul">Simpan Modul</button>
             </div>
         </form>
     </div>
@@ -204,7 +211,7 @@
 
 <?= $this->section('scripts') ?>
 <?php if ($isSuperAdmin): ?>
-<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.js"></script>
 <script>
 $(function () {
     $('#fKontenArtikel').summernote({
@@ -225,11 +232,12 @@ $(function () {
         $('#currentArtikelFile').text('');
         $('#currentPosterFile').text('');
         $('#modulAlert').html('');
-        $('#modalModul').modal('show');
+        window.bsModalShow('#modalModul');
     });
 
     $('.js-edit-modul').on('click', function () {
         var m = $(this).data('modul');
+        $('#formModul')[0].reset();
         $('#modulId').val(m.id);
         $('#modalModulTitle').text('Ubah Modul Minggu ' + m.nomor_minggu);
         $('#fNomorMinggu').val(m.nomor_minggu);
@@ -248,7 +256,7 @@ $(function () {
         $('#currentArtikelFile').text(m.file_artikel ? 'File saat ini: ' + m.file_artikel : '');
         $('#currentPosterFile').text(m.file_poster ? 'Poster saat ini: ' + m.file_poster : '');
         $('#modulAlert').html('');
-        $('#modalModul').modal('show');
+        window.bsModalShow('#modalModul');
     });
 
     $('#formModul').on('submit', function (e) {
@@ -256,7 +264,7 @@ $(function () {
         var id = $('#modulId').val();
         var url = id ? '<?= base_url('admin/kelola-kelas/modul/ubah') ?>/' + id : '<?= base_url('admin/kelola-kelas/modul/simpan') ?>';
         var formData = new FormData(this);
-        $('#btnSimpanModul').prop('disabled', true);
+        $('#btnSimpanModul').prop('disabled', true).text('Menyimpan...');
 
         $.ajax({
             url: url,
@@ -266,24 +274,38 @@ $(function () {
             contentType: false
         }).done(function (res) {
             if (res.status === 'sukses') {
-                window.location.reload();
+                window.bsModalHide('#modalModul');
+                window.showToast('success', res.pesan || 'Modul kurikulum disimpan.');
+                setTimeout(() => window.location.reload(), 650);
             } else {
-                $('#modulAlert').html('<div class="alert alert-danger py-2 small">' + (res.pesan || 'Gagal menyimpan') + '</div>');
-                $('#btnSimpanModul').prop('disabled', false);
+                window.showToast('error', res.pesan || 'Gagal menyimpan modul.');
+                $('#btnSimpanModul').prop('disabled', false).text('Simpan Modul');
             }
         }).fail(function (xhr) {
             var msg = (xhr.responseJSON && xhr.responseJSON.pesan) ? xhr.responseJSON.pesan : 'Terjadi kesalahan server.';
-            $('#modulAlert').html('<div class="alert alert-danger py-2 small">' + msg + '</div>');
-            $('#btnSimpanModul').prop('disabled', false);
+            window.showToast('error', msg);
+            $('#btnSimpanModul').prop('disabled', false).text('Simpan Modul');
         });
     });
 
     $('.js-hapus-modul').on('click', function () {
-        if (!confirm('Hapus modul kurikulum ini?')) return;
         var id = $(this).data('id');
-        $.post('<?= base_url('admin/kelola-kelas/modul/hapus') ?>/' + id)
-            .done(function () { window.location.reload(); })
-            .fail(function (xhr) { alert((xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal menghapus modul.'); });
+        window.showConfirm({
+            title: 'Hapus Modul Kurikulum?',
+            message: 'Modul akan disembunyikan dari kurikulum aktif.',
+            confirmText: 'Ya, Hapus',
+            variant: 'danger',
+            onConfirm: function () {
+                return $.post('<?= base_url('admin/kelola-kelas/modul/hapus') ?>/' + id)
+                    .done(function (res) {
+                        window.showToast('success', (res && res.pesan) || 'Modul dihapus.');
+                        setTimeout(() => window.location.reload(), 650);
+                    })
+                    .fail(function (xhr) {
+                        window.showToast('error', (xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal menghapus modul.');
+                    });
+            }
+        });
     });
 });
 </script>

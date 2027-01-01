@@ -12,6 +12,10 @@ class KelasOrangTuaFilter implements FilterInterface
     public function before(RequestInterface $request, $arguments = null)
     {
         if (! session()->get('logged_in')) {
+            if ($request->isAJAX()) {
+                return service('response')->setStatusCode(401)
+                    ->setJSON(['status' => 'error', 'pesan' => 'Sesi Anda telah berakhir. Silakan masuk kembali.']);
+            }
             $target = '/' . ltrim($request->getUri()->getPath(), '/');
             return redirect()->to('/login?redirect=' . urlencode($target))
                 ->with('error', 'Silakan masuk untuk mengakses Kelas Orang Tua.');
@@ -21,6 +25,10 @@ class KelasOrangTuaFilter implements FilterInterface
         $userId = (int) session()->get('user_id');
 
         if ($role !== 'pengguna' || $userId <= 0) {
+            if ($request->isAJAX()) {
+                return service('response')->setStatusCode(403)
+                    ->setJSON(['status' => 'error', 'pesan' => 'Akun Admin/SuperAdmin mengelola Kelas Orang Tua melalui Panel Admin.']);
+            }
             return redirect()->to('/admin/kelola-kelas')
                 ->with('info', 'Akun Admin/SuperAdmin mengelola Kelas Orang Tua melalui Panel Admin.');
         }

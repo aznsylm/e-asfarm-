@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="E-Asfarm">
-  <rect width="64" height="64" rx="16" fill="#0E7AE6"/>
-  <!-- Organic Heart + Leaf Silhouette -->
-  <path d="M32 50.5C32 50.5 14 39.2 14 25.5C14 19.1 19 14.5 24.8 14.5C28.2 14.5 30.8 16.2 32 18.4C33.2 16.2 35.8 14.5 39.2 14.5C45 14.5 50 19.1 50 25.5C50 39.2 32 50.5 32 50.5Z" fill="#FAFCFF"/>
-  <!-- Soft Sky Leaf Accent on Top Right -->
-  <path d="M39.5 11C44.5 11 49.5 13.5 51 18.5C46 18.5 41 16 39.5 11Z" fill="#93C5FD"/>
-  <!-- Clean Medical Cross inside Heart -->
-  <rect x="29.5" y="23.5" width="5" height="15" rx="2" fill="#0E7AE6"/>
-  <rect x="24.5" y="28.5" width="15" height="5" rx="2" fill="#0E7AE6"/>
+  <rect width="64" height="64" rx="15" fill="#0E7AE6"/>
+  <!-- Family Care Heart -->
+  <path d="M32 51.5C32 51.5 13.5 39.8 13.5 25.6C13.5 19.2 18.6 14.5 24.5 14.5C28.1 14.5 30.8 16.3 32 18.6C33.2 16.3 35.9 14.5 39.5 14.5C45.4 14.5 50.5 19.2 50.5 25.6C50.5 39.8 32 51.5 32 51.5Z" fill="#FFFFFF"/>
+  <!-- Ethnomedicine Leaf Accent -->
+  <path d="M40.5 10.2C45.8 10.2 50.8 12.9 52.3 18C47.1 18 42.1 15.3 40.5 10.2Z" fill="#93C5FD"/>
+  <!-- Precision Medical Cross -->
+  <rect x="29.4" y="23.4" width="5.2" height="15.6" rx="2.2" fill="#0E7AE6"/>
+  <rect x="24.2" y="28.6" width="15.6" height="5.2" rx="2.2" fill="#0E7AE6"/>
 </svg>

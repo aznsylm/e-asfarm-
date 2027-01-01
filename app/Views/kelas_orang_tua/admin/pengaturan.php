@@ -4,8 +4,8 @@
 
 <?php if (session()->getFlashdata('success')): ?>
     <div class="alert alert-success alert-dismissible fade show">
-        <button type="button" class="close" data-dismiss="alert">&times;</button>
-        <i class="fas fa-check-circle mr-1"></i> <?= esc(session()->getFlashdata('success')) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        <i class="bi bi-check-circle-fill mr-1"></i> <?= esc(session()->getFlashdata('success')) ?>
     </div>
 <?php endif; ?>
 
@@ -25,7 +25,7 @@
         <div class="col-lg-6 mb-3">
             <div class="card card-outline card-primary h-100">
                 <div class="card-header">
-                    <h3 class="card-title font-weight-bold"><i class="fas fa-sliders-h mr-2"></i>Pengaturan Umum &amp; Sertifikat</h3>
+                    <h3 class="card-title font-weight-bold"><i class="bi bi-sliders mr-2"></i>Pengaturan Umum &amp; Sertifikat</h3>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
@@ -37,9 +37,9 @@
 
                     <div class="form-group">
                         <div class="custom-control custom-switch">
-                            <input type="checkbox" class="custom-control-input" id="swDaftarMandiri" name="izinkan_daftar_mandiri" value="1"
+                            <input type="checkbox" class="form-check-input" id="swDaftarMandiri" name="izinkan_daftar_mandiri" value="1"
                                    <?= ($cfg['izinkan_daftar_mandiri'] ?? '1') === '1' ? 'checked' : '' ?>>
-                            <label class="custom-control-label font-weight-bold small" for="swDaftarMandiri">Izinkan Peserta Onboarding Mandiri</label>
+                            <label class="form-check-label font-weight-bold small" for="swDaftarMandiri">Izinkan Peserta Onboarding Mandiri</label>
                         </div>
                         <small class="text-muted">Jika aktif, pasien terdaftar bisa langsung mengisi profil Peserta &amp; Anak tanpa menunggu didaftarkan Admin.</small>
                     </div>
@@ -62,7 +62,7 @@
         <div class="col-lg-6 mb-3">
             <div class="card card-outline card-success h-100">
                 <div class="card-header">
-                    <h3 class="card-title font-weight-bold"><i class="fab fa-whatsapp mr-2 text-success"></i>Konfigurasi Apoteker WhatsApp</h3>
+                    <h3 class="card-title font-weight-bold"><i class="bi bi-whatsapp mr-2 text-success"></i>Konfigurasi Apoteker WhatsApp</h3>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -104,7 +104,7 @@
     </div>
 
     <div class="mb-4 text-right">
-        <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Pengaturan</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg mr-1"></i> Simpan Pengaturan</button>
     </div>
 </form>
 

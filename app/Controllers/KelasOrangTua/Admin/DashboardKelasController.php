@@ -17,18 +17,20 @@ class DashboardKelasController extends BaseController
         $padukuhanId   = $isSuperAdmin
             ? ($this->request->getGet('padukuhan_id') !== null && $this->request->getGet('padukuhan_id') !== '' ? $this->request->getGet('padukuhan_id') : null)
             : (int) session()->get('padukuhan_id');
-        $statusFilter  = (string) ($this->request->getGet('status') ?? '');
+        $statusFilter    = (string) ($this->request->getGet('status') ?? '');
+        $keaktifanFilter = (string) ($this->request->getGet('keaktifan') ?? '');
+        $search          = trim((string) ($this->request->getGet('q') ?? ''));
 
         $totalModulAktif = (new ModulMingguanModel())->where('status_konten', 'aktif')->countAllResults();
-        $pesertaList     = $this->queryPesertaMonitoring($isSuperAdmin, $padukuhanId, $statusFilter, $totalModulAktif);
+        $allPeserta      = $this->queryPesertaMonitoring($isSuperAdmin, $padukuhanId, $statusFilter, $totalModulAktif, $search, $keaktifanFilter);
 
-        $totalPeserta  = count($pesertaList);
+        $totalPeserta  = count($allPeserta);
         $totalLulus    = 0;
         $sumSkor       = 0.0;
         $countWithSkor = 0;
 
-        foreach ($pesertaList as $p) {
-            if (! empty($p['nomor_sertifikat'])) {
+        foreach ($allPeserta as $p) {
+            if (($p['status_keaktifan'] ?? '') === 'lulus') {
                 $totalLulus++;
             }
             if ($p['rata_skor'] !== null) {
@@ -36,6 +38,12 @@ class DashboardKelasController extends BaseController
                 $countWithSkor++;
             }
         }
+
+        $perPage     = 10;
+        $totalPages  = max(1, (int) ceil($totalPeserta / $perPage));
+        $currentPage = min($totalPages, max(1, (int) ($this->request->getGet('page') ?? 1)));
+        $pesertaList = array_slice($allPeserta, ($currentPage - 1) * $perPage, $perPage);
+        $pagerLinks  = $totalPeserta > $perPage ? \Config\Services::pager()->makeLinks($currentPage, $perPage, $totalPeserta, 'bootstrap_pagination') : '';
 
         $padukuhanList = $isSuperAdmin
             ? (new PadukuhanModel())->orderBy('nama_padukuhan', 'ASC')->findAll()
@@ -48,8 +56,12 @@ class DashboardKelasController extends BaseController
             'padukuhanList'   => $padukuhanList,
             'selectedPad'     => $padukuhanId,
             'statusFilter'    => $statusFilter,
+            'keaktifanFilter' => $keaktifanFilter,
+            'search'          => $search,
             'totalModulAktif' => $totalModulAktif,
             'pesertaList'     => $pesertaList,
+            'currentPage'     => $currentPage,
+            'pagerLinks'      => $pagerLinks,
             'stats'           => [
                 'total_peserta' => $totalPeserta,
                 'total_lulus'   => $totalLulus,
@@ -65,9 +77,12 @@ class DashboardKelasController extends BaseController
         $padukuhanId     = $isSuperAdmin
             ? ($this->request->getGet('padukuhan_id') !== null && $this->request->getGet('padukuhan_id') !== '' ? $this->request->getGet('padukuhan_id') : null)
             : (int) session()->get('padukuhan_id');
+        $statusFilter    = (string) ($this->request->getGet('status') ?? '');
+        $keaktifanFilter = (string) ($this->request->getGet('keaktifan') ?? '');
+        $search          = trim((string) ($this->request->getGet('q') ?? ''));
         $totalModulAktif = (new ModulMingguanModel())->where('status_konten', 'aktif')->countAllResults();
 
-        $pesertaData = $this->queryPesertaMonitoring($isSuperAdmin, $padukuhanId, '', $totalModulAktif);
+        $pesertaData = $this->queryPesertaMonitoring($isSuperAdmin, $padukuhanId, $statusFilter, $totalModulAktif, $search, $keaktifanFilter);
         $ortuIds     = array_column($pesertaData, 'id');
 
         // Sheet 1 rows
@@ -81,6 +96,7 @@ class DashboardKelasController extends BaseController
                 $p['nama_anak'] ?? '-',
                 $p['usia_bulan'] ?? '-',
                 (int) $p['status_aktif'] === 1 ? 'Aktif' : 'Nonaktif',
+                $p['status_keaktifan_label'] ?? '-',
                 $p['modul_lulus'] . ' / ' . $totalModulAktif,
                 $p['rata_skor'] !== null ? number_format((float) $p['rata_skor'], 1) . '%' : '-',
                 $p['nomor_sertifikat'] ?? 'Belum',
@@ -101,6 +117,7 @@ class DashboardKelasController extends BaseController
                 ->join('users u', 'u.id = o.user_id')
                 ->join('padukuhan p', 'p.id = u.padukuhan_id', 'left')
                 ->join('kot_modul_mingguan m', 'm.id = rk.modul_id')
+                ->where('m.status_konten', 'aktif')
                 ->where('m.dihapus_pada IS NULL', null, false)
                 ->whereIn('rk.orang_tua_id', $ortuIds)
                 ->orderBy('rk.dikerjakan_pada', 'DESC')
@@ -203,7 +220,7 @@ class DashboardKelasController extends BaseController
             ->setBody($xlsx);
     }
 
-    private function queryPesertaMonitoring(bool $isSuperAdmin, mixed $padukuhanId, string $statusFilter, int $totalModulAktif): array
+    private function queryPesertaMonitoring(bool $isSuperAdmin, mixed $padukuhanId, string $statusFilter, int $totalModulAktif, string $search = '', string $keaktifanFilter = ''): array
     {
         $db      = \Config\Database::connect();
         $builder = $db->table('kot_profil_orang_tua o')
@@ -267,7 +284,32 @@ class DashboardKelasController extends BaseController
             $lulusMap[$oid]['sum']   = ($lulusMap[$oid]['sum'] ?? 0.0) + (float) $lr['skor_terbaik'];
         }
 
-        $result = [];
+        // Ambil aktivitas terakhir (kuis atau materi) untuk mendeteksi peserta tidak aktif >14 hari
+        $lastActMap = [];
+        $kuisLastRows = $db->table('kot_riwayat_kuis')
+            ->select('orang_tua_id, MAX(dikerjakan_pada) AS last_at')
+            ->whereIn('orang_tua_id', $ortuIds)
+            ->groupBy('orang_tua_id')
+            ->get()->getResultArray();
+        foreach ($kuisLastRows as $kr) {
+            $lastActMap[(int) $kr['orang_tua_id']] = strtotime((string) $kr['last_at']) ?: 0;
+        }
+        $progLastRows = $db->table('kot_progres_materi')
+            ->select('orang_tua_id, MAX(COALESCE(selesai_pada, dibuka_pada)) AS last_at', false)
+            ->whereIn('orang_tua_id', $ortuIds)
+            ->groupBy('orang_tua_id')
+            ->get()->getResultArray();
+        foreach ($progLastRows as $pr) {
+            $oid = (int) $pr['orang_tua_id'];
+            $ts  = strtotime((string) $pr['last_at']) ?: 0;
+            if ($ts > ($lastActMap[$oid] ?? 0)) {
+                $lastActMap[$oid] = $ts;
+            }
+        }
+
+        $searchLower = mb_strtolower($search);
+        $nowTs       = time();
+        $result      = [];
         foreach ($rows as $row) {
             $oid       = (int) $row['id'];
             $anak      = $anakMap[$oid] ?? null;
@@ -275,17 +317,64 @@ class DashboardKelasController extends BaseController
             $rataSkor  = $jmlLulus > 0 ? round($lulusMap[$oid]['sum'] / $jmlLulus, 1) : null;
             $persen    = $totalModulAktif > 0 ? round(($jmlLulus / $totalModulAktif) * 100) : 0;
 
-            $row['nama_anak']   = $anak['nama_anak'] ?? '-';
-            $row['usia_bulan']  = $anak ? ProfilAnakModel::hitungUsiaBulan($anak['tanggal_lahir']) : null;
-            $row['modul_lulus'] = $jmlLulus;
-            $row['persen']      = $persen;
-            $row['rata_skor']   = $rataSkor;
+            $anchorDate    = ! empty($row['tanggal_mulai_jadwal']) ? (string) $row['tanggal_mulai_jadwal'] : (string) ($row['dibuat_pada'] ?? 'now');
+            $anchorTs      = strtotime($anchorDate) ?: $nowTs;
+            $daysSinceJoin = max(0, (int) floor(($nowTs - $anchorTs) / 86400));
+            $pekanBerjalan = $totalModulAktif > 0
+                ? min($totalModulAktif, max(1, (int) floor($daysSinceJoin / 7) + 1))
+                : 1;
 
-            if ($statusFilter === 'lulus' && empty($row['nomor_sertifikat'])) {
+            // Jika admin baru mengatur ulang jadwal, hitung ketidakaktifan dari max(lastActivity, resetDate)
+            $resetTs        = ! empty($row['tanggal_mulai_jadwal']) ? (strtotime((string) ($row['diubah_pada'] ?? 'now')) ?: $anchorTs) : 0;
+            $lastActivityTs = max($lastActMap[$oid] ?? 0, $resetTs, strtotime((string) ($row['dibuat_pada'] ?? 'now')) ?: $nowTs);
+            $hariTidakAktif = max(0, (int) floor(($nowTs - $lastActivityTs) / 86400));
+
+            $sudahSelesai = ! empty($row['nomor_sertifikat']) || ($totalModulAktif > 0 && $jmlLulus >= $totalModulAktif);
+            if ($sudahSelesai) {
+                $keaktifanKode  = 'lulus';
+                $keaktifanLabel = 'Selesai (Lulus)';
+            } elseif ($hariTidakAktif >= 14) {
+                $keaktifanKode  = 'tidak_aktif';
+                $keaktifanLabel = 'Tidak Aktif >14 Hari';
+            } elseif ($jmlLulus < $pekanBerjalan) {
+                $keaktifanKode  = 'tertinggal';
+                $keaktifanLabel = 'Tertinggal';
+            } else {
+                $keaktifanKode  = 'tepat_waktu';
+                $keaktifanLabel = 'Tepat Waktu';
+            }
+
+            $row['nama_anak']              = $anak['nama_anak'] ?? '-';
+            $row['usia_bulan']             = $anak ? ProfilAnakModel::hitungUsiaBulan($anak['tanggal_lahir']) : null;
+            $row['modul_lulus']            = $jmlLulus;
+            $row['persen']                 = $persen;
+            $row['rata_skor']              = $rataSkor;
+            $row['pekan_berjalan']         = $pekanBerjalan;
+            $row['hari_tidak_aktif']       = $hariTidakAktif;
+            $row['status_keaktifan']       = $keaktifanKode;
+            $row['status_keaktifan_label'] = $keaktifanLabel;
+
+            if ($statusFilter === 'lulus' && ! $sudahSelesai) {
                 continue;
             }
-            if ($statusFilter === 'berjalan' && ! empty($row['nomor_sertifikat'])) {
+            if ($statusFilter === 'berjalan' && $sudahSelesai) {
                 continue;
+            }
+            if ($keaktifanFilter !== '' && $keaktifanKode !== $keaktifanFilter) {
+                continue;
+            }
+
+            if ($searchLower !== '') {
+                $haystack = mb_strtolower(
+                    (string) ($row['nama_ortu'] ?? '') . ' '
+                    . (string) ($row['email'] ?? '') . ' '
+                    . (string) ($row['no_wa'] ?? '') . ' '
+                    . (string) ($row['nama_anak'] ?? '') . ' '
+                    . (string) ($row['nama_padukuhan'] ?? '')
+                );
+                if (mb_strpos($haystack, $searchLower) === false) {
+                    continue;
+                }
             }
 
             $result[] = $row;

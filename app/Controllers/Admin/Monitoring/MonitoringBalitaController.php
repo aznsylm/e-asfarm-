@@ -49,9 +49,10 @@ class MonitoringBalitaController extends BaseController
         $role = session()->get('role');
         $padukuhanId = null;
         
-        // Admin hanya lihat data padukuhan sendiri
+        // Admin hanya lihat data padukuhan sendiri (fail-closed)
         if ($role === 'admin') {
-            $padukuhanId = session()->get('padukuhan_id');
+            $padId       = (int) (session()->get('padukuhan_id') ?? 0);
+            $padukuhanId = $padId > 0 ? $padId : -1;
         }
         
         $perPage = 10;
@@ -103,7 +104,7 @@ class MonitoringBalitaController extends BaseController
             ->where("kb.id IN ($subQuery)", null, false)
             ->orderBy('kb.tanggal_kunjungan', 'DESC');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $builder->where('u.padukuhan_id', $padukuhanId);
         }
         
@@ -185,7 +186,7 @@ class MonitoringBalitaController extends BaseController
             if (session()->get('role') !== 'superadmin') {
                 $adminPadId = (int) session()->get('padukuhan_id');
                 $targetPatient = $this->userModel->find($targetUserId);
-                if ($adminPadId <= 0 || ! $targetPatient || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
+                if ($adminPadId <= 0 || ! $targetPatient || ($targetPatient['role'] ?? '') !== 'pengguna' || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
                     $db->transRollback();
                     return redirect()->to('/admin/monitoring/balita')->with('error', 'Akses ditolak: pasien di luar Padukuhan Anda');
                 }
@@ -201,7 +202,7 @@ class MonitoringBalitaController extends BaseController
 
             // 1. Insert monitoring master
             $monitoringId = $this->monitoringModel->insert([
-                'user_id' => $this->request->getPost('user_id'),
+                'user_id' => $targetUserId,
                 'kategori' => 'balita'
             ]);
 

@@ -5,10 +5,14 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Materi Visual',
-  'pageHeading' => 'Poster Edukasi Kesehatan',
-  'pageDesc'    => 'Ringkasan informasi kesehatan dalam bentuk poster yang mudah dibaca dan dibagikan.',
-  'breadcrumbs' => [['label' => 'Poster Edukasi']]
+  'headerVariant' => 'media-showcase',
+  'headerIcon'    => 'bi-image',
+  'pageKicker'    => 'Materi Visual',
+  'pageHeading'   => 'Poster Edukasi Kesehatan',
+  'pageDesc'      => 'Ringkasan informasi kesehatan dalam bentuk poster yang mudah dibaca dan dibagikan.',
+  'headerChips'   => ['Siap Unduh', 'Gratis untuk Warga'],
+  'headerAction'  => ['label' => 'Lihat Modul', 'url' => base_url('modul'), 'icon' => 'bi-journal-text'],
+  'breadcrumbs'   => [['label' => 'Poster Edukasi']]
 ]) ?>
 
 <section class="section">

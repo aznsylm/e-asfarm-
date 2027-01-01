@@ -6,10 +6,13 @@
 <?= $this->section('content') ?>
 
 <?= view('layouts/partials/page_header', [
-  'pageKicker'  => 'Alat Bantu Mandiri',
-  'pageHeading' => 'Kalkulator Kesehatan',
-  'pageDesc'    => 'Hitung perkiraan hari lahir (HPL), usia kehamilan, dan indeks massa tubuh (IMT) secara cepat di ponsel Anda.',
-  'breadcrumbs' => [['label' => 'Kalkulator Kesehatan']]
+  'headerVariant' => 'clinical-tool',
+  'headerIcon'    => 'bi-calculator',
+  'pageKicker'    => 'Alat Bantu Mandiri',
+  'pageHeading'   => 'Kalkulator Kesehatan',
+  'pageDesc'      => 'Hitung perkiraan hari lahir (HPL), usia kehamilan, dan indeks massa tubuh (IMT) secara cepat di ponsel Anda.',
+  'headerChips'   => ['HPL Kehamilan', 'IMT Kemenkes RI'],
+  'breadcrumbs'   => [['label' => 'Kalkulator Kesehatan']]
 ]) ?>
 
 <section class="section">

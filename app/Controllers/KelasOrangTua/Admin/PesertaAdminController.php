@@ -15,6 +15,7 @@ class PesertaAdminController extends BaseController
         $role         = session()->get('role');
         $isSuperAdmin = ($role === 'superadmin');
         $adminPadId   = (int) session()->get('padukuhan_id');
+        $search       = trim((string) ($this->request->getGet('q') ?? ''));
 
         $db      = \Config\Database::connect();
         $builder = $db->table('kot_profil_orang_tua o')
@@ -31,7 +32,23 @@ class PesertaAdminController extends BaseController
             }
         }
 
-        $pesertaList = $builder->orderBy('o.dibuat_pada', 'DESC')->get()->getResultArray();
+        if ($search !== '') {
+            $builder->groupStart()
+                ->like('o.nama_ortu', $search)
+                ->orLike('u.username', $search)
+                ->orLike('u.email', $search)
+                ->orLike('o.no_wa', $search)
+                ->orLike('p.nama_padukuhan', $search)
+                ->groupEnd();
+        }
+
+        $allPeserta  = $builder->orderBy('o.dibuat_pada', 'DESC')->get()->getResultArray();
+        $perPage     = 10;
+        $totalRows   = count($allPeserta);
+        $totalPages  = max(1, (int) ceil($totalRows / $perPage));
+        $currentPage = min($totalPages, max(1, (int) ($this->request->getGet('page') ?? 1)));
+        $pesertaList = array_slice($allPeserta, ($currentPage - 1) * $perPage, $perPage);
+        $pagerLinks  = $totalRows > $perPage ? \Config\Services::pager()->makeLinks($currentPage, $perPage, $totalRows, 'bootstrap_pagination') : '';
         $anakMap     = [];
 
         if (! empty($pesertaList)) {
@@ -84,6 +101,9 @@ class PesertaAdminController extends BaseController
             'anakMap'       => $anakMap,
             'kandidatUsers' => $kandidatUsers,
             'padukuhanList' => $padukuhanList,
+            'search'        => $search,
+            'currentPage'   => $currentPage,
+            'pagerLinks'    => $pagerLinks,
         ]);
     }
 
@@ -224,6 +244,47 @@ class PesertaAdminController extends BaseController
             'status'       => 'sukses',
             'status_aktif' => $next,
             'pesan'        => $next === 1 ? 'Akses peserta diaktifkan.' : 'Akses peserta dinonaktifkan.',
+        ]);
+    }
+
+    /** Atur ulang tanggal mulai jadwal peserta agar selaras dengan progres saat ini tanpa menghapus nilai lulus */
+    public function resetJadwal(int $id)
+    {
+        $isSuperAdmin = session()->get('role') === 'superadmin';
+        $adminPadId   = (int) session()->get('padukuhan_id');
+
+        $ortuModel = new ProfilOrangTuaModel();
+        $ortu      = $ortuModel->find($id);
+        if (! $ortu) {
+            return $this->response->setStatusCode(404)->setJSON(['status' => 'error', 'pesan' => 'Peserta tidak ditemukan.']);
+        }
+
+        $user = (new UserModel())->find((int) $ortu['user_id']);
+        if (! $isSuperAdmin && ($adminPadId <= 0 || (int) ($user['padukuhan_id'] ?? 0) !== $adminPadId)) {
+            return $this->response->setStatusCode(403)->setJSON(['status' => 'error', 'pesan' => 'Akses ditolak: peserta berada di luar Padukuhan Anda.']);
+        }
+
+        $db         = \Config\Database::connect();
+        $lulusCount = count($db->table('kot_riwayat_kuis rk')
+            ->select('rk.modul_id')
+            ->join('kot_modul_mingguan m', 'm.id = rk.modul_id')
+            ->where('m.status_konten', 'aktif')
+            ->where('m.dihapus_pada IS NULL', null, false)
+            ->where('rk.orang_tua_id', $id)
+            ->where('rk.lulus', 1)
+            ->groupBy('rk.modul_id')
+            ->get()->getResultArray());
+
+        // Geser anchor tanggal mulai sesuai jumlah modul yang sudah lulus agar pekan berjalan = modul_lulus + 1
+        $anchorDate = $lulusCount > 0
+            ? date('Y-m-d H:i:s', strtotime("-{$lulusCount} weeks"))
+            : date('Y-m-d H:i:s');
+
+        $ortuModel->update($id, ['tanggal_mulai_jadwal' => $anchorDate]);
+
+        return $this->response->setJSON([
+            'status' => 'sukses',
+            'pesan'  => 'Jadwal belajar peserta berhasil diatur ulang ke pekan aktif saat ini tanpa menghapus nilai lulus.',
         ]);
     }
 }

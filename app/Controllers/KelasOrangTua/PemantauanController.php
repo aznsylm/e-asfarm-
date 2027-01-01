@@ -34,29 +34,63 @@ class PemantauanController extends BaseController
         $rules = [
             'periode_pencatatan'  => 'required|max_length[60]',
             'tanggal_pengukuran'  => 'required|valid_date[Y-m-d]',
-            'berat_badan_kg'      => 'required|decimal|greater_than_equal_to[2]|less_than_equal_to[40]',
-            'tinggi_badan_cm'     => 'required|decimal|greater_than_equal_to[40]|less_than_equal_to[150]',
-            'lingkar_kepala_cm'   => 'permit_empty|decimal|greater_than_equal_to[25]|less_than_equal_to[65]',
+            'berat_badan_kg'      => 'required|numeric|greater_than_equal_to[2]|less_than_equal_to[40]',
+            'tinggi_badan_cm'     => 'required|numeric|greater_than_equal_to[40]|less_than_equal_to[150]',
+            'lingkar_kepala_cm'   => 'permit_empty|numeric|greater_than_equal_to[25]|less_than_equal_to[65]',
             'frekuensi_ispa'      => 'required|max_length[60]',
             'kondisi_nafsu_makan' => 'required|max_length[80]',
+            'catatan_tambahan'    => 'permit_empty|max_length[500]',
         ];
 
-        if (! $this->validate($rules)) {
+        $messages = [
+            'tanggal_pengukuran' => [
+                'required'   => 'Tanggal pengukuran wajib diisi.',
+                'valid_date' => 'Format tanggal pengukuran tidak valid.',
+            ],
+            'berat_badan_kg' => [
+                'required'              => 'Berat badan anak wajib diisi.',
+                'numeric'               => 'Berat badan harus berupa angka (contoh: 11.4).',
+                'greater_than_equal_to' => 'Berat badan minimal 2 kg.',
+                'less_than_equal_to'    => 'Berat badan maksimal 40 kg.',
+            ],
+            'tinggi_badan_cm' => [
+                'required'              => 'Tinggi/panjang badan anak wajib diisi.',
+                'numeric'               => 'Tinggi badan harus berupa angka (contoh: 84.5).',
+                'greater_than_equal_to' => 'Tinggi badan minimal 40 cm.',
+                'less_than_equal_to'    => 'Tinggi badan maksimal 150 cm.',
+            ],
+            'lingkar_kepala_cm' => [
+                'numeric'               => 'Lingkar kepala harus berupa angka.',
+                'greater_than_equal_to' => 'Lingkar kepala minimal 25 cm.',
+                'less_than_equal_to'    => 'Lingkar kepala maksimal 65 cm.',
+            ],
+            'catatan_tambahan' => [
+                'max_length' => 'Catatan tambahan maksimal 500 karakter.',
+            ],
+        ];
+
+        if (! $this->validate($rules, $messages)) {
+            $errors = $this->validator->getErrors();
             return $this->response->setStatusCode(422)->setJSON([
                 'status' => 'error',
-                'pesan'  => 'Mohon periksa kembali data input tumbuh kembang.',
-                'errors' => $this->validator->getErrors(),
+                'pesan'  => implode(' ', array_values($errors)),
+                'errors' => $errors,
             ]);
         }
 
         $tglUkur  = (string) $this->request->getPost('tanggal_pengukuran');
         $tglLahir = (string) $anak['tanggal_lahir'];
 
-        // Perbaikan Bug PRD #2: tolak tanggal pengukuran lebih awal dari tanggal lahir anak
         if ($tglUkur < $tglLahir) {
             return $this->response->setStatusCode(422)->setJSON([
                 'status' => 'error',
                 'pesan'  => 'Tanggal pengukuran tidak boleh lebih awal dari tanggal lahir anak (' . $tglLahir . ').',
+            ]);
+        }
+        if ($tglUkur > date('Y-m-d')) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'pesan'  => 'Tanggal pengukuran tidak boleh melebihi tanggal hari ini.',
             ]);
         }
 
@@ -81,13 +115,32 @@ class PemantauanController extends BaseController
             'catatan_tambahan'     => trim(strip_tags((string) $this->request->getPost('catatan_tambahan'))),
         ];
 
-        if ($sudahAda) {
-            $model->update($sudahAda['id'], $payload);
-            $recordId = (int) $sudahAda['id'];
-            $pesan    = "Catatan tumbuh kembang bulan {$bulanKey} berhasil diperbarui (aturan 1x/bulan).";
-        } else {
-            $recordId = (int) $model->insert($payload, true);
-            $pesan    = "Catatan tumbuh kembang bulan {$bulanKey} berhasil disimpan.";
+        $db = \Config\Database::connect();
+        $db->transBegin();
+        try {
+            $db->query('SELECT id FROM kot_profil_anak WHERE id = ? FOR UPDATE', [$anakId]);
+            $sudahAda = $model->where(['anak_id' => $anakId, 'bulan_pencatatan' => $bulanKey])->first();
+
+            if ($sudahAda) {
+                $model->update($sudahAda['id'], $payload);
+                $recordId = (int) $sudahAda['id'];
+                $pesan    = "Catatan tumbuh kembang bulan {$bulanKey} berhasil diperbarui (aturan 1x/bulan).";
+            } else {
+                $recordId = (int) $model->insert($payload, true);
+                $pesan    = "Catatan tumbuh kembang bulan {$bulanKey} berhasil disimpan.";
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            $fallback = $model->where(['anak_id' => $anakId, 'bulan_pencatatan' => $bulanKey])->first();
+            if ($fallback) {
+                $model->update($fallback['id'], $payload);
+                $recordId = (int) $fallback['id'];
+                $pesan    = "Catatan tumbuh kembang bulan {$bulanKey} berhasil diperbarui (aturan 1x/bulan).";
+            } else {
+                log_message('error', 'simpanTumbuhKembang error: ' . $e->getMessage());
+                return $this->response->setStatusCode(500)->setJSON(['status' => 'error', 'pesan' => 'Gagal menyimpan catatan tumbuh kembang. Silakan coba lagi.']);
+            }
         }
 
         return $this->response->setJSON([
@@ -114,20 +167,68 @@ class PemantauanController extends BaseController
         }
 
         $rules = [
-            'jenis_pengisian'    => 'required|in_list[Pengisian Awal (Baseline),Pemantauan Bulanan,Saat Anak Sakit]',
-            'tanggal_pencatatan' => 'required|valid_date[Y-m-d]',
-            'lama_keluhan_hari'  => 'required|is_natural|less_than_equal_to[365]',
-            'obat_kimia'         => 'required|max_length[1000]',
-            'alat_takar'         => 'required|max_length[100]',
-            'status_antibiotik'  => 'required|max_length[100]',
-            'target_apoteker'    => 'required|in_list[klinis,etnomedisin]',
+            'jenis_pengisian'     => 'required|in_list[Pengisian Awal (Baseline),Pemantauan Bulanan,Saat Anak Sakit]',
+            'tanggal_pencatatan'  => 'required|valid_date[Y-m-d]',
+            'lama_keluhan_hari'   => 'required|is_natural|less_than_equal_to[60]',
+            'obat_kimia'          => 'required|min_length[2]|max_length[500]',
+            'alat_takar'          => 'required|max_length[100]',
+            'status_antibiotik'   => 'required|max_length[100]',
+            'target_apoteker'     => 'required|in_list[klinis,etnomedisin]',
+            'keluhan_lainnya'     => 'permit_empty|max_length[250]',
+            'etnomedisin_lainnya' => 'permit_empty|max_length[250]',
+            'herbal_lainnya'      => 'permit_empty|max_length[250]',
         ];
 
-        if (! $this->validate($rules)) {
+        $messages = [
+            'tanggal_pencatatan' => [
+                'required'   => 'Tanggal pencatatan wajib diisi.',
+                'valid_date' => 'Format tanggal pencatatan tidak valid.',
+            ],
+            'lama_keluhan_hari' => [
+                'required'           => 'Lama keluhan wajib diisi.',
+                'is_natural'         => 'Lama keluhan harus berupa angka bulat (minimal 0 hari).',
+                'less_than_equal_to' => 'Lama keluhan maksimal 60 hari.',
+            ],
+            'obat_kimia' => [
+                'required'   => 'Kolom obat dari apotek/dokter wajib diisi (tulis "Tidak ada" jika tidak menggunakan obat).',
+                'min_length' => 'Isian obat terlalu singkat (minimal 2 karakter).',
+                'max_length' => 'Isian obat maksimal 500 karakter.',
+            ],
+            'keluhan_lainnya'     => ['max_length' => 'Keluhan lainnya maksimal 250 karakter.'],
+            'etnomedisin_lainnya' => ['max_length' => 'Perawatan tradisional lainnya maksimal 250 karakter.'],
+            'herbal_lainnya'      => ['max_length' => 'Herbal lainnya maksimal 250 karakter.'],
+        ];
+
+        if (! $this->validate($rules, $messages)) {
+            $errors = $this->validator->getErrors();
             return $this->response->setStatusCode(422)->setJSON([
                 'status' => 'error',
-                'pesan'  => 'Mohon lengkapi seluruh kolom wajib pada formulir swamedikasi.',
-                'errors' => $this->validator->getErrors(),
+                'pesan'  => implode(' ', array_values($errors)),
+                'errors' => $errors,
+            ]);
+        }
+
+        $tglCatat = (string) $this->request->getPost('tanggal_pencatatan');
+        $tglLahir = (string) $anak['tanggal_lahir'];
+        if ($tglCatat < $tglLahir) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'pesan'  => 'Tanggal pencatatan tidak boleh lebih awal dari tanggal lahir anak (' . $tglLahir . ').',
+            ]);
+        }
+        if ($tglCatat > date('Y-m-d')) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'pesan'  => 'Tanggal pencatatan tidak boleh melebihi tanggal hari ini.',
+            ]);
+        }
+
+        $jenisPengisian = (string) $this->request->getPost('jenis_pengisian');
+        $lamaHari       = (int) $this->request->getPost('lama_keluhan_hari');
+        if ($jenisPengisian === 'Saat Anak Sakit' && $lamaHari < 1) {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'pesan'  => 'Untuk laporan Saat Anak Sakit, lama keluhan minimal 1 hari.',
             ]);
         }
 
@@ -175,8 +276,23 @@ class PemantauanController extends BaseController
             'wa_dikirim_pada'         => $kirimWa ? $now : null,
         ];
 
-        $id      = (int) $model->insert($payload, true);
-        $catatan = $model->find($id);
+        // Anti-double-submit (idempotency 10 detik untuk payload identik)
+        $recentDup = $model
+            ->where('anak_id', $anakId)
+            ->where('tanggal_pencatatan', $tglCatat)
+            ->where('obat_kimia', $payload['obat_kimia'])
+            ->where('keluhan_json', $payload['keluhan_json'])
+            ->where('dibuat_pada >=', date('Y-m-d H:i:s', time() - 10))
+            ->orderBy('id', 'DESC')
+            ->first();
+
+        if ($recentDup) {
+            $id      = (int) $recentDup['id'];
+            $catatan = $recentDup;
+        } else {
+            $id      = (int) $model->insert($payload, true);
+            $catatan = $model->find($id);
+        }
 
         // Peringatan edukatif berbasis kondisi klinis
         $peringatan = [];

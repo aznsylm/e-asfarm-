@@ -32,5 +32,6 @@ class ModulMingguanModel extends Model
         'skor_minimal_lulus',
         'status_konten',
         'dibuat_oleh',
+        'dihapus_pada',
     ];
 }

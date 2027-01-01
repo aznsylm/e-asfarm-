@@ -5,7 +5,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/remaja') ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 
@@ -190,7 +190,7 @@
                             </div>
                             <div id="haidSkipMessage">
                                 <div class="alert alert-info">
-                                    <i class="fas fa-info-circle"></i> Tahap ini khusus untuk remaja perempuan. Silakan lanjut ke tahap berikutnya.
+                                    <i class="bi bi-info-circle"></i> Tahap ini khusus untuk remaja perempuan. Silakan lanjut ke tahap berikutnya.
                                 </div>
                             </div>
                         </div>
@@ -317,13 +317,13 @@
                         <!-- Navigation Buttons -->
                         <div class="wizard-navigation mt-4">
                             <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="display:none;">
-                                <i class="fas fa-arrow-left"></i> Kembali
+                                <i class="bi bi-arrow-left"></i> Kembali
                             </button>
                             <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeStep(1)">
-                                Lanjut <i class="fas fa-arrow-right"></i>
+                                Lanjut <i class="bi bi-arrow-right"></i>
                             </button>
                             <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">
-                                <i class="fas fa-check"></i> Simpan Data
+                                <i class="bi bi-check-lg"></i> Simpan Data
                             </button>
                         </div>
                     </form>
@@ -331,7 +331,7 @@
             </div>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>
 
@@ -443,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', function(e) {
         console.log('Form submitting...');
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        submitBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Menyimpan...';
     });
     
     updateButtons();

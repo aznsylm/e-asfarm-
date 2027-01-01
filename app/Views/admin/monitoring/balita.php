@@ -1,108 +1,88 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 <?= $this->section('content') ?>
 
-<?php if(session()->getFlashdata('success')): ?>
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <?= session()->getFlashdata('success') ?>
-        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-    </div>
-<?php endif; ?>
-<?php if(session()->getFlashdata('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <?= session()->getFlashdata('error') ?>
-        <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
-    </div>
-<?php endif; ?>
+<?php $isSuperAdmin = session()->get('role') === 'superadmin'; ?>
 
-<?php if(!empty($alertCount) && $alertCount > 0): ?>
-<div class="alert alert-warning alert-dismissible fade show d-flex justify-content-between align-items-center">
+<?php if (! empty($alertCount) && $alertCount > 0): ?>
+<div class="mz-notice mz-notice-warning">
     <div>
-        <strong><i class="fas fa-exclamation-triangle"></i> Alert Kesehatan:</strong> Ditemukan <?= $alertCount ?> kondisi yang perlu perhatian
+        <strong>Perhatian Kesehatan:</strong> Ditemukan <?= (int) $alertCount ?> kondisi Balita yang perlu dipantau.
     </div>
-    <button class="btn btn-sm btn-warning" data-toggle="modal" data-target="#alertModal">Lihat Detail</button>
+    <button type="button" class="btn btn-light btn-sm border" data-bs-toggle="modal" data-bs-target="#alertModal">Lihat Detail</button>
 </div>
 <?php endif; ?>
 
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h3 class="card-title">Data Monitoring Balita & Anak</h3>
-        <a href="<?= base_url('admin/monitoring/balita/input') ?>" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus"></i> Tambah
-        </a>
+    <div class="card-header">
+        <h2 class="card-title">Data Monitoring Balita &amp; Anak</h2>
+        <a href="<?= base_url('admin/monitoring/balita/input') ?>" class="btn btn-primary btn-sm">Tambah Data</a>
     </div>
     <div class="card-body">
         <div class="mb-3">
-            <form method="GET" action="<?= base_url('admin/monitoring/balita') ?>">
-                <div class="input-group">
-                    <input type="text" name="search" class="form-control" placeholder="Cari berdasarkan nama anak atau username..." value="<?= esc($search ?? '') ?>">
-                    <div class="input-group-append">
-                        <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Cari</button>
-                        <?php if(!empty($search)): ?>
-                            <a href="<?= base_url('admin/monitoring/balita') ?>" class="btn btn-secondary"><i class="fas fa-times"></i></a>
-                        <?php endif; ?>
-                    </div>
-                </div>
+            <form method="GET" action="<?= base_url('admin/monitoring/balita') ?>" class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="search" name="search" data-live-search class="form-control form-control-sm" style="max-width: 340px;" placeholder="Ketik nama anak atau username..." value="<?= esc($search ?? '') ?>">
+                <?php if (! empty($search)): ?>
+                    <a href="<?= base_url('admin/monitoring/balita') ?>" class="btn btn-light btn-sm border">Reset</a>
+                <?php endif; ?>
             </form>
         </div>
-        <?php if(empty($dataBalita)): ?>
+        <?php if (empty($dataBalita)): ?>
             <div class="text-center py-5">
-                <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
-                <p class="text-muted">Belum ada data monitoring balita & anak</p>
-                <a href="<?= base_url('admin/monitoring/balita/input') ?>" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Tambah Data Pertama
-                </a>
+                <p class="text-muted mb-3">
+                    <?= ! empty($search) ? 'Tidak ditemukan data monitoring untuk pencarian "' . esc($search) . '".' : 'Belum ada data monitoring Balita & Anak.' ?>
+                </p>
+                <?php if (! empty($search)): ?>
+                    <a href="<?= base_url('admin/monitoring/balita') ?>" class="btn btn-light btn-sm border">Reset Pencarian</a>
+                <?php else: ?>
+                    <a href="<?= base_url('admin/monitoring/balita/input') ?>" class="btn btn-primary btn-sm">Tambah Data Pertama</a>
+                <?php endif; ?>
             </div>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-hover">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
-                            <th width="50">No</th>
+                            <th style="width: 48px;">No</th>
                             <th>Nama Anak</th>
                             <th>Tanggal Lahir</th>
-                            <th>Padukuhan</th>
+                            <?php if ($isSuperAdmin): ?><th>Padukuhan</th><?php endif; ?>
                             <th>Usia</th>
                             <th>Kunjungan Terakhir</th>
-                            <th width="200">Aksi</th>
+                            <th class="text-end" style="min-width: 130px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php 
-                        $no = 1 + (10 * ((isset($_GET['page']) ? $_GET['page'] : 1) - 1));
-                        foreach($dataBalita as $m): 
+                        <?php
+                        $no = 1 + (10 * (max(1, (int) ($_GET['page'] ?? 1)) - 1));
+                        foreach ($dataBalita as $m):
                             $kunjunganModel = new \App\Models\MonitoringBalita\KunjunganBalitaModel();
-                            $lastKunjungan = $kunjunganModel->where('monitoring_balita_id', $m['id'])->orderBy('tanggal_kunjungan', 'DESC')->first();
+                            $lastKunjungan  = $kunjunganModel->where('monitoring_balita_id', $m['id'])->orderBy('tanggal_kunjungan', 'DESC')->first();
                             $usia = '-';
-                            if(isset($m['tanggal_lahir'])) {
+                            if (isset($m['tanggal_lahir'])) {
                                 $tglLahir = new DateTime($m['tanggal_lahir']);
-                                $today = new DateTime();
-                                $diff = $today->diff($tglLahir);
-                                $usia = $diff->y . ' thn ' . $diff->m . ' bln';
+                                $diff     = (new DateTime())->diff($tglLahir);
+                                $usia     = $diff->y . ' thn ' . $diff->m . ' bln';
                             }
                         ?>
                         <tr>
                             <td><?= $no++ ?></td>
-                            <td><?= esc($m['nama_anak'] ?? '-') ?></td>
+                            <td class="fw-semibold"><?= esc($m['nama_anak'] ?? '-') ?></td>
                             <td><?= isset($m['tanggal_lahir']) ? date('d/m/Y', strtotime($m['tanggal_lahir'])) : '-' ?></td>
-                            <td><?= esc($m['nama_padukuhan'] ?? '-') ?></td>
-                            <td><?= $usia ?></td>
+                            <?php if ($isSuperAdmin): ?><td><?= esc($m['nama_padukuhan'] ?? '-') ?></td><?php endif; ?>
+                            <td><?= esc($usia) ?></td>
                             <td><?= $lastKunjungan ? date('d/m/Y', strtotime($lastKunjungan['tanggal_kunjungan'])) : '-' ?></td>
-                            <td>
-                                <a href="<?= base_url('admin/monitoring/balita/riwayat/'.$m['id']) ?>" class="btn btn-sm btn-info" title="Lihat Detail">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                <a href="<?= base_url('admin/monitoring/balita/input-kunjungan/'.$m['id']) ?>" class="btn btn-sm btn-success" title="Tambah Kunjungan">
-                                    <i class="fas fa-plus"></i>
-                                </a>
-                                <form action="<?= base_url('admin/monitoring/balita/delete-monitoring/'.$m['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus semua data monitoring balita ini?')">
+                            <td class="text-end text-nowrap">
+                                <a href="<?= base_url('admin/monitoring/balita/riwayat/' . (int) $m['id']) ?>" class="btn btn-light btn-sm border" title="Lihat Riwayat" aria-label="Lihat Riwayat"><i class="bi bi-eye"></i></a>
+                                <a href="<?= base_url('admin/monitoring/balita/input-kunjungan/' . (int) $m['id']) ?>" class="btn btn-light btn-sm border text-primary" title="Tambah Kunjungan" aria-label="Tambah Kunjungan"><i class="bi bi-plus-lg"></i></a>
+                                <form action="<?= base_url('admin/monitoring/balita/delete-monitoring/' . (int) $m['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus semua data monitoring balita ini?')">
                                     <?= csrf_field() ?>
-                                    <button type="submit" class="btn btn-sm btn-danger" title="Hapus Monitoring"><i class="fas fa-trash"></i></button>
+                                    <button type="submit" class="btn btn-light btn-sm border text-danger" title="Hapus" aria-label="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table></div>
+                </table>
             </div>
         <?php endif; ?>
     </div>
@@ -118,8 +98,8 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Detail Alert Kesehatan - Balita & Anak</h5>
-                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h5 class="modal-title">Detail Perhatian Kesehatan — Balita &amp; Anak</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body">
                 <div class="alert alert-info">
@@ -145,7 +125,7 @@
                             <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
-                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
+                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="bi bi-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -165,7 +145,7 @@
                             <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
-                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
+                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="bi bi-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -185,7 +165,7 @@
                             <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
-                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
+                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="bi bi-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -205,7 +185,7 @@
                             <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
-                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
+                            <td><a href="<?= base_url('admin/monitoring/balita/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="bi bi-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

@@ -37,10 +37,18 @@ class PadukuhanController extends BaseController
             return $denied;
         }
 
+        $search = trim((string) $this->request->getGet('q'));
+        $query  = $this->padukuhanModel;
+        if ($search !== '') {
+            $query = $query->like('nama_padukuhan', $search);
+        }
+
         $data = [
             'title'      => 'Kelola Padukuhan',
             'breadcrumb' => 'Kelola Padukuhan',
-            'padukuhan'  => $this->padukuhanModel->findAll(),
+            'padukuhan'  => $query->orderBy('nama_padukuhan', 'ASC')->paginate(10),
+            'pager'      => $this->padukuhanModel->pager,
+            'search'     => $search,
         ];
         return view('admin/kelola-padukuhan', $data);
     }

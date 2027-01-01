@@ -5,7 +5,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/remaja/riwayat/'.$monitoring['id']) ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 <p class="mb-3">Pasien: <strong><?= esc($identitas['nama_lengkap']) ?></strong> | Kunjungan ke-<strong><?= $kunjunganKe ?></strong></p>
@@ -28,7 +28,7 @@
                         <hr>
 
                         <!-- Antropometri -->
-                        <h5 class="mb-3"><i class="fas fa-ruler"></i> Data Antropometri</h5>
+                        <h5 class="mb-3"><i class="bi bi-rulers"></i> Data Antropometri</h5>
                         <div class="row mb-4">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Berat Badan (kg) *</label>
@@ -51,7 +51,7 @@
                         <hr>
 
                         <!-- Skrining Anemia -->
-                        <h5 class="mb-3"><i class="fas fa-heartbeat"></i> Skrining Anemia</h5>
+                        <h5 class="mb-3"><i class="bi bi-heart-pulse"></i> Skrining Anemia</h5>
                         <div class="row mb-4">
                             <div class="col-12">
                                 <p class="text-muted">Pilih gejala anemia yang dialami</p>
@@ -94,7 +94,7 @@
 
                         <!-- Riwayat Haid (Conditional) -->
                         <?php if($identitas['jenis_kelamin'] === 'P'): ?>
-                        <h5 class="mb-3"><i class="fas fa-calendar"></i> Riwayat Haid</h5>
+                        <h5 class="mb-3"><i class="bi bi-calendar3"></i> Riwayat Haid</h5>
                         <div class="row mb-4">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Sudah Menstruasi? *</label>
@@ -123,7 +123,7 @@
                         <?php endif; ?>
 
                         <!-- Gaya Hidup -->
-                        <h5 class="mb-3"><i class="fas fa-running"></i> Gaya Hidup & Risiko PTM</h5>
+                        <h5 class="mb-3"><i class="bi bi-activity"></i> Gaya Hidup & Risiko PTM</h5>
                         <div class="row mb-4">
                             <div class="col-12">
                                 <p class="text-muted">Pilih perilaku berisiko yang dilakukan</p>
@@ -171,7 +171,7 @@
                         <hr>
 
                         <!-- Suplementasi -->
-                        <h5 class="mb-3"><i class="fas fa-pills"></i> Suplementasi & Gizi</h5>
+                        <h5 class="mb-3"><i class="bi bi-capsule"></i> Suplementasi & Gizi</h5>
                         <div class="row mb-4">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Dapat TTD (Tablet Tambah Darah)?</label>
@@ -203,7 +203,7 @@
                         <hr>
 
                         <!-- Swamedikasi -->
-                        <h5 class="mb-3"><i class="fas fa-first-aid"></i> Perilaku Swamedikasi</h5>
+                        <h5 class="mb-3"><i class="bi bi-bandaid"></i> Perilaku Swamedikasi</h5>
                         <div class="row mb-4">
                             <div class="col-12">
                                 <p class="text-muted">Jika sakit, biasanya melakukan apa?</p>
@@ -255,10 +255,10 @@
                         <!-- Submit Button -->
                         <div class="text-right">
                             <a href="<?= base_url('admin/monitoring/remaja/riwayat/'.$monitoring['id']) ?>" class="btn btn-secondary">
-                                <i class="fas fa-times"></i> Batal
+                                <i class="bi bi-x-lg"></i> Batal
                             </a>
                             <button type="submit" class="btn btn-success">
-                                <i class="fas fa-check"></i> Simpan Kunjungan
+                                <i class="bi bi-check-lg"></i> Simpan Kunjungan
                             </button>
                         </div>
                     </form>
@@ -266,6 +266,6 @@
             </div>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>

@@ -47,7 +47,8 @@ class MonitoringRemajaController extends BaseController
         $padukuhanId = null;
         
         if ($role === 'admin') {
-            $padukuhanId = session()->get('padukuhan_id');
+            $padId       = (int) (session()->get('padukuhan_id') ?? 0);
+            $padukuhanId = $padId > 0 ? $padId : -1;
         }
         
         $perPage = 10;
@@ -98,7 +99,7 @@ class MonitoringRemajaController extends BaseController
             ->where("kr.id IN ($subQuery)", null, false)
             ->orderBy('kr.tanggal_kunjungan', 'DESC');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $builder->where('u.padukuhan_id', $padukuhanId);
         }
         
@@ -193,7 +194,7 @@ class MonitoringRemajaController extends BaseController
             if (session()->get('role') !== 'superadmin') {
                 $adminPadId = (int) session()->get('padukuhan_id');
                 $targetPatient = $this->userModel->find($userId);
-                if ($adminPadId <= 0 || ! $targetPatient || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
+                if ($adminPadId <= 0 || ! $targetPatient || ($targetPatient['role'] ?? '') !== 'pengguna' || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
                     $db->transRollback();
                     session()->setFlashdata('error', 'Akses ditolak: pasien di luar Padukuhan Anda');
                     return redirect()->to(base_url('admin/monitoring/remaja'));

@@ -6,7 +6,7 @@
     <div class="col-lg-4 mb-3">
         <div class="card card-outline card-primary">
             <div class="card-header">
-                <h3 class="card-title font-weight-bold"><i class="fas fa-plus-circle mr-1"></i> Tambah Opsi Formulir</h3>
+                <h3 class="card-title font-weight-bold"><i class="bi bi-plus-circle mr-1"></i> Tambah Opsi Formulir</h3>
             </div>
             <form id="formOpsi">
                 <div class="card-body">
@@ -35,7 +35,7 @@
                     </div>
                 </div>
                 <div class="card-footer">
-                    <button type="submit" class="btn btn-primary btn-sm btn-block"><i class="fas fa-save mr-1"></i> Simpan Opsi</button>
+                    <button type="submit" class="btn btn-primary btn-sm btn-block"><i class="bi bi-check-lg mr-1"></i> Simpan Opsi</button>
                 </div>
             </form>
         </div>
@@ -79,15 +79,28 @@ $(function () {
     $('#formOpsi').on('submit', function (e) {
         e.preventDefault();
         $.post('<?= base_url('admin/kelola-kelas/opsi/simpan') ?>', $(this).serialize())
-            .done(function (res) { if (res.status === 'sukses') window.location.reload(); })
+            .done(function (res) {
+                if (res && res.status === 'sukses') {
+                    window.showToast('success', res.pesan || 'Opsi disimpan.');
+                    setTimeout(() => window.location.reload(), 600);
+                } else {
+                    window.showToast('error', (res && res.pesan) || 'Gagal menyimpan opsi.');
+                }
+            })
             .fail(function (xhr) {
-                $('#opsiAlert').html('<div class="alert alert-danger py-2 small">' + ((xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal menyimpan opsi.') + '</div>');
+                window.showToast('error', (xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal menyimpan opsi.');
             });
     });
 
     $('.js-toggle-opsi').on('click', function () {
         $.post('<?= base_url('admin/kelola-kelas/opsi/toggle') ?>/' + $(this).data('id'))
-            .done(function () { window.location.reload(); });
+            .done(function () {
+                window.showToast('success', 'Status opsi diperbarui.');
+                setTimeout(() => window.location.reload(), 600);
+            })
+            .fail(function (xhr) {
+                window.showToast('error', (xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal mengubah status opsi.');
+            });
     });
 });
 </script>

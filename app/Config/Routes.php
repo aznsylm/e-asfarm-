@@ -88,7 +88,6 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
 
     // Manajemen Pasien & Admin
     $routes->get('kelola-pengguna', 'Admin\PenggunaAdminController::kelolaPengguna', ['as' => 'admin.kelola.pengguna']);
-    $routes->get('kelola-admin', 'Admin\PenggunaAdminController::kelolaAdmin', ['as' => 'admin.kelola.admin']);
     $routes->post('pengguna/tambah', 'Admin\PenggunaAdminController::tambahPengguna');
     $routes->post('pengguna/ubah/(:num)', 'Admin\PenggunaAdminController::ubahPengguna/$1');
     $routes->post('pengguna/hapus/(:num)', 'Admin\PenggunaAdminController::hapusPengguna/$1');
@@ -100,7 +99,7 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->get('user-export-all-pdf/(:num)', 'Admin\UserDetailController::exportAllCategoriesPdf/$1', ['as' => 'admin.user.export.all.pdf']);
     $routes->get('user-export-all-excel/(:num)', 'Admin\UserDetailController::exportAllCategoriesExcel/$1', ['as' => 'admin.user.export.all.excel']);
 
-    // Manajemen Konten (Artikel, FAQ, Poster, Modul Publik, Kategori, Padukuhan, Running Text)
+    // Manajemen Artikel (Admin Padukuhan & SuperAdmin)
     $routes->get('kelola-artikel', 'Admin\ArtikelAdminController::kelolaArtikel', ['as' => 'admin.kelola.artikel']);
     $routes->post('artikel/tambah', 'Admin\ArtikelAdminController::tambahArtikel');
     $routes->post('artikel/ubah/(:num)', 'Admin\ArtikelAdminController::ubahArtikel/$1');
@@ -109,36 +108,40 @@ $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
     $routes->post('artikel/tolak/(:num)', 'Admin\ArtikelAdminController::tolakArtikel/$1');
     $routes->post('artikel/update-status/(:num)', 'Admin\ArtikelAdminController::updateStatusArtikel/$1');
 
-    $routes->get('kelola-tanya-jawab', 'Admin\FaqAdminController::kelolaFaq', ['as' => 'admin.kelola.faq']);
-    $routes->post('faq/tambah', 'Admin\FaqAdminController::tambahFaq');
-    $routes->post('faq/ubah/(:num)', 'Admin\FaqAdminController::ubahFaq/$1');
-    $routes->post('faq/hapus/(:num)', 'Admin\FaqAdminController::hapusFaq/$1');
+    // Khusus SuperAdmin (Filter 'superadmin' di layer routing)
+    $routes->group('', ['filter' => 'superadmin'], static function ($routes) {
+        $routes->get('kelola-admin', 'Admin\PenggunaAdminController::kelolaAdmin', ['as' => 'admin.kelola.admin']);
 
-    $routes->get('kelola-poster', 'Admin\PosterAdminController::kelolaPoster', ['as' => 'admin.kelola.poster']);
-    $routes->post('poster/tambah', 'Admin\PosterAdminController::tambahPoster');
-    $routes->post('poster/ubah/(:num)', 'Admin\PosterAdminController::ubahPoster/$1');
-    $routes->post('poster/hapus/(:num)', 'Admin\PosterAdminController::hapusPoster/$1');
+        $routes->get('kelola-tanya-jawab', 'Admin\FaqAdminController::kelolaFaq', ['as' => 'admin.kelola.faq']);
+        $routes->post('faq/tambah', 'Admin\FaqAdminController::tambahFaq');
+        $routes->post('faq/ubah/(:num)', 'Admin\FaqAdminController::ubahFaq/$1');
+        $routes->post('faq/hapus/(:num)', 'Admin\FaqAdminController::hapusFaq/$1');
 
-    $routes->get('kelola-modul', 'Modul\ModulController::index', ['as' => 'admin.kelola.modul']);
-    $routes->post('modul/tambah', 'Modul\ModulController::tambah');
-    $routes->post('modul/ubah/(:num)', 'Modul\ModulController::ubah/$1');
-    $routes->post('modul/hapus/(:num)', 'Modul\ModulController::hapus/$1');
+        $routes->get('kelola-poster', 'Admin\PosterAdminController::kelolaPoster', ['as' => 'admin.kelola.poster']);
+        $routes->post('poster/tambah', 'Admin\PosterAdminController::tambahPoster');
+        $routes->post('poster/ubah/(:num)', 'Admin\PosterAdminController::ubahPoster/$1');
+        $routes->post('poster/hapus/(:num)', 'Admin\PosterAdminController::hapusPoster/$1');
 
-    $routes->get('kelola-kategori', 'Admin\KategoriAdminController::kelolaKategori', ['as' => 'admin.kelola.kategori']);
-    $routes->post('kategori/tambah', 'Admin\KategoriAdminController::tambahKategori');
-    $routes->post('kategori/ubah/(:num)', 'Admin\KategoriAdminController::ubahKategori/$1');
-    $routes->post('kategori/hapus/(:num)', 'Admin\KategoriAdminController::hapusKategori/$1');
-    $routes->get('kategori/get/(:num)', 'Admin\KategoriAdminController::getKategori/$1');
+        $routes->get('kelola-modul', 'Modul\ModulController::index', ['as' => 'admin.kelola.modul']);
+        $routes->post('modul/tambah', 'Modul\ModulController::tambah');
+        $routes->post('modul/ubah/(:num)', 'Modul\ModulController::ubah/$1');
+        $routes->post('modul/hapus/(:num)', 'Modul\ModulController::hapus/$1');
 
-    $routes->get('kelola-padukuhan', 'Admin\PadukuhanController::index', ['as' => 'admin.kelola.padukuhan']);
-    $routes->get('padukuhan', 'Admin\PadukuhanController::index', ['as' => 'admin.padukuhan']);
-    $routes->post('padukuhan/store', 'Admin\PadukuhanController::store', ['as' => 'admin.padukuhan.store']);
-    $routes->post('padukuhan/update/(:num)', 'Admin\PadukuhanController::update/$1', ['as' => 'admin.padukuhan.update']);
-    $routes->post('padukuhan/delete/(:num)', 'Admin\PadukuhanController::delete/$1', ['as' => 'admin.padukuhan.delete']);
-    $routes->get('padukuhan/get/(:num)', 'Admin\PadukuhanController::get/$1');
+        $routes->get('kelola-kategori', 'Admin\KategoriAdminController::kelolaKategori', ['as' => 'admin.kelola.kategori']);
+        $routes->post('kategori/tambah', 'Admin\KategoriAdminController::tambahKategori');
+        $routes->post('kategori/ubah/(:num)', 'Admin\KategoriAdminController::ubahKategori/$1');
+        $routes->post('kategori/hapus/(:num)', 'Admin\KategoriAdminController::hapusKategori/$1');
+        $routes->get('kategori/get/(:num)', 'Admin\KategoriAdminController::getKategori/$1');
 
-    $routes->get('kelola-running-text', 'SuperAdmin\RunningTextController::index', ['as' => 'admin.kelola.running.text']);
-    $routes->post('kelola-running-text/save', 'SuperAdmin\RunningTextController::save', ['as' => 'admin.kelola.running.text.save']);
+        $routes->get('kelola-padukuhan', 'Admin\PadukuhanController::index', ['as' => 'admin.kelola.padukuhan']);
+        $routes->post('padukuhan/store', 'Admin\PadukuhanController::store', ['as' => 'admin.padukuhan.store']);
+        $routes->post('padukuhan/update/(:num)', 'Admin\PadukuhanController::update/$1', ['as' => 'admin.padukuhan.update']);
+        $routes->post('padukuhan/delete/(:num)', 'Admin\PadukuhanController::delete/$1', ['as' => 'admin.padukuhan.delete']);
+        $routes->get('padukuhan/get/(:num)', 'Admin\PadukuhanController::get/$1');
+
+        $routes->get('kelola-running-text', 'SuperAdmin\RunningTextController::index', ['as' => 'admin.kelola.running.text']);
+        $routes->post('kelola-running-text/save', 'SuperAdmin\RunningTextController::save', ['as' => 'admin.kelola.running.text.save']);
+    });
 
     // Monitoring Kesehatan — Dashboard & Ibu Hamil
     $routes->get('monitoring/dashboard', 'Admin\Monitoring\MonitoringController::dashboard', ['as' => 'admin.monitoring.dashboard']);
@@ -201,6 +204,8 @@ $routes->get('kelas-orang-tua/verifikasi/(:alphanum)', 'KelasOrangTua\PublikCont
 
 $routes->group('pengguna/kelas-orang-tua', ['filter' => 'kelas_ortu'], static function ($routes) {
     $routes->get('/', 'KelasOrangTua\PesertaController::index', ['as' => 'pengguna.kelas.ortu']);
+    $routes->get('rekap-kuis', 'KelasOrangTua\PesertaController::rekapKuis', ['as' => 'pengguna.kelas.ortu.rekap']);
+    $routes->get('pantau-anak', 'KelasOrangTua\PesertaController::pantauAnak', ['as' => 'pengguna.kelas.ortu.pantau']);
     $routes->match(['get', 'post'], 'profil', 'KelasOrangTua\PesertaController::simpanProfil', ['as' => 'pengguna.kelas.ortu.profil']);
     $routes->get('modul/(:num)', 'KelasOrangTua\PesertaController::detailModul/$1');
     $routes->post('materi/buka', 'KelasOrangTua\PesertaController::catatBukaMateri');
@@ -217,18 +222,23 @@ $routes->group('admin/kelola-kelas', ['filter' => 'admin'], static function ($ro
     $routes->get('/', 'KelasOrangTua\Admin\DashboardKelasController::index', ['as' => 'admin.kelola.kelas']);
     $routes->get('ekspor-monitoring', 'KelasOrangTua\Admin\DashboardKelasController::eksporExcel');
     $routes->get('modul', 'KelasOrangTua\Admin\ModulAdminController::index');
-    $routes->post('modul/simpan', 'KelasOrangTua\Admin\ModulAdminController::simpan');
-    $routes->post('modul/ubah/(:num)', 'KelasOrangTua\Admin\ModulAdminController::ubah/$1');
-    $routes->post('modul/hapus/(:num)', 'KelasOrangTua\Admin\ModulAdminController::hapus/$1');
     $routes->get('soal/(:num)', 'KelasOrangTua\Admin\SoalAdminController::index/$1');
-    $routes->post('soal/simpan', 'KelasOrangTua\Admin\SoalAdminController::simpan');
-    $routes->post('soal/ubah/(:num)', 'KelasOrangTua\Admin\SoalAdminController::ubah/$1');
-    $routes->post('soal/hapus/(:num)', 'KelasOrangTua\Admin\SoalAdminController::hapus/$1');
-    $routes->get('opsi', 'KelasOrangTua\Admin\OpsiFormulirAdminController::index');
-    $routes->post('opsi/simpan', 'KelasOrangTua\Admin\OpsiFormulirAdminController::simpan');
-    $routes->post('opsi/toggle/(:num)', 'KelasOrangTua\Admin\OpsiFormulirAdminController::toggle/$1');
     $routes->get('peserta', 'KelasOrangTua\Admin\PesertaAdminController::index');
     $routes->post('peserta/simpan', 'KelasOrangTua\Admin\PesertaAdminController::simpan');
     $routes->post('peserta/toggle/(:num)', 'KelasOrangTua\Admin\PesertaAdminController::toggle/$1');
-    $routes->match(['get', 'post'], 'pengaturan', 'KelasOrangTua\Admin\PengaturanKelasController::index');
+    $routes->post('peserta/reset-jadwal/(:num)', 'KelasOrangTua\Admin\PesertaAdminController::resetJadwal/$1');
+
+    // Khusus SuperAdmin (Kurikulum, Bank Soal CUD, Opsi Formulir, Pengaturan Kelas)
+    $routes->group('', ['filter' => 'superadmin'], static function ($routes) {
+        $routes->post('modul/simpan', 'KelasOrangTua\Admin\ModulAdminController::simpan');
+        $routes->post('modul/ubah/(:num)', 'KelasOrangTua\Admin\ModulAdminController::ubah/$1');
+        $routes->post('modul/hapus/(:num)', 'KelasOrangTua\Admin\ModulAdminController::hapus/$1');
+        $routes->post('soal/simpan', 'KelasOrangTua\Admin\SoalAdminController::simpan');
+        $routes->post('soal/ubah/(:num)', 'KelasOrangTua\Admin\SoalAdminController::ubah/$1');
+        $routes->post('soal/hapus/(:num)', 'KelasOrangTua\Admin\SoalAdminController::hapus/$1');
+        $routes->get('opsi', 'KelasOrangTua\Admin\OpsiFormulirAdminController::index');
+        $routes->post('opsi/simpan', 'KelasOrangTua\Admin\OpsiFormulirAdminController::simpan');
+        $routes->post('opsi/toggle/(:num)', 'KelasOrangTua\Admin\OpsiFormulirAdminController::toggle/$1');
+        $routes->match(['get', 'post'], 'pengaturan', 'KelasOrangTua\Admin\PengaturanKelasController::index');
+    });
 });

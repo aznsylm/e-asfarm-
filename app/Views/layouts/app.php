@@ -34,13 +34,7 @@
   <meta property="og:image" content="<?= esc($ogImage) ?>">
   <meta property="og:url" content="<?= esc(current_url()) ?>">
 
-  <!-- Favicon & PWA -->
-  <link rel="icon" type="image/svg+xml" href="<?= base_url('favicon.svg') ?>">
-  <link rel="icon" type="image/x-icon" href="<?= base_url('favicon.ico') ?>">
-  <link rel="apple-touch-icon" href="<?= base_url('assets/images/icons/icon-192x192.png') ?>">
-  <link rel="manifest" href="<?= base_url('manifest.json') ?>">
-  <meta name="theme-color" content="#0E7AE6">
-  <meta name="mobile-web-app-capable" content="yes">
+  <?= $this->include('layouts/partials/pwa_head') ?>
 
   <!-- Fonts: Red Hat Display + Nunito Sans (Enamel Typography, optimized weights) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,8 +48,8 @@
   <!-- E-Asfarm Modular Enamel Design System -->
   <link rel="stylesheet" href="<?= base_url('assets/css/public/tokens.css') ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/public/base.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/css/public/components.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/css/public/pages.css') ?>">
+  <link rel="stylesheet" href="<?= base_url('assets/css/public/components.css') ?>?v=20270108">
+  <link rel="stylesheet" href="<?= base_url('assets/css/public/pages.css') ?>?v=20270108">
 
   <?= $this->renderSection('head') ?>
 </head>
@@ -84,7 +78,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
 
   <!-- E-Asfarm Modular Vanilla JS -->
-  <script src="<?= base_url('assets/js/public/main.js') ?>" defer></script>
+  <script src="<?= base_url('assets/js/public/main.js') ?>?v=20270102" defer></script>
   <script src="<?= base_url('assets/js/public/wa-consult.js') ?>" defer></script>
 
   <?= $this->renderSection('scripts') ?>

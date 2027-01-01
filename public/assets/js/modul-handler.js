@@ -1,4 +1,4 @@
-// MODUL
+// MODUL PUBLIK
 const modulBaseUrl = typeof baseUrl !== 'undefined' ? baseUrl : window.location.origin;
 
 function tambahModul() {
@@ -12,7 +12,7 @@ function tambahModul() {
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
-    $('#modalModul').modal('show');
+    window.bsModalShow('#modalModul');
 }
 
 $('#formModul').on('submit', function(e) {
@@ -75,9 +75,9 @@ $('#formModul').on('submit', function(e) {
     if (hasError) return false;
 
     const $btn = $form.find('[type="submit"]');
-    const origText = $btn.html();
+    const origText = $btn.text();
     $form.data('submitting', true);
-    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+    $btn.prop('disabled', true).text('Menyimpan...');
 
     const url = id ? `${modulBaseUrl}/admin/modul/ubah/${id}` : `${modulBaseUrl}/admin/modul/tambah`;
 
@@ -89,28 +89,29 @@ $('#formModul').on('submit', function(e) {
         contentType: false,
         success: function(res) {
             if (res.success) {
-                alert(res.message);
-                location.reload();
+                window.showToast('success', res.message || 'Modul berhasil disimpan.');
+                setTimeout(() => location.reload(), 650);
             } else {
                 $form.data('submitting', false);
-                $btn.prop('disabled', false).html(origText);
+                $btn.prop('disabled', false).text(origText);
                 if (res.errors) {
                     Object.keys(res.errors).forEach(field => {
                         const errorDiv = $(`#error-modul-${field}`);
                         if (errorDiv.length) {
-                            errorDiv.text('' + res.errors[field]).show();
+                            errorDiv.text(res.errors[field]).show();
                             $(`[name="${field}"]`).addClass('is-invalid');
                         }
                     });
                 } else {
-                    alert(res.message || 'Gagal menyimpan modul.');
+                    window.showToast('error', res.message || 'Gagal menyimpan modul.');
                 }
             }
         },
-        error: function() {
+        error: function(xhr) {
             $form.data('submitting', false);
-            $btn.prop('disabled', false).html(origText);
-            alert('Terjadi kesalahan. Silakan coba lagi.');
+            $btn.prop('disabled', false).text(origText);
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Terjadi kesalahan. Silakan coba lagi.';
+            window.showToast('error', msg);
         }
     });
 });
@@ -131,14 +132,29 @@ function editModul(id) {
     }
     $('#modulLinkDriveInput').val(modul.link_drive);
     $('#thumbnailModul').removeAttr('required');
-    $('#modalModul').modal('show');
+    window.bsModalShow('#modalModul');
 }
 
 function hapusModul(id) {
-    if (confirm('Yakin hapus modul ini?')) {
-        $.post(`${modulBaseUrl}/admin/modul/hapus/${id}`, function(res) {
-            alert(res.message);
-            if (res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Hapus Modul?',
+        message: 'Modul yang dihapus tidak dapat dikembalikan.',
+        confirmText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post(`${modulBaseUrl}/admin/modul/hapus/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Modul dihapus.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menghapus modul.');
+                    }
+                })
+                .fail(function(xhr) {
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.';
+                    window.showToast('error', msg);
+                });
+        }
+    });
 }

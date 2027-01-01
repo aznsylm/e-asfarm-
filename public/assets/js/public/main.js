@@ -477,5 +477,33 @@
         else applyFontIndex(1);
       });
     }
+
+    // Public Mobile Bottom Sheet ("Lainnya")
+    const pubMoreBtn  = document.getElementById('pubMoreBtn');
+    const pubSheet    = document.getElementById('pubBottomSheet');
+    const pubBackdrop = document.getElementById('pubSheetBackdrop');
+    const pubClose    = document.getElementById('pubSheetClose');
+
+    function setPubSheetOpen(open) {
+      if (!pubSheet || !pubBackdrop) return;
+      pubSheet.classList.toggle('open', open);
+      pubBackdrop.classList.toggle('open', open);
+      pubSheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (pubMoreBtn) pubMoreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    if (pubMoreBtn) {
+      pubMoreBtn.addEventListener('click', () => {
+        setPubSheetOpen(!(pubSheet && pubSheet.classList.contains('open')));
+      });
+    }
+    if (pubClose) pubClose.addEventListener('click', () => setPubSheetOpen(false));
+    if (pubBackdrop) pubBackdrop.addEventListener('click', () => setPubSheetOpen(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pubSheet && pubSheet.classList.contains('open')) {
+        setPubSheetOpen(false);
+      }
+    });
   });
 })();

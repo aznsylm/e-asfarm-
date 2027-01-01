@@ -2,11 +2,9 @@
 $uri = service('uri');
 $seg1 = $uri->getTotalSegments() >= 1 ? $uri->getSegment(1) : '';
 
-$navArtikelCats = [];
 $navFaqCats = [];
 try {
     $catModel = new \App\Models\CategoryModel();
-    $navArtikelCats = $catModel->where(['type' => 'artikel', 'is_active' => 1])->findAll();
     $navFaqCats = $catModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->findAll();
 } catch (\Throwable $e) {
     // Graceful fallback if DB unavailable
@@ -24,42 +22,40 @@ $firstFaqSlug = !empty($navFaqCats) ? $navFaqCats[0]['slug'] : 'umum';
         <img src="<?= base_url('assets/images/logos/E-Asfarm-Logo.png') ?>" alt="E-Asfarm">
       </a>
 
-      <!-- Desktop Navigation -->
+      <!-- Desktop Navigation (Ringkas 5 Menu Utama) -->
       <nav aria-label="Navigasi utama" class="d-none d-xl-block">
         <ul class="nav-desktop">
           <li><a href="<?= base_url('/') ?>" class="<?= $seg1 === '' ? 'active' : '' ?>">Beranda</a></li>
-          <li><a href="<?= base_url('layanan') ?>" class="<?= $seg1 === 'layanan' ? 'active' : '' ?>">Layanan</a></li>
-          <li class="dropdown">
-            <a href="<?= base_url('artikel') ?>" class="dropdown-toggle <?= $seg1 === 'artikel' ? 'active' : '' ?>" data-bs-toggle="dropdown" aria-expanded="false">
-              Artikel
+          <li>
+            <a href="<?= base_url('kelas-orang-tua') ?>" class="d-inline-flex align-items-center gap-1 <?= $seg1 === 'kelas-orang-tua' ? 'active' : '' ?>">
+              <span>Kelas Orang Tua</span>
+              <span class="pub-badge-new">Baru</span>
             </a>
-            <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="<?= base_url('artikel') ?>">Semua Artikel</a></li>
-              <?php foreach ($navArtikelCats as $cat): ?>
-                <li><a class="dropdown-item" href="<?= base_url('artikel/' . $cat['slug']) ?>"><?= esc($cat['name']) ?></a></li>
-              <?php endforeach; ?>
-            </ul>
           </li>
           <li class="dropdown">
-            <a href="#" class="dropdown-toggle <?= in_array($seg1, ['poster', 'modul', 'etnomedisin', 'kalkulator'], true) ? 'active' : '' ?>" data-bs-toggle="dropdown" aria-expanded="false">
+            <a href="<?= base_url('artikel') ?>" class="dropdown-toggle <?= in_array($seg1, ['artikel', 'poster', 'modul', 'etnomedisin', 'kalkulator', 'tanya-jawab'], true) ? 'active' : '' ?>" data-bs-toggle="dropdown" aria-expanded="false">
               Edukasi
             </a>
             <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="<?= base_url('artikel') ?>"><i class="bi bi-newspaper me-2"></i>Artikel Kesehatan</a></li>
               <li><a class="dropdown-item" href="<?= base_url('poster') ?>"><i class="bi bi-image me-2"></i>Poster Edukasi</a></li>
               <li><a class="dropdown-item" href="<?= base_url('modul') ?>"><i class="bi bi-journal-text me-2"></i>Modul Pembelajaran</a></li>
               <li><hr class="dropdown-divider"></li>
               <li><a class="dropdown-item" href="<?= base_url('etnomedisin') ?>"><i class="bi bi-flower1 me-2"></i>Panduan Etnomedisin</a></li>
               <li><a class="dropdown-item" href="<?= base_url('kalkulator') ?>"><i class="bi bi-calculator me-2"></i>Kalkulator Kesehatan</a></li>
+              <li><a class="dropdown-item" href="<?= base_url('tanya-jawab/' . $firstFaqSlug) ?>"><i class="bi bi-question-circle me-2"></i>Tanya Jawab (FAQ)</a></li>
             </ul>
           </li>
-          <li><a href="<?= base_url('tanya-jawab/' . $firstFaqSlug) ?>" class="<?= $seg1 === 'tanya-jawab' ? 'active' : '' ?>">Tanya Jawab</a></li>
-          <li>
-            <a href="<?= base_url('kelas-orang-tua') ?>" class="<?= $seg1 === 'kelas-orang-tua' ? 'active' : '' ?>">
-              Kelas Orang Tua
+          <li><a href="<?= base_url('layanan') ?>" class="<?= $seg1 === 'layanan' ? 'active' : '' ?>">Layanan</a></li>
+          <li class="dropdown">
+            <a href="<?= base_url('tentang-kami') ?>" class="dropdown-toggle <?= in_array($seg1, ['tentang-kami', 'kontak'], true) ? 'active' : '' ?>" data-bs-toggle="dropdown" aria-expanded="false">
+              Tentang
             </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="<?= base_url('tentang-kami') ?>"><i class="bi bi-info-circle me-2"></i>Tentang Kami</a></li>
+              <li><a class="dropdown-item" href="<?= base_url('kontak') ?>"><i class="bi bi-telephone me-2"></i>Kontak</a></li>
+            </ul>
           </li>
-          <li><a href="<?= base_url('tentang-kami') ?>" class="<?= $seg1 === 'tentang-kami' ? 'active' : '' ?>">Tentang Kami</a></li>
-          <li><a href="<?= base_url('kontak') ?>" class="<?= $seg1 === 'kontak' ? 'active' : '' ?>">Kontak</a></li>
         </ul>
       </nav>
 
@@ -95,52 +91,76 @@ $firstFaqSlug = !empty($navFaqCats) ? $navFaqCats[0]['slug'] : 'umum';
           </div>
         <?php endif; ?>
 
-        <button type="button" class="icon-btn d-xl-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNavDrawer" aria-label="Buka menu">
-          <i class="bi bi-list fs-5"></i>
-        </button>
       </div>
     </div>
   </div>
 </header>
 
-<!-- Mobile Offcanvas Drawer -->
-<div class="offcanvas offcanvas-end" tabindex="-1" id="mobileNavDrawer" aria-labelledby="mobileNavLabel" style="max-width: 320px;">
-  <div class="offcanvas-header border-bottom">
-    <h5 class="offcanvas-title fw-bold" id="mobileNavLabel">Menu E-Asfarm</h5>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup"></button>
+<?php
+$pubActBeranda = ($seg1 === '');
+$pubActKelas   = ($seg1 === 'kelas-orang-tua');
+$pubActArtikel = ($seg1 === 'artikel');
+$pubActMasuk   = ($seg1 === 'login');
+$pubActLainnya = ! ($pubActBeranda || $pubActKelas || $pubActArtikel || $pubActMasuk);
+$pubDashUrl    = $isLoggedIn ? base_url($isAdmin ? 'admin/dashboard' : 'pengguna/dashboard') : base_url('login');
+?>
+
+<!-- Public Mobile Bottom Navigation (< 1200px) -->
+<nav class="pub-bottom-nav" aria-label="Navigasi Bawah E-Asfarm">
+  <a href="<?= base_url('/') ?>" class="pub-bnav-item <?= $pubActBeranda ? 'active' : '' ?>">
+    <span class="pub-bnav-pill"><i class="bi <?= $pubActBeranda ? 'bi-house-fill' : 'bi-house' ?>"></i></span>
+    <span class="pub-bnav-label">Beranda</span>
+  </a>
+  <a href="<?= base_url('kelas-orang-tua') ?>" class="pub-bnav-item <?= $pubActKelas ? 'active' : '' ?>">
+    <span class="pub-bnav-pill position-relative">
+      <i class="bi <?= $pubActKelas ? 'bi-mortarboard-fill' : 'bi-mortarboard' ?>"></i>
+      <span class="pub-bnav-new">Baru</span>
+    </span>
+    <span class="pub-bnav-label">Kelas</span>
+  </a>
+  <a href="<?= base_url('artikel') ?>" class="pub-bnav-item <?= $pubActArtikel ? 'active' : '' ?>">
+    <span class="pub-bnav-pill"><i class="bi <?= $pubActArtikel ? 'bi-journal-text' : 'bi-journal-text' ?>"></i></span>
+    <span class="pub-bnav-label">Artikel</span>
+  </a>
+  <a href="<?= $pubDashUrl ?>" class="pub-bnav-item <?= $pubActMasuk ? 'active' : '' ?>">
+    <span class="pub-bnav-pill">
+      <i class="bi <?= $isLoggedIn ? 'bi-speedometer2' : ($pubActMasuk ? 'bi-person-fill' : 'bi-person') ?>"></i>
+    </span>
+    <span class="pub-bnav-label"><?= $isLoggedIn ? 'Dashboard' : 'Masuk' ?></span>
+  </a>
+  <button type="button" class="pub-bnav-item <?= $pubActLainnya ? 'active' : '' ?>" id="pubMoreBtn" aria-expanded="false" aria-controls="pubBottomSheet">
+    <span class="pub-bnav-pill"><i class="bi <?= $pubActLainnya ? 'bi-grid-fill' : 'bi-grid' ?>"></i></span>
+    <span class="pub-bnav-label">Lainnya</span>
+  </button>
+</nav>
+
+<!-- Public Mobile Bottom Sheet "Lainnya" -->
+<div class="pub-sheet-backdrop" id="pubSheetBackdrop"></div>
+<div class="pub-bottom-sheet" id="pubBottomSheet" role="dialog" aria-modal="true" aria-labelledby="pubSheetTitle" aria-hidden="true">
+  <div class="pub-sheet-handle-wrap"><span class="pub-sheet-handle"></span></div>
+  <div class="pub-sheet-header">
+    <h2 class="pub-sheet-title" id="pubSheetTitle">Menu E-Asfarm</h2>
+    <button type="button" class="pub-sheet-close" id="pubSheetClose" aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
   </div>
-  <div class="offcanvas-body d-flex flex-column gap-3">
-    <form action="<?= base_url('cari') ?>" method="get" class="d-flex gap-2">
-      <input type="search" name="q" class="form-control" placeholder="Cari artikel, FAQ, modul..." required>
-      <button type="submit" class="btn-enamel btn-enamel-sm px-3" aria-label="Cari"><i class="bi bi-search"></i></button>
-    </form>
+  <div class="pub-sheet-body">
+    <div class="pub-sheet-group-title">Layanan &amp; Edukasi</div>
+    <div class="pub-sheet-grid">
+      <a href="<?= base_url('layanan') ?>" class="pub-sheet-link <?= $seg1 === 'layanan' ? 'active' : '' ?>"><i class="bi bi-heart-pulse"></i><span>Layanan</span></a>
+      <a href="<?= base_url('poster') ?>" class="pub-sheet-link <?= $seg1 === 'poster' ? 'active' : '' ?>"><i class="bi bi-image"></i><span>Poster Edukasi</span></a>
+      <a href="<?= base_url('modul') ?>" class="pub-sheet-link <?= $seg1 === 'modul' ? 'active' : '' ?>"><i class="bi bi-book"></i><span>Modul Belajar</span></a>
+      <a href="<?= base_url('etnomedisin') ?>" class="pub-sheet-link <?= $seg1 === 'etnomedisin' ? 'active' : '' ?>"><i class="bi bi-flower1"></i><span>Etnomedisin</span></a>
+      <a href="<?= base_url('kalkulator') ?>" class="pub-sheet-link <?= $seg1 === 'kalkulator' ? 'active' : '' ?>"><i class="bi bi-calculator"></i><span>Kalkulator</span></a>
+      <a href="<?= base_url('tanya-jawab/' . $firstFaqSlug) ?>" class="pub-sheet-link <?= $seg1 === 'tanya-jawab' ? 'active' : '' ?>"><i class="bi bi-question-circle"></i><span>Tanya Jawab</span></a>
+    </div>
 
-    <ul class="list-unstyled d-flex flex-column gap-1 m-0">
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark <?= $seg1 === '' ? 'bg-light text-primary' : '' ?>" href="<?= base_url('/') ?>">Beranda</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('layanan') ?>">Layanan</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('artikel') ?>">Artikel Kesehatan</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('poster') ?>">Poster Edukasi</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('modul') ?>">Modul Pembelajaran</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('etnomedisin') ?>">Panduan Etnomedisin</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('kalkulator') ?>">Kalkulator Kesehatan</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('tanya-jawab/' . $firstFaqSlug) ?>">Tanya Jawab (FAQ)</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark <?= $seg1 === 'kelas-orang-tua' ? 'bg-light text-primary' : '' ?>" href="<?= base_url('kelas-orang-tua') ?>">Kelas Orang Tua</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('tentang-kami') ?>">Tentang Kami</a></li>
-      <li><a class="d-block py-2 px-3 rounded-3 fw-semibold text-dark" href="<?= base_url('kontak') ?>">Kontak</a></li>
-    </ul>
-
-    <div class="mt-auto pt-3 border-top d-flex flex-column gap-2">
-      <?php if (!$isLoggedIn): ?>
-        <a href="<?= base_url('login') ?>" class="btn-enamel w-100">Masuk Akun</a>
-      <?php else: ?>
-        <a href="<?= base_url($isAdmin ? 'admin/dashboard' : 'pengguna/dashboard') ?>" class="btn-enamel w-100">
-          <?= $isAdmin ? 'Dashboard Admin' : 'Dashboard Saya' ?>
-        </a>
-        <a href="<?= base_url('logout') ?>" class="btn-enamel-ghost w-100">Keluar</a>
+    <div class="pub-sheet-group-title">Informasi &amp; Akun</div>
+    <div class="pub-sheet-grid">
+      <a href="<?= base_url('tentang-kami') ?>" class="pub-sheet-link <?= $seg1 === 'tentang-kami' ? 'active' : '' ?>"><i class="bi bi-info-circle"></i><span>Tentang Kami</span></a>
+      <a href="<?= base_url('kontak') ?>" class="pub-sheet-link <?= $seg1 === 'kontak' ? 'active' : '' ?>"><i class="bi bi-telephone"></i><span>Kontak</span></a>
+      <?php if ($isLoggedIn): ?>
+      <a href="<?= base_url('logout') ?>" class="pub-sheet-link text-danger"><i class="bi bi-box-arrow-right text-danger"></i><span>Keluar</span></a>
       <?php endif; ?>
-      <button type="button" class="btn-enamel-ghost w-100 d-none" data-pwa-install>
-        <i class="bi bi-phone"></i> Pasang di HP
-      </button>
+      <button type="button" class="pub-sheet-link d-none" data-pwa-install><i class="bi bi-phone"></i><span>Pasang di HP</span></button>
     </div>
   </div>
 </div>

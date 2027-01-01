@@ -1,11 +1,36 @@
 const baseUrl = window.location.origin;
 
+function getRichHtml(selector) {
+    const $el = $(selector);
+    if ($el.length && $.fn.summernote && $el.next('.note-editor').length) {
+        return ($el.summernote('code') || '').trim();
+    }
+    return ($el.val() || '').trim();
+}
+
+function setRichHtml(selector, html) {
+    const $el = $(selector);
+    const val = html || '';
+    if ($el.length && $.fn.summernote && $el.next('.note-editor').length) {
+        $el.summernote('code', val);
+    } else if ($el.length) {
+        $el.val(val);
+    }
+}
+
+function syncRichHtml(selector) {
+    const $el = $(selector);
+    if ($el.length && $.fn.summernote && $el.next('.note-editor').length) {
+        $el.val($el.summernote('code') || '');
+    }
+}
+
 function lockAjaxForm($form) {
     if ($form.data('submitting')) return false;
     $form.data('submitting', true);
     const $btn = $form.find('[type="submit"]');
     $btn.data('orig-html', $btn.html());
-    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+    $btn.prop('disabled', true).text('Menyimpan...');
     return true;
 }
 
@@ -25,30 +50,26 @@ function tambahArtikel() {
     $('#titleArtikel').text('Tambah Artikel');
     $('#titleInput').val('');
     $('.artikel-category-checkbox').prop('checked', false);
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.contentArtikel) {
-        CKEDITOR.instances.contentArtikel.setData('');
-    }
+    setRichHtml('#contentArtikel', '');
     $('#imageArtikel').attr('required', 'required');
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
-    $('#modalArtikel').modal('show');
+    window.bsModalShow('#modalArtikel');
 }
 
 // FAQ
 function tambahFaq() {
     $('#formFaq')[0].reset();
     $('#faqId').val('');
-    $('#titleFaq').text('Tambah FAQ');
+    $('#titleFaq').text('Tambah Tanya Jawab');
     $('.faq-category-checkbox').prop('checked', false);
     $('#pertanyaanInput').val('');
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.jawabanFaq) {
-        CKEDITOR.instances.jawabanFaq.setData('');
-    }
+    setRichHtml('#jawabanFaq', '');
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
-    $('#modalFaq').modal('show');
+    window.bsModalShow('#modalFaq');
 }
 
 // POSTER
@@ -63,7 +84,7 @@ function tambahPoster() {
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
-    $('#modalPoster').modal('show');
+    window.bsModalShow('#modalPoster');
 }
 
 // MODUL
@@ -229,8 +250,8 @@ $('#formPengguna').on('submit', function(e) {
         contentType: false,
         success: function(res) {
             if (res.success) {
-                alert(res.message);
-                location.reload();
+                window.showToast('success', res.message || 'Data berhasil disimpan.');
+                setTimeout(() => location.reload(), 650);
             } else {
                 unlockAjaxForm($form);
                 if (res.errors) {
@@ -242,14 +263,14 @@ $('#formPengguna').on('submit', function(e) {
                         }
                     });
                 } else {
-                    alert(res.message || 'Gagal menyimpan data.');
+                    window.showToast('error', res.message || 'Gagal menyimpan data.');
                 }
             }
         },
         error: function(xhr) {
             unlockAjaxForm($form);
             const msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Terjadi kesalahan. Silakan coba lagi.';
-            alert(msg);
+            window.showToast('error', msg);
         }
     });
 });
@@ -302,16 +323,30 @@ function editPengguna(id) {
         $('#password_edit').attr('disabled', true).removeAttr('required').val('');
     }
 
-    $('#modalPengguna').modal('show');
+    window.bsModalShow('#modalPengguna');
 }
 
 function hapusPengguna(id) {
-    if(confirm('Yakin hapus pengguna ini?')) {
-        $.post(`${baseUrl}/admin/pengguna/hapus/${id}`, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Hapus Data Akun?',
+        message: 'Akun yang sudah memiliki riwayat monitoring atau kelas sebaiknya dinonaktifkan saja. Lanjutkan hapus?',
+        confirmText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/pengguna/hapus/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Data akun dihapus.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menghapus data.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
 // ARTIKEL
@@ -322,10 +357,7 @@ $('#formArtikel').on('submit', function(e) {
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     
-    // Sync CKEditor content
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.contentArtikel) {
-        CKEDITOR.instances.contentArtikel.updateElement();
-    }
+    syncRichHtml('#contentArtikel');
     
     // Client-side validation
     let hasError = false;
@@ -350,7 +382,7 @@ $('#formArtikel').on('submit', function(e) {
     }
     
     // Validate content
-    const content = CKEDITOR.instances.contentArtikel ? CKEDITOR.instances.contentArtikel.getData().trim() : $('#contentArtikel').val().trim();
+    const content = getRichHtml('#contentArtikel');
     if (!content || content === '') {
         $('#error-content').text('Konten artikel wajib diisi').show();
         hasError = true;
@@ -395,27 +427,27 @@ $('#formArtikel').on('submit', function(e) {
         processData: false,
         contentType: false,
         success: function(res) {
-            if(res.success) {
-                alert(res.message);
-                location.reload();
+            if (res.success) {
+                window.showToast('success', res.message || 'Artikel berhasil disimpan.');
+                setTimeout(() => location.reload(), 650);
             } else {
                 unlockAjaxForm($form);
                 if (res.errors) {
                     Object.keys(res.errors).forEach(field => {
                         const errorDiv = $(`#error-${field}`);
                         if (errorDiv.length) {
-                            errorDiv.text('' + res.errors[field]).show();
+                            errorDiv.text(res.errors[field]).show();
                             $(`[name="${field}"]`).addClass('is-invalid');
                         }
                     });
                 } else {
-                    alert(res.message);
+                    window.showToast('error', res.message || 'Gagal menyimpan artikel.');
                 }
             }
         },
-        error: function() {
+        error: function(xhr) {
             unlockAjaxForm($form);
-            alert('Terjadi kesalahan. Silakan coba lagi.');
+            window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Terjadi kesalahan. Silakan coba lagi.');
         }
     });
 });
@@ -435,96 +467,145 @@ function editArtikel(id) {
         });
     }
 
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.contentArtikel) {
-        CKEDITOR.instances.contentArtikel.setData(article.content || '');
-    } else {
-        $('[name="content"]').val(article.content);
-    }
-
+    setRichHtml('#contentArtikel', article.content || '');
     $('#imageArtikel').removeAttr('required');
-    $('#modalArtikel').modal('show');
+    window.bsModalShow('#modalArtikel');
 }
 
 function hapusArtikel(id) {
-    if(confirm('Yakin hapus artikel ini?')) {
-        $.post(`${baseUrl}/admin/artikel/hapus/${id}`, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Hapus Artikel?',
+        message: 'Artikel yang dihapus tidak dapat dikembalikan.',
+        confirmText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/artikel/hapus/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Artikel dihapus.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menghapus artikel.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
 function setujuiArtikel(id) {
-    if(confirm('Setujui artikel ini?')) {
-        $.post(`${baseUrl}/admin/artikel/setujui/${id}`, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Terbitkan Artikel?',
+        message: 'Artikel ini akan disetujui dan tampil di halaman publik.',
+        confirmText: 'Terbitkan',
+        variant: 'primary',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/artikel/setujui/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Artikel diterbitkan.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menyetujui artikel.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
 function tolakArtikel(id) {
-    if(confirm('Tolak artikel ini?')) {
-        $.post(`${baseUrl}/admin/artikel/tolak/${id}`, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Tolak Artikel?',
+        message: 'Artikel ini akan dipindahkan ke tab Ditolak.',
+        confirmText: 'Tolak',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/artikel/tolak/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Artikel ditolak.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menolak artikel.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
 function previewArtikel(id) {
     const article = dataArticles.find(a => a.id == id);
     if (!article) return;
-    
+
     $('#previewArtikelId').val(article.id);
     $('#previewTitle').text(article.title);
-    $('#previewCategory').text(article.category);
-    $('#previewAuthor').text(article.author_name);
+    $('#previewCategory').text(article.category || '-');
+    $('#previewAuthor').text(article.author_name || '-');
     $('#previewContent').html(article.content);
-    
+
     const status = article.status || 'pending';
     $('#previewStatus').val(status);
-    
+
     const statusText = {
         'pending': 'Menunggu Persetujuan',
-        'approved': 'Disetujui',
+        'approved': 'Terbit',
         'rejected': 'Ditolak'
     };
     const statusClass = {
-        'pending': 'bg-warning',
-        'approved': 'bg-success',
-        'rejected': 'bg-danger'
+        'pending': 'mz-badge mz-badge-warning',
+        'approved': 'mz-badge mz-badge-success',
+        'rejected': 'mz-badge mz-badge-danger'
     };
-    $('#previewStatusBadge').text(statusText[status]).attr('class', 'badge fs-6 ' + statusClass[status]);
-    
+    $('#previewStatusBadge').text(statusText[status]).attr('class', statusClass[status]);
+
     const date = article.created_at ? new Date(article.created_at).toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'}) : '-';
     $('#previewDate').text(date);
-    
-    const imgPath = article.image.includes('uploads/articles/') ? article.image : 'uploads/articles/' + article.image;
+
+    const imgPath = article.image && article.image.includes('uploads/articles/') ? article.image : 'uploads/articles/' + (article.image || '');
     $('#previewImage').attr('src', `${baseUrl}/${imgPath}`);
-    
-    $('#modalPreviewArtikel').modal('show');
+
+    window.bsModalShow('#modalPreviewArtikel');
 }
 
 function updateStatusArtikel() {
     const id = $('#previewArtikelId').val();
     const status = $('#previewStatus').val();
-    
+
     const statusText = {
-        'pending': 'Pending (Menunggu Review)',
-        'approved': 'Approved (Publish ke Publik)',
-        'rejected': 'Rejected (Tidak Disetujui)'
+        'pending': 'Menunggu Persetujuan',
+        'approved': 'Terbit di Publik',
+        'rejected': 'Ditolak'
     };
-    
-    if(confirm(`Ubah status artikel menjadi ${statusText[status]}?`)) {
-        $.post(`${baseUrl}/admin/artikel/update-status/${id}`, {status: status}, function(res) {
-            alert(res.message);
-            if(res.success) {
-                $('#modalPreviewArtikel').modal('hide');
-                location.reload();
-            }
-        });
-    }
+
+    window.showConfirm({
+        title: 'Ubah Status Artikel?',
+        message: `Status artikel akan diubah menjadi "${statusText[status]}".`,
+        confirmText: 'Simpan',
+        variant: 'primary',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/artikel/update-status/${id}`, { status: status })
+                .done(function(res) {
+                    if (res.success) {
+                        window.bsModalHide('#modalPreviewArtikel');
+                        window.showToast('success', res.message || 'Status artikel diperbarui.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal memperbarui status.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
 function quickApprove() {
@@ -544,28 +625,24 @@ function quickReject() {
 
 function editArtikelFromPreview() {
     const id = $('#previewArtikelId').val();
-    $('#modalPreviewArtikel').modal('hide');
+    window.bsModalHide('#modalPreviewArtikel');
     setTimeout(() => editArtikel(id), 300);
 }
 
 function hapusArtikelFromPreview() {
     const id = $('#previewArtikelId').val();
-    $('#modalPreviewArtikel').modal('hide');
+    window.bsModalHide('#modalPreviewArtikel');
     setTimeout(() => hapusArtikel(id), 300);
 }
 
 // FAQ
 $('#formFaq').on('submit', function(e) {
     e.preventDefault();
-    
-    // Clear previous errors
+
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
-    
-    // Sync CKEditor content
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.jawabanFaq) {
-        CKEDITOR.instances.jawabanFaq.updateElement();
-    }
+
+    syncRichHtml('#jawabanFaq');
     
     let hasError = false;
     
@@ -589,7 +666,7 @@ $('#formFaq').on('submit', function(e) {
     }
     
     // Validate jawaban
-    const jawaban = CKEDITOR.instances.jawabanFaq ? CKEDITOR.instances.jawabanFaq.getData().trim() : $('#jawabanFaq').val().trim();
+    const jawaban = getRichHtml('#jawabanFaq');
     if (!jawaban || jawaban === '') {
         $('#error-jawaban').text('Jawaban wajib diisi').show();
         hasError = true;
@@ -609,26 +686,26 @@ $('#formFaq').on('submit', function(e) {
     const url = id ? `${baseUrl}/admin/faq/ubah/${id}` : `${baseUrl}/admin/faq/tambah`;
     
     $.post(url, $(this).serialize(), function(res) {
-        if(res.success) {
-            alert(res.message);
-            location.reload();
+        if (res.success) {
+            window.showToast('success', res.message || 'Tanya jawab berhasil disimpan.');
+            setTimeout(() => location.reload(), 650);
         } else {
             unlockAjaxForm($form);
             if (res.errors) {
                 Object.keys(res.errors).forEach(field => {
                     const errorDiv = field === 'category' ? $('#error-faq-category') : $(`#error-${field}`);
                     if (errorDiv.length) {
-                        errorDiv.text('' + res.errors[field]).show();
+                        errorDiv.text(res.errors[field]).show();
                         $(`[name="${field}"]`).addClass('is-invalid');
                     }
                 });
             } else {
-                alert(res.message);
+                window.showToast('error', res.message || 'Gagal menyimpan tanya jawab.');
             }
         }
-    }).fail(function() {
+    }).fail(function(xhr) {
         unlockAjaxForm($form);
-        alert('Terjadi kesalahan. Silakan coba lagi.');
+        window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Terjadi kesalahan. Silakan coba lagi.');
     });
 });
 
@@ -637,7 +714,7 @@ function editFaq(id) {
     if (!faq) return;
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
-    $('#titleFaq').text('Edit FAQ');
+    $('#titleFaq').text('Edit Tanya Jawab');
     $('#faqId').val(faq.id);
     $('.faq-category-checkbox').prop('checked', false);
     if (Array.isArray(faq.categories)) {
@@ -646,23 +723,31 @@ function editFaq(id) {
         });
     }
     $('[name="pertanyaan"]').val(faq.pertanyaan);
-
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.jawabanFaq) {
-        CKEDITOR.instances.jawabanFaq.setData(faq.jawaban || '');
-    } else {
-        $('[name="jawaban"]').val(faq.jawaban);
-    }
-
-    $('#modalFaq').modal('show');
+    setRichHtml('#jawabanFaq', faq.jawaban || '');
+    window.bsModalShow('#modalFaq');
 }
 
 function hapusFaq(id) {
-    if(confirm('Yakin hapus FAQ ini?')) {
-        $.post(`${baseUrl}/admin/faq/hapus/${id}`, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Hapus Tanya Jawab?',
+        message: 'Data tanya jawab yang dihapus tidak dapat dikembalikan.',
+        confirmText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/faq/hapus/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Tanya jawab dihapus.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menghapus tanya jawab.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
 // POSTER
@@ -742,29 +827,29 @@ $('#formPoster').on('submit', function(e) {
         processData: false,
         contentType: false,
         success: function(res) {
-            if(res.success) {
-                alert(res.message);
-                location.reload();
+            if (res.success) {
+                window.showToast('success', res.message || 'Poster berhasil disimpan.');
+                setTimeout(() => location.reload(), 650);
             } else {
                 unlockAjaxForm($form);
                 if (res.errors) {
                     Object.keys(res.errors).forEach(field => {
-                        const errorDiv = field === 'title' ? $('#error-poster-title') : 
-                                       field === 'category' ? $('#error-poster-category') : 
+                        const errorDiv = field === 'title' ? $('#error-poster-title') :
+                                       field === 'category' ? $('#error-poster-category') :
                                        $(`#error-${field}`);
                         if (errorDiv.length) {
-                            errorDiv.text('' + res.errors[field]).show();
+                            errorDiv.text(res.errors[field]).show();
                             $(`[name="${field}"]`).addClass('is-invalid');
                         }
                     });
                 } else {
-                    alert(res.message);
+                    window.showToast('error', res.message || 'Gagal menyimpan poster.');
                 }
             }
         },
-        error: function() {
+        error: function(xhr) {
             unlockAjaxForm($form);
-            alert('Terjadi kesalahan. Silakan coba lagi.');
+            window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Terjadi kesalahan. Silakan coba lagi.');
         }
     });
 });
@@ -785,36 +870,46 @@ function editPoster(id) {
     }
     $('#linkDriveInput').val(poster.link_drive);
     $('#thumbnailPoster').removeAttr('required');
-    $('#modalPoster').modal('show');
+    window.bsModalShow('#modalPoster');
 }
 
 function hapusPoster(id) {
-    if(confirm('Yakin hapus poster ini?')) {
-        $.post(`${baseUrl}/admin/poster/hapus/${id}`, function(res) {
-            alert(res.message);
-            if(res.success) location.reload();
-        });
-    }
+    window.showConfirm({
+        title: 'Hapus Poster?',
+        message: 'Poster yang dihapus tidak dapat dikembalikan.',
+        confirmText: 'Ya, Hapus',
+        variant: 'danger',
+        onConfirm: function() {
+            return $.post(`${baseUrl}/admin/poster/hapus/${id}`)
+                .done(function(res) {
+                    if (res.success) {
+                        window.showToast('success', res.message || 'Poster dihapus.');
+                        setTimeout(() => location.reload(), 650);
+                    } else {
+                        window.showToast('error', res.message || 'Gagal menghapus poster.');
+                    }
+                })
+                .fail(function(xhr) {
+                    window.showToast('error', (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghubungi server.');
+                });
+        }
+    });
 }
 
-// Reset modal
+// Reset modal (aman jika modal tidak punya <form> seperti #modalPreviewArtikel)
 $('.modal').on('hidden.bs.modal', function() {
-    $(this).find('form')[0].reset();
+    const form = $(this).find('form')[0];
+    if (form) form.reset();
     $(this).find('[type="hidden"]').val('');
-    $(this).find('.modal-title').text($(this).find('.modal-title').text().replace('Edit', 'Tambah'));
+    const titleEl = $(this).find('.modal-title');
+    if (titleEl.length) titleEl.text(titleEl.text().replace('Edit', 'Tambah'));
     $(this).find('[type="file"]').attr('required', 'required');
-    
-    // Clear error messages
+
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
-    
-    // Reset CKEditor
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.contentArtikel) {
-        CKEDITOR.instances.contentArtikel.setData('');
-    }
-    if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.jawabanFaq) {
-        CKEDITOR.instances.jawabanFaq.setData('');
-    }
+
+    setRichHtml('#contentArtikel', '');
+    setRichHtml('#jawabanFaq', '');
     
     // Reset password fields for Pengguna modal
     if ($(this).attr('id') === 'modalPengguna') {

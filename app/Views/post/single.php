@@ -1,202 +1,192 @@
-<?= $this->extend('layouts/app'); ?>
+<?= $this->extend('layouts/app') ?>
 
-<?= $this->section('head'); ?>
-<title><?= esc($artikel['seo_title'] ?: $artikel['title']); ?></title>
-<meta name="description" content="<?= esc($artikel['meta_description'] ?: substr(strip_tags($artikel['content']), 0, 160)); ?>">
-<meta name="keywords" content="<?= esc($artikel['category']); ?>, kesehatan, E-Asfarm">
-<meta name="author" content="<?= esc($artikel['author_name']); ?>">
-<meta property="og:type" content="article">
-<meta property="og:url" content="<?= current_url(); ?>">
-<meta property="og:title" content="<?= esc($artikel['seo_title'] ?: $artikel['title']); ?>">
-<?php 
-$imgPath = file_exists(FCPATH.'uploads/articles/'.$artikel['image']) ? 'uploads/articles/'.$artikel['image'] : 'assets/images/blog/'.$artikel['image'];
+<?php
+$seoTitle = $artikel['seo_title'] ?: $artikel['title'];
+$metaDesc = $artikel['meta_description'] ?: mb_strimwidth(strip_tags($artikel['content'] ?? ''), 0, 155, '...');
+$ogImage  = !empty($artikel['image']) ? base_url('uploads/articles/' . $artikel['image']) : base_url('assets/images/icons/icon-512x512.png');
+$wordCount = str_word_count(strip_tags($artikel['content'] ?? ''));
+$readMin = max(1, (int) ceil($wordCount / 200));
+$shareUrl = current_url();
+$waShareLink = 'https://wa.me/?text=' . rawurlencode($artikel['title'] . ' — ' . $shareUrl);
 ?>
-<meta property="og:image" content="<?= base_url($imgPath); ?>">
-<link rel="canonical" href="<?= current_url(); ?>">
-<?= $this->endSection(); ?>
 
-<?= $this->section('content'); ?>
+<?= $this->section('title') ?><?= esc($seoTitle) ?><?= $this->endSection() ?>
+<?= $this->section('meta_description') ?><?= esc($metaDesc) ?><?= $this->endSection() ?>
+<?= $this->section('og_image') ?><?= esc($ogImage) ?><?= $this->endSection() ?>
 
-<style>
-    .card {
-    border-radius: 0 !important;
-}
-.artikel-list-item{display:block;padding:12px 15px;border-bottom:1px solid #e9ecef;color:#333;text-decoration:none;transition:all .3s;}
-.artikel-list-item:hover{background:#f8f9fa;color:#047d78;padding-left:20px;}
-.btn-teal{background-color:#047d78;color:#fff;border:none;}
-.btn-teal:hover{background-color:#036663;color:#fff;}
-.article-content{text-align:justify;line-height:1.7;font-size:0.9rem;}
-@media (max-width:767.98px){
-    .article-content{padding:1rem !important;font-size:1rem;line-height:1.8;}
-}
-</style>
+<?= $this->section('content') ?>
 
-<div class="main-wrapper overflow-hidden">
-    <?php if (session()->getFlashdata('update')) : ?>
-        <div class="alert alert-success"><?= session()->getFlashdata('update'); ?></div>
-    <?php endif; ?>
+<div id="readingProgressBar" class="reading-progress" aria-hidden="true"></div>
 
-    <section class="py-4">
-        <div class="container-fluid">
-            <div class="row g-4">
-                <!-- Main Content 70% -->
-                <div class="col-lg-8">
-                    <!-- Gambar Artikel -->
-                    <div class="mb-4">
-                        <img src="<?= base_url($imgPath); ?>" alt="<?= esc($artikel['title']); ?>" class="w-100" style="max-height: 500px; object-fit: contain; background: #f8f9fa; cursor: pointer;" onclick="openImageModal(this.src)">
-                    </div>
-                    
-                    <!-- Judul Artikel -->
-                    <h2 class="fw-bold text-teal mb-3"><?= esc($artikel['title']); ?></h2>
-                    
-                    <!-- Info: Tanggal + Penulis -->
-                    <div class="d-flex align-items-center gap-3 mb-4 text-muted">
-                        <small><i class="ti ti-calendar"></i> <?= date('d M Y', strtotime($artikel['created_at'])); ?></small>
-                        <small><i class="ti ti-user"></i> <?= esc($artikel['author_name']); ?></small>
-                    </div>
-                    
-                    <!-- Konten Artikel -->
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-4 text-gray article-content">
-                            <?php
-                            $content = $artikel['content'] ?? $artikel['body'] ?? '';
-                            $content = strip_tags($content, '<p><strong><em><u><a><ol><ul><li><br><h1><h2><h3><h4><h5><h6><img><blockquote><pre><code>');
-                            if (trim($content) !== '' && class_exists('DOMDocument')) {
-                                $dom = new \DOMDocument('1.0', 'UTF-8');
-                                libxml_use_internal_errors(true);
-                                $dom->loadHTML('<?xml encoding="utf-8" ?><div>' . $content . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-                                libxml_clear_errors();
-                                $allowedAttrs = [
-                                    'a' => ['href', 'title', 'target', 'rel'],
-                                    'img' => ['src', 'alt', 'title', 'width', 'height'],
-                                ];
-                                foreach ($dom->getElementsByTagName('*') as $node) {
-                                    $tag = strtolower($node->nodeName);
-                                    $allowed = $allowedAttrs[$tag] ?? [];
-                                    if ($node->hasAttributes()) {
-                                        $toRemove = [];
-                                        foreach ($node->attributes as $attr) {
-                                            $name = strtolower($attr->nodeName);
-                                            $val = trim($attr->nodeValue);
-                                            if (!in_array($name, $allowed, true)) {
-                                                $toRemove[] = $attr->nodeName;
-                                            } elseif (in_array($name, ['href', 'src'], true) && preg_match('/^\s*(javascript|vbscript|data):/i', $val)) {
-                                                $toRemove[] = $attr->nodeName;
-                                            }
-                                        }
-                                        foreach ($toRemove as $attrName) {
-                                            $node->removeAttribute($attrName);
-                                        }
-                                    }
-                                    if ($tag === 'a' && $node->getAttribute('target') === '_blank') {
-                                        $node->setAttribute('rel', 'noopener noreferrer');
-                                    }
-                                }
-                                $wrapper = $dom->getElementsByTagName('div')->item(0);
-                                $sanitized = '';
-                                if ($wrapper) {
-                                    foreach ($wrapper->childNodes as $child) {
-                                        $sanitized .= $dom->saveHTML($child);
-                                    }
-                                }
-                                echo $sanitized;
-                            } else {
-                                echo esc($content);
-                            }
-                            ?>
-                        </div>
-                    </div>
-                    
-                    <!-- Button Kelola Artikel -->
-                    <?php if (session()->get('logged_in') && (int)$artikel['author_id'] === (int)session()->get('user_id')) : ?>
-                        <div class="mt-3">
-                            <a href="<?= base_url('pengguna/artikel-saya'); ?>" class="btn btn-warning">Kelola Artikel Saya</a>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                
-                <!-- Sidebar 30% -->
-                <div class="col-lg-4">
-                    <!-- Artikel Terkait -->
-                    <div class="card border-0 shadow-sm mb-4">
-                        <div class="card-body p-0">
-                            <div class="p-3 border-bottom">
-                                <h5 class="fw-bold text-teal mb-0">Artikel Terkait</h5>
-                            </div>
-                            <div>
-                                <?php if (!empty($relatedArticles)) : ?>
-                                    <?php foreach (array_slice($relatedArticles, 0, 5) as $related) : ?>
-                                        <a href="<?= base_url('artikel/baca/' . ($related['slug'] ?: $related['id'])); ?>" class="artikel-list-item">
-                                            <?= esc($related['title']); ?>
-                                        </a>
-                                    <?php endforeach; ?>
-                                <?php else : ?>
-                                    <p class="text-muted p-3">Belum ada artikel terkait</p>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Poster -->
-                    <div class="card border-0 shadow-sm">
-                        <div class="card-body p-3">
-                            <h5 class="fw-bold text-teal mb-3">Poster</h5>
-                            <?php if (!empty($latestPosters)) : ?>
-                                <?php foreach (array_slice($latestPosters, 0, 2) as $index => $poster) : ?>
-                                    <div class="text-center mb-3 <?= $index === 0 ? 'pb-3 border-bottom' : '' ?> <?= $index === 1 ? 'd-none d-lg-block' : '' ?>">
-                                        <img src="<?= base_url('uploads/posters/' . $poster['thumbnail']); ?>" alt="<?= esc($poster['title']); ?>" class="w-100 mb-2" style="max-height: 250px; object-fit: contain; background: #f8f9fa; cursor: pointer;" onclick="openImageModal(this.src)">
-                                        <p class="fw-semibold text-dark mb-2"><?= esc($poster['title']); ?></p>
-                                    </div>
-                                <?php endforeach; ?>
-                                <div class="text-center">
-                                    <a href="<?= base_url('poster'); ?>" class="text-teal" style="text-decoration: none; font-weight: 600;">Lihat Semua →</a>
-                                </div>
-                            <?php else : ?>
-                                <p class="text-muted">Belum ada poster</p>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
+<section class="page-title">
+  <div class="container">
+    <nav class="breadcrumbs mb-3" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="<?= base_url('/') ?>">Beranda</a></li>
+        <li><a href="<?= base_url('artikel') ?>">Artikel</a></li>
+        <li class="current" aria-current="page"><?= esc($artikel['category'] ?? 'Detail') ?></li>
+      </ol>
+    </nav>
+    <div class="meta-line mb-2"><span><?= esc($artikel['category'] ?? 'Umum') ?></span></div>
+    <h1 class="mb-3" style="max-width: 820px;"><?= esc($artikel['title']) ?></h1>
+    <div class="d-flex flex-wrap align-items-center gap-3 small text-muted">
+      <span><i class="bi bi-person me-1"></i><?= esc($artikel['author_name'] ?? 'Tim E-Asfarm') ?></span>
+      <span><i class="bi bi-calendar3 me-1"></i><?= !empty($artikel['created_at']) ? date('d M Y', strtotime($artikel['created_at'])) : '-' ?></span>
+      <span><i class="bi bi-clock me-1"></i><?= $readMin ?> menit baca</span>
+      <span><i class="bi bi-eye me-1"></i><?= (int) ($artikel['views'] ?? 0) ?> dibaca</span>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <!-- Main Article Column -->
+      <div class="col-lg-8">
+        <!-- Reader Toolbar: Font Size A- / A / A+ & Bookmark -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-4 border-bottom">
+          <div class="d-flex align-items-center gap-2">
+            <span class="small text-muted fw-semibold">Ukuran Teks:</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Atur ukuran teks artikel">
+              <button type="button" class="btn btn-outline-secondary" data-font-action="dec" title="Perkecil teks">A-</button>
+              <button type="button" class="btn btn-outline-secondary" data-font-action="reset" title="Ukuran normal">A</button>
+              <button type="button" class="btn btn-outline-secondary" data-font-action="inc" title="Perbesar teks">A+</button>
             </div>
+            <small class="text-muted" id="fontSizeLabel">Normal</small>
+          </div>
+
+          <button type="button"
+                  class="btn-enamel-ghost btn-enamel-sm"
+                  data-bookmark-toggle
+                  data-bm-slug="<?= esc($artikel['slug'] ?: $artikel['id']) ?>"
+                  data-bm-title="<?= esc($artikel['title']) ?>"
+                  data-bm-category="<?= esc($artikel['category'] ?? 'Umum') ?>"
+                  data-bm-url="<?= esc($shareUrl) ?>">
+            <i class="bi bi-bookmark"></i> <span>Simpan</span>
+          </button>
         </div>
-    </section>
-</div>
 
-<!-- Image Modal -->
-<div id="imageModal" class="image-modal" onclick="closeImageModal()">
-    <span class="image-modal-close">&times;</span>
-    <img id="modalImage" src="" alt="Detail">
-</div>
+        <?php if (!empty($artikel['image'])): ?>
+          <figure class="mb-4">
+            <img src="<?= base_url('uploads/articles/' . $artikel['image']) ?>"
+                 alt="<?= esc($artikel['title']) ?>"
+                 class="w-100"
+                 style="border-radius: 16px; max-height: 440px; object-fit: cover;"
+                 fetchpriority="high"
+                 onerror="this.closest('figure').remove()">
+          </figure>
+        <?php endif; ?>
 
-<style>
-.image-modal{display:none;position:fixed;z-index:9999;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.9);cursor:zoom-out;}
-.image-modal img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:90%;max-height:90%;object-fit:contain;}
-.image-modal-close{position:absolute;top:20px;right:30px;color:#fff;font-size:40px;font-weight:bold;cursor:pointer;z-index:10000;}
-.image-modal-close:hover{color:#ccc;}
-</style>
+        <div class="article-prose" id="articleProse">
+          <?php
+          $content = $artikel['content'] ?? $artikel['body'] ?? '';
+          $content = strip_tags($content, '<p><strong><em><u><a><ol><ul><li><br><h1><h2><h3><h4><h5><h6><img><blockquote><pre><code><table><thead><tbody><tr><th><td>');
+          if (trim($content) !== '' && class_exists('DOMDocument')) {
+              $dom = new \DOMDocument('1.0', 'UTF-8');
+              libxml_use_internal_errors(true);
+              $dom->loadHTML('<?xml encoding="utf-8" ?><div>' . $content . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+              libxml_clear_errors();
+              $allowedAttrs = [
+                  'a'   => ['href', 'title', 'target', 'rel'],
+                  'img' => ['src', 'alt', 'title', 'width', 'height'],
+              ];
+              foreach ($dom->getElementsByTagName('*') as $node) {
+                  $tag = strtolower($node->nodeName);
+                  $allowed = $allowedAttrs[$tag] ?? [];
+                  if ($node->hasAttributes()) {
+                      $toRemove = [];
+                      foreach ($node->attributes as $attr) {
+                          $name = strtolower($attr->nodeName);
+                          $val = trim($attr->nodeValue);
+                          if (!in_array($name, $allowed, true)) {
+                              $toRemove[] = $attr->nodeName;
+                          } elseif (in_array($name, ['href', 'src'], true) && preg_match('/^\s*(javascript|vbscript|data):/i', $val)) {
+                              $toRemove[] = $attr->nodeName;
+                          }
+                      }
+                      foreach ($toRemove as $attrName) {
+                          $node->removeAttribute($attrName);
+                      }
+                  }
+                  if ($tag === 'a' && $node->getAttribute('target') === '_blank') {
+                      $node->setAttribute('rel', 'noopener noreferrer');
+                  }
+              }
+              $wrapper = $dom->getElementsByTagName('div')->item(0);
+              $sanitized = '';
+              if ($wrapper) {
+                  foreach ($wrapper->childNodes as $child) {
+                      $sanitized .= $dom->saveHTML($child);
+                  }
+              }
+              echo $sanitized;
+          } else {
+              echo esc($content);
+          }
+          ?>
+        </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    var unwantedElements = document.querySelectorAll('.ql-clipboard, .ql-tooltip');
-    unwantedElements.forEach(function(element) {
-        element.remove();
-    });
-});
+        <!-- Share & Author Actions -->
+        <div class="mt-5 pt-4 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small fw-bold text-muted me-1">Bagikan:</span>
+            <a href="<?= esc($waShareLink) ?>" target="_blank" rel="noopener noreferrer" class="btn-enamel btn-enamel-sm">
+              <i class="bi bi-whatsapp"></i> WhatsApp
+            </a>
+            <button type="button" class="btn-enamel-ghost btn-enamel-sm" data-copy-url="<?= esc($shareUrl) ?>">
+              <i class="bi bi-link-45deg"></i> Salin Link
+            </button>
+          </div>
 
-function openImageModal(src) {
-    document.getElementById('imageModal').style.display = 'block';
-    document.getElementById('modalImage').src = src;
-    document.body.style.overflow = 'hidden';
-}
+          <?php if (session()->get('logged_in') && (int) ($artikel['author_id'] ?? 0) === (int) session()->get('user_id')): ?>
+            <a href="<?= base_url('pengguna/artikel-saya') ?>" class="btn-enamel-ghost btn-enamel-sm">
+              <i class="bi bi-pencil-square"></i> Kelola Artikel Saya
+            </a>
+          <?php endif; ?>
+        </div>
+      </div>
 
-function closeImageModal() {
-    document.getElementById('imageModal').style.display = 'none';
-    document.body.style.overflow = 'auto';
-}
+      <!-- Sidebar -->
+      <aside class="col-lg-4">
+        <?php if (!empty($relatedArticles)): ?>
+          <div class="enamel-card p-4 mb-4" style="height: auto;">
+            <h2 class="h5 mb-3">Artikel Terkait</h2>
+            <ul class="list-unstyled d-flex flex-column gap-3 m-0">
+              <?php foreach ($relatedArticles as $rel): ?>
+                <?php $rSlug = $rel['slug'] ?: $rel['id']; ?>
+                <li class="pb-3 border-bottom">
+                  <a href="<?= base_url('artikel/baca/' . $rSlug) ?>" class="fw-bold text-dark d-block mb-1">
+                    <?= esc($rel['title']) ?>
+                  </a>
+                  <small class="text-muted"><?= !empty($rel['created_at']) ? date('d M Y', strtotime($rel['created_at'])) : '' ?></small>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+        <?php endif; ?>
 
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeImageModal();
-});
-</script>
+        <?php if (!empty($latestPosters)): ?>
+          <div class="enamel-card p-4" style="height: auto;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 m-0">Poster Terbaru</h2>
+              <a href="<?= base_url('poster') ?>" class="small fw-bold">Semua</a>
+            </div>
+            <div class="d-flex flex-column gap-3">
+              <?php foreach ($latestPosters as $p): ?>
+                <a href="<?= esc($p['link_drive']) ?>" target="_blank" rel="noopener noreferrer" class="d-flex gap-3 align-items-center text-dark">
+                  <?php if (!empty($p['thumbnail'])): ?>
+                    <img src="<?= base_url('uploads/posters/' . $p['thumbnail']) ?>" alt="<?= esc($p['title']) ?>"
+                         style="width: 64px; height: 64px; object-fit: cover; border-radius: 12px; flex-shrink: 0;" loading="lazy">
+                  <?php endif; ?>
+                  <span class="small fw-bold"><?= esc($p['title']) ?></span>
+                </a>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endif; ?>
+      </aside>
+    </div>
+  </div>
+</section>
 
-<?= $this->endSection(); ?>
+<?= $this->endSection() ?>

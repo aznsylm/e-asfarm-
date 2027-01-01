@@ -1,0 +1,717 @@
+/* ==========================================================================
+   Reusable Enamel Components: Header, Buttons, Cards, Bento, FAQ, WA, Footer
+   ========================================================================== */
+
+/* Buttons */
+.btn-enamel,
+.btn-enamel-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  font-family: var(--heading-font);
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-enamel {
+  color: var(--contrast-color);
+  background-color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+}
+
+.btn-enamel:hover {
+  color: var(--contrast-color);
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-enamel-ghost {
+  color: var(--heading-color);
+  background-color: transparent;
+  border: 1px solid var(--border-strong);
+}
+
+.btn-enamel-ghost:hover {
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+  background-color: var(--accent-soft);
+}
+
+.btn-enamel:active,
+.btn-enamel-ghost:active,
+.filter-pill:active,
+.icon-btn:active {
+  transform: scale(0.97);
+}
+
+.btn-enamel-sm {
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+
+/* Announcement Bar (Subtle Replacement for Harsh Marquee) */
+.announcement-bar {
+  background-color: var(--dark-bg);
+  color: var(--dark-ink);
+  font-size: 13.5px;
+  padding: 8px 0;
+}
+
+.announcement-bar .ann-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.announcement-bar .ann-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(124, 192, 255, 0.16);
+  color: var(--dark-accent);
+  font-family: var(--heading-font);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.announcement-bar .ann-link {
+  color: #ffffff;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.announcement-bar .ann-link:hover {
+  color: var(--dark-accent);
+}
+
+/* Sticky Header (Editorial Style) */
+.site-header {
+  background-color: rgba(250, 249, 246, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 990;
+  transition: box-shadow 0.25s ease, padding 0.25s ease;
+}
+
+.site-header.is-scrolled {
+  box-shadow: 0 4px 20px rgba(28, 25, 23, 0.07);
+}
+
+.site-header .header-main {
+  padding: 14px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-header .brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--heading-color);
+}
+
+.site-header .brand-link img {
+  height: 56px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .site-header .brand-link img {
+    height: 46px;
+  }
+}
+
+.site-header .brand-name {
+  font-family: var(--heading-font);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--heading-color);
+  line-height: 1;
+}
+
+.site-header .nav-desktop {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header .nav-desktop > li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 14px;
+  font-family: var(--nav-font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--nav-color);
+  border-radius: 10px;
+}
+
+.site-header .nav-desktop > li > a:hover,
+.site-header .nav-desktop > li > a.active {
+  color: var(--nav-hover-color);
+  background-color: var(--accent-soft);
+}
+
+.site-header .dropdown-menu {
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  padding: 8px;
+  min-width: 210px;
+}
+
+.site-header .dropdown-item {
+  font-family: var(--default-font);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--default-color);
+  padding: 9px 14px;
+  border-radius: 8px;
+}
+
+.site-header .dropdown-item:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent-color);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--heading-color);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+/* Editorial Cards & Media Aspect Ratio */
+.enamel-card {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.enamel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+  border-color: rgba(14, 122, 230, 0.28);
+}
+
+.enamel-card-auto {
+  height: auto;
+}
+
+.enamel-modal {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.enamel-card .card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--soft-bg);
+  overflow: hidden;
+}
+
+.enamel-card .card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.enamel-card:hover .card-media img {
+  transform: scale(1.04);
+}
+
+.enamel-card .card-media-poster {
+  aspect-ratio: 4 / 5;
+}
+
+.media-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--soft-bg);
+  color: var(--accent-color);
+  font-size: 2rem;
+}
+
+/* Flat Editorial Metadata Line (Replaces Pill Spam) */
+.meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--heading-font);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.meta-line .meta-muted {
+  color: var(--muted-color);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.meta-line .meta-dot {
+  color: var(--border-strong);
+}
+
+.enamel-card .card-inner {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-family: var(--nav-font);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-color);
+  background-color: var(--accent-soft);
+  border-radius: 999px;
+}
+
+/* Scrollable Category Filter Pills (Mobile-First) */
+.filter-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--default-color);
+  font-family: var(--heading-font);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover,
+.filter-pill.active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: var(--contrast-color);
+}
+
+/* Enamel FAQ Accordion */
+.enamel-accordion .accordion-item {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 16px !important;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.enamel-accordion .accordion-button {
+  font-family: var(--heading-font);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--heading-color);
+  background: var(--surface-color);
+  padding: 18px 22px;
+  box-shadow: none !important;
+}
+
+.enamel-accordion .accordion-button:not(.collapsed) {
+  color: var(--accent-color);
+  background: var(--soft-bg);
+}
+
+.enamel-accordion .accordion-body {
+  padding: 4px 22px 20px;
+  color: var(--default-color);
+  font-size: 15.5px;
+}
+
+/* Empty State & Loading Skeleton */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  background: var(--surface-color);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-card);
+}
+
+.empty-state i {
+  font-size: 2.4rem;
+  color: var(--accent-color);
+  margin-bottom: 12px;
+  display: inline-block;
+}
+
+/* Floating WhatsApp Button (Mobile-Friendly 52x52, Desktop Pill) */
+.wa-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 980;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: none;
+  background: var(--wa-green);
+  color: #ffffff;
+  font-family: var(--heading-font);
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(29, 122, 76, 0.28);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.wa-fab:hover {
+  background: var(--wa-green-hover);
+  transform: translateY(-2px);
+}
+
+.wa-fab i {
+  font-size: 22px;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .wa-fab {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    justify-content: center;
+    right: 16px;
+    bottom: 16px;
+  }
+  .wa-fab .wa-fab-label {
+    display: none;
+  }
+}
+
+/* WhatsApp Consultation Modal */
+.wa-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(27, 25, 24, 0.5);
+  z-index: 1040;
+  display: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 20px;
+}
+
+.wa-backdrop.is-open {
+  display: flex;
+}
+
+.wa-dialog {
+  width: 100%;
+  max-width: 440px;
+  max-height: 86vh;
+  background: var(--surface-color);
+  border-radius: 22px;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wa-dialog-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--soft-bg);
+}
+
+.wa-dialog-head h5 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.wa-dialog-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+
+.wa-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.wa-steps span {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border-color);
+}
+
+.wa-steps span.active {
+  background: var(--accent-color);
+}
+
+.wa-step-pane {
+  display: none;
+}
+
+.wa-step-pane.active {
+  display: block;
+}
+
+.wa-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.wa-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wa-chip:has(input:checked) {
+  border-color: var(--accent-color);
+  background: var(--accent-soft);
+}
+
+.wa-chip input {
+  margin-top: 3px;
+  accent-color: var(--accent-color);
+}
+
+/* Enamel Footer (Deep Editorial Band) */
+.site-footer {
+  background-color: var(--dark-bg);
+  color: var(--dark-ink);
+  padding: 64px 0 0;
+  font-size: 14.5px;
+}
+
+.site-footer h4 {
+  color: #ffffff;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.site-footer a {
+  color: var(--dark-ink);
+}
+
+.site-footer a:hover {
+  color: var(--dark-accent);
+}
+
+.site-footer .footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-footer .footer-bottom {
+  margin-top: 48px;
+  padding: 22px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13.5px;
+  color: rgba(234, 223, 230, 0.8);
+}
+
+/* Scroll Top */
+.scroll-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 84px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  color: var(--heading-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s ease;
+  z-index: 970;
+}
+
+.scroll-top-btn.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.scroll-top-btn:hover {
+  background: var(--accent-color);
+  color: #ffffff;
+  border-color: var(--accent-color);
+}
+
+/* Reading Progress Bar (Article Detail) */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: var(--accent-color);
+  z-index: 1050;
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+/* Card Skeleton Shimmer (AJAX Tab Loading) */
+.skeleton-card {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #edf3fa 25%, #f7faff 50%, #edf3fa 75%);
+  background-size: 200% 100%;
+  animation: ef-shimmer 1.3s ease-in-out infinite;
+}
+
+.skeleton-media {
+  aspect-ratio: 16 / 10;
+  width: 100%;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+@keyframes ef-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Lightweight Poster Lightbox */
+.ef-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background: rgba(15, 33, 61, 0.86);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ef-lightbox.is-open {
+  display: flex;
+}
+
+.ef-lightbox-inner {
+  max-width: 720px;
+  width: 100%;
+  background: var(--surface-color);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.ef-lightbox-img {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  background: #f4f8fd;
+  display: block;
+}
+
+.ef-lightbox-bar {
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border-color);
+}

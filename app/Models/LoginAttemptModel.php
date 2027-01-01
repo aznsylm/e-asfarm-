@@ -47,8 +47,16 @@ class LoginAttemptModel extends Model
             return false;
         }
 
-        if ($attempt['locked_until'] && strtotime($attempt['locked_until']) > time()) {
-            return true;
+        if ($attempt['locked_until']) {
+            if (strtotime($attempt['locked_until']) > time()) {
+                return true;
+            }
+            // Masa kunci sudah habis: reset otomatis agar user dapat 5 kesempatan baru
+            $this->update($attempt['id'], [
+                'attempts' => 0,
+                'locked_until' => null,
+                'updated_at' => date('Y-m-d H:i:s')
+            ]);
         }
 
         return false;

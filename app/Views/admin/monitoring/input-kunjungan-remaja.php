@@ -98,14 +98,14 @@
                         <div class="row mb-4">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Sudah Menstruasi? *</label>
-                                <select name="sudah_menstruasi" class="form-select" required>
+                                <select name="sudah_menstruasi" class="form-control" required>
                                     <option value="Ya">Ya</option>
                                     <option value="Tidak">Tidak</option>
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Keteraturan Haid *</label>
-                                <select name="keteraturan_haid" class="form-select" required>
+                                <select name="keteraturan_haid" class="form-control" required>
                                     <option value="Teratur">Teratur</option>
                                     <option value="Tidak Teratur">Tidak Teratur</option>
                                     <option value="Belum Menstruasi">Belum Menstruasi</option>
@@ -113,7 +113,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Nyeri Haid? *</label>
-                                <select name="nyeri_haid" class="form-select" required>
+                                <select name="nyeri_haid" class="form-control" required>
                                     <option value="Ya">Ya</option>
                                     <option value="Tidak">Tidak</option>
                                 </select>
@@ -189,7 +189,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Kebiasaan Sarapan *</label>
-                                <select name="kebiasaan_sarapan" class="form-select" required>
+                                <select name="kebiasaan_sarapan" class="form-control" required>
                                     <option value="">-- Pilih --</option>
                                     <option value="Selalu">Selalu Sarapan</option>
                                     <option value="Sering">Sering Sarapan</option>

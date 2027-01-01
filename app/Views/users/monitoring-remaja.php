@@ -65,7 +65,7 @@
 </div>
 
 <div class="card">
-    <div class="card-header" style="background:#047d78;color:#fff;">
+    <div class="card-header" style="background:#0E7AE6;color:#fff;">
         <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
     </div>
                     <div class="card-body">
@@ -81,7 +81,7 @@
                                             <?php if ($index === 0): ?><span class="badge badge-success">Terbaru</span><?php endif; ?>
                                         </button>
                                     </h2>
-                                    <div id="collapse<?= $detail['kunjungan']['id'] ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>" data-bs-parent="#accordionKunjungan">
+                                    <div id="collapse<?= $detail['kunjungan']['id'] ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>" data-parent="#accordionKunjungan">
                                         <div class="accordion-body">
                                             <div class="row">
                                                 <!-- Antropometri -->
@@ -103,7 +103,7 @@
                                                     <?php if ($detail['anemia']): ?>
                                                         <?php $gejala = json_decode($detail['anemia']['gejala_anemia'], true) ?? []; ?>
                                                         <?php if (empty($gejala) || in_array('Tidak Ada', $gejala)): ?>
-                                                            <span class="badge bg-success">Tidak ada gejala</span>
+                                                            <span class="badge badge-success">Tidak ada gejala</span>
                                                         <?php else: ?>
                                                             <ul class="list-unstyled">
                                                                 <?php foreach ($gejala as $g): ?>
@@ -132,7 +132,7 @@
                                                     <?php if ($detail['gaya_hidup']): ?>
                                                         <?php $risiko = json_decode($detail['gaya_hidup']['risiko_ptm'], true) ?? []; ?>
                                                         <?php if (empty($risiko) || in_array('Tidak Ada', $risiko)): ?>
-                                                            <span class="badge bg-success">Tidak ada perilaku berisiko</span>
+                                                            <span class="badge badge-success">Tidak ada perilaku berisiko</span>
                                                         <?php else: ?>
                                                             <ul class="list-unstyled">
                                                                 <?php foreach ($risiko as $r): ?>
@@ -148,8 +148,8 @@
                                                     <h6><i class="fas fa-pills"></i> Suplementasi & Gizi</h6>
                                                     <?php if ($detail['suplementasi']): ?>
                                                     <table class="table table-sm">
-                                                        <tr><td>Dapat TTD</td><td><?= $detail['suplementasi']['dapat_ttd'] ? '<span class="badge bg-success">Ya</span>' : '<span class="badge bg-secondary">Tidak</span>' ?></td></tr>
-                                                        <tr><td>Minum TTD</td><td><?= $detail['suplementasi']['minum_ttd'] ? '<span class="badge bg-success">Ya</span>' : '<span class="badge bg-secondary">Tidak</span>' ?></td></tr>
+                                                        <tr><td>Dapat TTD</td><td><?= $detail['suplementasi']['dapat_ttd'] ? '<span class="badge badge-success">Ya</span>' : '<span class="badge badge-secondary">Tidak</span>' ?></td></tr>
+                                                        <tr><td>Minum TTD</td><td><?= $detail['suplementasi']['minum_ttd'] ? '<span class="badge badge-success">Ya</span>' : '<span class="badge badge-secondary">Tidak</span>' ?></td></tr>
                                                         <tr><td>Kebiasaan Sarapan</td><td><strong><?= $detail['suplementasi']['kebiasaan_sarapan'] ?></strong></td></tr>
                                                     </table>
                                                     <?php endif; ?>

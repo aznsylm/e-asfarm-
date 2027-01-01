@@ -18,7 +18,8 @@ if (!function_exists('current_user')) {
             'id' => session()->get('user_id'),
             'username' => session()->get('username'),
             'email' => session()->get('email'),
-            'role' => session()->get('role')
+            'role' => session()->get('role'),
+            'padukuhan_id' => session()->get('padukuhan_id')
         ];
     }
 }

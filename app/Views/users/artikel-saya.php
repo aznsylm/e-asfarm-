@@ -9,7 +9,7 @@
                 <div class="d-flex flex-column flex-md-row">
                     <a href="<?= route_to('pengguna.dashboard') ?>" class="btn btn-outline-secondary mb-2 mb-md-0 mr-md-2">Kembali ke Dashboard</a>
                     <button class="btn btn-primary" data-toggle="modal" data-target="#modalArtikel">
-                        <i class="bi bi-plus-circle"></i> Buat Artikel Baru
+                        <i class="fas fa-plus-circle mr-1"></i> Buat Artikel Baru
                     </button>
                 </div>
             </div>
@@ -43,11 +43,11 @@
                                         <td>
                                             <?php
                                             $badgeClass = match($artikel['status']) {
-                                                'draft' => 'bg-secondary',
-                                                'pending' => 'bg-warning text-dark',
-                                                'approved' => 'bg-success',
-                                                'rejected' => 'bg-danger',
-                                                default => 'bg-secondary'
+                                                'draft' => 'badge-secondary',
+                                                'pending' => 'badge-warning',
+                                                'approved' => 'badge-success',
+                                                'rejected' => 'badge-danger',
+                                                default => 'badge-secondary'
                                             };
                                             $statusText = match($artikel['status']) {
                                                 'draft' => 'Draft',
@@ -127,7 +127,7 @@
                     </div>
                     <div class="mb-2">
                         <label>Kategori *</label>
-                        <select class="form-select form-select-sm" name="category" required>
+                        <select class="form-control form-control-sm" name="category" required>
                             <option value="">Pilih Kategori</option>
                             <?php foreach($artikelCategories as $cat): ?>
                             <option value="<?= esc($cat['name']) ?>"><?= esc($cat['name']) ?></option>
@@ -155,9 +155,11 @@
     </div>
 </div>
 
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
 <!-- CKEditor -->
 <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
 <script>
 const baseUrl = window.location.origin;

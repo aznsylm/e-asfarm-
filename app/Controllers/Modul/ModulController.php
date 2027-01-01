@@ -85,6 +85,7 @@ class ModulController extends BaseController
         $thumbnail = $this->request->getFile('thumbnail');
         $thumbnailName = $thumbnail->getRandomName();
         $thumbnail->move(FCPATH . 'uploads/moduls', $thumbnailName);
+        \App\Libraries\ImageOptimizer::optimize(FCPATH . 'uploads/moduls/' . $thumbnailName);
 
         $categoryModel = new \App\Models\CategoryModel();
         $firstCategory = $categoryModel->find($categories[0]);
@@ -145,6 +146,7 @@ class ModulController extends BaseController
 
             $thumbnailName = $thumbnail->getRandomName();
             $thumbnail->move(FCPATH . 'uploads/moduls', $thumbnailName);
+            \App\Libraries\ImageOptimizer::optimize(FCPATH . 'uploads/moduls/' . $thumbnailName);
             $data['thumbnail'] = $thumbnailName;
         }
 
@@ -161,11 +163,23 @@ class ModulController extends BaseController
         $this->response->setContentType('application/json');
 
         $modul = $this->modulModel->find($id);
-        if ($modul && file_exists(FCPATH . 'uploads/moduls/' . $modul['thumbnail'])) {
-            unlink(FCPATH . 'uploads/moduls/' . $modul['thumbnail']);
+        if (! $modul) {
+            return $this->response->setJSON(['success' => false, 'message' => 'Modul tidak ditemukan']);
         }
 
         if ($this->modulModel->delete($id)) {
+            // Bersihkan item running text orphan yang menunjuk modul ini
+            (new \App\Models\RunningTextModel())
+                ->where('item_type', 'modul')
+                ->where('item_id', (int) $id)
+                ->delete();
+
+            if (! empty($modul['thumbnail'])) {
+                $path = FCPATH . 'uploads/moduls/' . $modul['thumbnail'];
+                if (is_file($path)) {
+                    @unlink($path);
+                }
+            }
             return $this->response->setJSON(['success' => true, 'message' => 'Modul berhasil dihapus']);
         }
 

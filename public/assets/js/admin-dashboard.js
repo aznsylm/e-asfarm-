@@ -1,5 +1,23 @@
 const baseUrl = window.location.origin;
 
+function lockAjaxForm($form) {
+    if ($form.data('submitting')) return false;
+    $form.data('submitting', true);
+    const $btn = $form.find('[type="submit"]');
+    $btn.data('orig-html', $btn.html());
+    $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+    return true;
+}
+
+function unlockAjaxForm($form) {
+    $form.data('submitting', false);
+    const $btn = $form.find('[type="submit"]');
+    if ($btn.data('orig-html')) {
+        $btn.html($btn.data('orig-html'));
+    }
+    $btn.prop('disabled', false);
+}
+
 // ARTIKEL
 function tambahArtikel() {
     $('#formArtikel')[0].reset();
@@ -63,146 +81,146 @@ function tambahModul() {
     $('#modalModul').modal('show');
 }
 
-// PENGGUNA
+// PENGGUNA / PASIEN
 function tambahPengguna() {
-    // Reset form completely
     $('#formPengguna')[0].reset();
     $('#penggunaId').val('');
-    $('#titlePengguna').text('Tambah Pengguna');
-    
-    // Clear all inputs
+    $('#penggunaAuthProvider').val('manual');
+    $('#titlePengguna').text('Tambah Pasien Manual');
+
+    $('#fullNameInput').val('');
     $('#usernameInput').val('');
-    $('#emailInput').val('');
+    $('#emailInput').val('').prop('readonly', false).removeClass('bg-light');
     $('#phone_number').val('');
-    $('#password').val('');
     $('#padukuhan_id').val('');
-    
-    // Show add password field, hide edit password field
+    $('#genderInput').val('');
+    $('#birthDateInput').val('');
+    $('#addressInput').val('');
+    $('#activeInput').val('1');
+    $('#activeFieldWrap').hide();
+    $('#googleAccountNotice').hide();
+
+    if ($('#roleInput').length) {
+        $('#roleInput').val('pengguna').prop('disabled', false);
+        $('#roleFieldWrap').show();
+    }
+    $('#padReqMark').hide();
+    $('#phoneReqMark').show();
+
     $('#passwordFieldAdd').show();
-    $('#password').attr('disabled', false).attr('required', 'required');
-    
+    $('#password').attr('disabled', false).attr('required', 'required').val('');
+
     $('#passwordFieldEdit').hide();
     $('#password_edit').attr('disabled', true).removeAttr('required').val('');
     $('#resetPasswordCheck').prop('checked', false);
     $('#passwordResetField').hide();
-    
-    // Clear error messages and helper texts
+
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
-    
-    // Show modal
+
     $('#modalPengguna').modal('show');
 }
 
 $('#formPengguna').on('submit', function(e) {
     e.preventDefault();
-    
-    // Clear previous errors
+
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
-    
+
     let hasError = false;
     const id = $('#penggunaId').val();
-    
-    // Validate username
+    const isGoogle = $('#penggunaAuthProvider').val() === 'google';
+    const currentRole = $('#roleInput').length ? $('#roleInput').val() : 'pengguna';
+    const isAdminRole = currentRole === 'admin';
+
+    // Nama Lengkap
+    const fullName = $('#fullNameInput').val().trim();
+    if (!fullName || fullName.length < 3 || fullName.length > 100) {
+        $('#error-full_name').text('Nama lengkap harus 3–100 karakter.').show();
+        $('#fullNameInput').addClass('is-invalid');
+        hasError = true;
+    }
+
+    // Username
     const username = $('#usernameInput').val().trim();
-    if (!username) {
-        $('#error-username').text('Username wajib diisi').show();
-        $('#usernameInput').addClass('is-invalid');
-        hasError = true;
-    } else if (username.length < 3) {
-        $('#error-username').text('Username minimal 3 karakter').show();
-        $('#usernameInput').addClass('is-invalid');
-        hasError = true;
-    } else if (username.length > 50) {
-        $('#error-username').text('Username maksimal 50 karakter').show();
+    if (!username || username.length < 3 || username.length > 30) {
+        $('#error-username').text('Username harus 3–30 karakter.').show();
         $('#usernameInput').addClass('is-invalid');
         hasError = true;
     }
-    
-    // Validate email
-    const email = $('#emailInput').val().trim();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email) {
-        $('#error-email').text('Email wajib diisi').show();
-        $('#emailInput').addClass('is-invalid');
-        hasError = true;
-    } else if (!emailRegex.test(email)) {
-        $('#error-email').text('Format email tidak valid (contoh: nama@email.com)').show();
-        $('#emailInput').addClass('is-invalid');
-        hasError = true;
+
+    // Email (dilewati jika akun Google readonly)
+    if (!isGoogle) {
+        const email = $('#emailInput').val().trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) {
+            $('#error-email').text('Format email tidak valid.').show();
+            $('#emailInput').addClass('is-invalid');
+            hasError = true;
+        }
     }
-    
-    // Validate password (only for new user or when reset is checked)
+
+    // Password (hanya tambah baru atau reset akun manual)
     if (!id) {
         const password = $('#password').val();
-        if (!password) {
-            $('#error-password').text('Password wajib diisi').show();
-            $('#password').addClass('is-invalid');
-            hasError = true;
-        } else if (password.length < 8) {
-            $('#error-password').text('Password minimal 8 karakter').show();
-            $('#password').addClass('is-invalid');
-            hasError = true;
-        } else if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
-            $('#error-password').text('Password harus mengandung huruf dan angka').show();
+        if (!password || password.length < 8) {
+            $('#error-password').text('Password minimal 8 karakter.').show();
             $('#password').addClass('is-invalid');
             hasError = true;
         }
-    } else if ($('#resetPasswordCheck').is(':checked')) {
+    } else if (!isGoogle && $('#resetPasswordCheck').is(':checked')) {
         const passwordEdit = $('#password_edit').val();
-        if (!passwordEdit) {
-            $('#error-password-edit').text('Password baru wajib diisi').show();
-            $('#password_edit').addClass('is-invalid');
-            hasError = true;
-        } else if (passwordEdit.length < 8) {
-            $('#error-password-edit').text('Password minimal 8 karakter').show();
-            $('#password_edit').addClass('is-invalid');
-            hasError = true;
-        } else if (!/[a-zA-Z]/.test(passwordEdit) || !/[0-9]/.test(passwordEdit)) {
-            $('#error-password-edit').text('Password harus mengandung huruf dan angka').show();
+        if (!passwordEdit || passwordEdit.length < 8) {
+            $('#error-password-edit').text('Password baru minimal 8 karakter.').show();
             $('#password_edit').addClass('is-invalid');
             hasError = true;
         }
     }
-    
-    // Validate phone number
-    const phone = $('#phone_number').val().trim();
-    if (!phone) {
-        $('#error-phone_number').text('Nomor WhatsApp wajib diisi').show();
+
+    // Nomor WhatsApp: wajib saat tambah baru atau role Admin; opsional saat edit Pasien
+    let phone = $('#phone_number').val().replace(/[^0-9]/g, '');
+    if (phone.startsWith('62')) phone = '0' + phone.slice(2);
+    $('#phone_number').val(phone);
+
+    const phoneRequired = !id || isAdminRole;
+    if (phoneRequired && !phone) {
+        $('#error-phone_number').text('Nomor WhatsApp wajib diisi.').show();
         $('#phone_number').addClass('is-invalid');
         hasError = true;
-    } else if (!phone.startsWith('08')) {
-        $('#error-phone_number').text('Nomor harus dimulai dengan 08').show();
-        $('#phone_number').addClass('is-invalid');
-        hasError = true;
-    } else if (phone.length < 10 || phone.length > 15) {
-        $('#error-phone_number').text('Nomor harus 10-15 digit').show();
-        $('#phone_number').addClass('is-invalid');
-        hasError = true;
-    } else if (!/^[0-9]+$/.test(phone)) {
-        $('#error-phone_number').text('Nomor hanya boleh berisi angka').show();
+    } else if (phone && !/^08[0-9]{8,13}$/.test(phone)) {
+        $('#error-phone_number').text('Nomor WA harus 10–15 digit diawali 08.').show();
         $('#phone_number').addClass('is-invalid');
         hasError = true;
     }
-    
-    // Validate padukuhan (only for superadmin)
-    if ($('#padukuhan_id').is(':visible') && !$('#padukuhan_id').is(':disabled')) {
-        const padukuhan = $('#padukuhan_id').val();
-        if (!padukuhan) {
-            $('#error-padukuhan_id').text('Padukuhan wajib dipilih').show();
+
+    // Padukuhan: wajib hanya untuk Admin
+    if ($('#padukuhan_id').is(':visible') && !$('#padukuhan_id').is(':disabled') && isAdminRole) {
+        if (!$('#padukuhan_id').val()) {
+            $('#error-padukuhan_id').text('Padukuhan wajib dipilih untuk Admin.').show();
             $('#padukuhan_id').addClass('is-invalid');
             hasError = true;
         }
     }
-    
+
+    // Tanggal lahir
+    const birthVal = $('#birthDateInput').val();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (birthVal && (birthVal > todayStr || birthVal < '1920-01-01')) {
+        $('#error-birth_date').text('Tanggal lahir tidak valid.').show();
+        $('#birthDateInput').addClass('is-invalid');
+        hasError = true;
+    }
+
     if (hasError) {
         return false;
     }
-    
+
+    const $form = $(this);
+    if (!lockAjaxForm($form)) return false;
+
     const url = id ? `${baseUrl}/admin/pengguna/ubah/${id}` : `${baseUrl}/admin/pengguna/tambah`;
-    
+
     $.ajax({
         url: url,
         type: 'POST',
@@ -210,51 +228,80 @@ $('#formPengguna').on('submit', function(e) {
         processData: false,
         contentType: false,
         success: function(res) {
-            if(res.success) {
+            if (res.success) {
                 alert(res.message);
                 location.reload();
             } else {
+                unlockAjaxForm($form);
                 if (res.errors) {
                     Object.keys(res.errors).forEach(field => {
                         const errorDiv = $(`#error-${field}`);
                         if (errorDiv.length) {
-                            errorDiv.text('' + res.errors[field]).show();
+                            errorDiv.text(res.errors[field]).show();
                             $(`[name="${field}"]`).addClass('is-invalid');
                         }
                     });
                 } else {
-                    alert(res.message);
+                    alert(res.message || 'Gagal menyimpan data.');
                 }
             }
         },
-        error: function() {
-            alert('Terjadi kesalahan. Silakan coba lagi.');
+        error: function(xhr) {
+            unlockAjaxForm($form);
+            const msg = xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Terjadi kesalahan. Silakan coba lagi.';
+            alert(msg);
         }
     });
 });
 
 function editPengguna(id) {
     const user = dataUsers.find(u => u.id == id);
-    $('#titlePengguna').text('Edit Pengguna');
+    if (!user) return;
+
+    const isGoogle = user.auth_provider === 'google';
+    const isAdminRole = user.role === 'admin';
+
+    $('.error-message').hide().text('');
+    $('.form-control, .form-select').removeClass('is-invalid');
+
+    $('#titlePengguna').text(isAdminRole ? 'Edit Admin Padukuhan' : 'Edit Profil Pasien');
     $('#penggunaId').val(user.id);
-    $('#usernameInput').val(user.username);
-    $('#emailInput').val(user.email);
-    $('#phone_number').val(user.phone_number);
-    $('#padukuhan_id').val(user.padukuhan_id);
-    if ($('[name="role"]').length) {
-        $('[name="role"]').val(user.role);
+    $('#penggunaAuthProvider').val(user.auth_provider || 'manual');
+    $('#fullNameInput').val(user.full_name || user.username || '');
+    $('#usernameInput').val(user.username || '');
+    $('#emailInput').val(user.email || '').prop('readonly', isGoogle).toggleClass('bg-light', isGoogle);
+    $('#phone_number').val(user.phone_number || '');
+    $('#padukuhan_id').val(user.padukuhan_id !== null && user.padukuhan_id !== undefined ? user.padukuhan_id : '');
+    $('#genderInput').val(user.gender || '');
+    $('#birthDateInput').val(user.birth_date || '');
+    $('#addressInput').val(user.address || '');
+    $('#activeInput').val(String(user.active !== undefined ? user.active : 1));
+    $('#activeFieldWrap').show();
+    $('#googleAccountNotice').toggle(isGoogle);
+
+    if ($('#roleInput').length) {
+        $('#roleInput').val(user.role || 'pengguna');
+        $('#roleFieldWrap').toggle(!isGoogle);
     }
-    
-    // Hide add password field, show edit password field
+
+    $('#padReqMark').toggle(isAdminRole);
+    $('#phoneReqMark').toggle(isAdminRole);
+
     $('#passwordFieldAdd').hide();
-    $('#password').attr('disabled', true).removeAttr('required');
-    
-    $('#passwordFieldEdit').show();
-    $('#password_edit').attr('disabled', false);
-    $('#resetPasswordCheck').prop('checked', false);
-    $('#passwordResetField').hide();
-    $('#password_edit').removeAttr('required').val('');
-    
+    $('#password').attr('disabled', true).removeAttr('required').val('');
+
+    if (isGoogle) {
+        $('#passwordFieldEdit').hide();
+        $('#password_edit').attr('disabled', true).removeAttr('required').val('');
+        $('#resetPasswordCheck').prop('checked', false);
+        $('#passwordResetField').hide();
+    } else {
+        $('#passwordFieldEdit').show();
+        $('#resetPasswordCheck').prop('checked', false);
+        $('#passwordResetField').hide();
+        $('#password_edit').attr('disabled', true).removeAttr('required').val('');
+    }
+
     $('#modalPengguna').modal('show');
 }
 
@@ -336,6 +383,9 @@ $('#formArtikel').on('submit', function(e) {
         return false;
     }
     
+    const $form = $(this);
+    if (!lockAjaxForm($form)) return false;
+
     const url = id ? `${baseUrl}/admin/artikel/ubah/${id}` : `${baseUrl}/admin/artikel/tambah`;
     
     $.ajax({
@@ -349,7 +399,7 @@ $('#formArtikel').on('submit', function(e) {
                 alert(res.message);
                 location.reload();
             } else {
-                // Display server-side errors
+                unlockAjaxForm($form);
                 if (res.errors) {
                     Object.keys(res.errors).forEach(field => {
                         const errorDiv = $(`#error-${field}`);
@@ -364,6 +414,7 @@ $('#formArtikel').on('submit', function(e) {
             }
         },
         error: function() {
+            unlockAjaxForm($form);
             alert('Terjadi kesalahan. Silakan coba lagi.');
         }
     });
@@ -371,18 +422,25 @@ $('#formArtikel').on('submit', function(e) {
 
 function editArtikel(id) {
     const article = dataArticles.find(a => a.id == id);
+    if (!article) return;
+    $('.error-message').hide().text('');
+    $('.form-control, .form-select').removeClass('is-invalid');
     $('#titleArtikel').text('Edit Artikel');
     $('#artikelId').val(article.id);
     $('[name="title"]').val(article.title);
-    $('[name="category"]').val(article.category);
-    
-    // Set CKEditor content
+    $('.artikel-category-checkbox').prop('checked', false);
+    if (Array.isArray(article.categories)) {
+        article.categories.forEach(cat => {
+            $(`#artCat${cat.id}`).prop('checked', true);
+        });
+    }
+
     if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.contentArtikel) {
         CKEDITOR.instances.contentArtikel.setData(article.content || '');
     } else {
         $('[name="content"]').val(article.content);
     }
-    
+
     $('#imageArtikel').removeAttr('required');
     $('#modalArtikel').modal('show');
 }
@@ -544,6 +602,9 @@ $('#formFaq').on('submit', function(e) {
         return false;
     }
     
+    const $form = $(this);
+    if (!lockAjaxForm($form)) return false;
+
     const id = $('#faqId').val();
     const url = id ? `${baseUrl}/admin/faq/ubah/${id}` : `${baseUrl}/admin/faq/tambah`;
     
@@ -552,6 +613,7 @@ $('#formFaq').on('submit', function(e) {
             alert(res.message);
             location.reload();
         } else {
+            unlockAjaxForm($form);
             if (res.errors) {
                 Object.keys(res.errors).forEach(field => {
                     const errorDiv = field === 'category' ? $('#error-faq-category') : $(`#error-${field}`);
@@ -564,23 +626,33 @@ $('#formFaq').on('submit', function(e) {
                 alert(res.message);
             }
         }
+    }).fail(function() {
+        unlockAjaxForm($form);
+        alert('Terjadi kesalahan. Silakan coba lagi.');
     });
 });
 
 function editFaq(id) {
     const faq = dataFaqs.find(f => f.id == id);
+    if (!faq) return;
+    $('.error-message').hide().text('');
+    $('.form-control, .form-select').removeClass('is-invalid');
     $('#titleFaq').text('Edit FAQ');
     $('#faqId').val(faq.id);
-    $('#formFaq [name="category"]').val(faq.category);
+    $('.faq-category-checkbox').prop('checked', false);
+    if (Array.isArray(faq.categories)) {
+        faq.categories.forEach(cat => {
+            $(`#faqCat${cat.id}`).prop('checked', true);
+        });
+    }
     $('[name="pertanyaan"]').val(faq.pertanyaan);
-    
-    // Set CKEditor content
+
     if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances.jawabanFaq) {
         CKEDITOR.instances.jawabanFaq.setData(faq.jawaban || '');
     } else {
         $('[name="jawaban"]').val(faq.jawaban);
     }
-    
+
     $('#modalFaq').modal('show');
 }
 
@@ -658,6 +730,9 @@ $('#formPoster').on('submit', function(e) {
         return false;
     }
     
+    const $form = $(this);
+    if (!lockAjaxForm($form)) return false;
+
     const url = id ? `${baseUrl}/admin/poster/ubah/${id}` : `${baseUrl}/admin/poster/tambah`;
     
     $.ajax({
@@ -671,6 +746,7 @@ $('#formPoster').on('submit', function(e) {
                 alert(res.message);
                 location.reload();
             } else {
+                unlockAjaxForm($form);
                 if (res.errors) {
                     Object.keys(res.errors).forEach(field => {
                         const errorDiv = field === 'title' ? $('#error-poster-title') : 
@@ -687,6 +763,7 @@ $('#formPoster').on('submit', function(e) {
             }
         },
         error: function() {
+            unlockAjaxForm($form);
             alert('Terjadi kesalahan. Silakan coba lagi.');
         }
     });
@@ -694,10 +771,18 @@ $('#formPoster').on('submit', function(e) {
 
 function editPoster(id) {
     const poster = dataPosters.find(p => p.id == id);
+    if (!poster) return;
+    $('.error-message').hide().text('');
+    $('.form-control, .form-select').removeClass('is-invalid');
     $('#titlePoster').text('Edit Poster');
     $('#posterId').val(poster.id);
     $('#posterTitleInput').val(poster.title);
-    $('#posterCategoryInput').val(poster.category);
+    $('.poster-category-checkbox').prop('checked', false);
+    if (Array.isArray(poster.categories)) {
+        poster.categories.forEach(cat => {
+            $(`#postCat${cat.id}`).prop('checked', true);
+        });
+    }
     $('#linkDriveInput').val(poster.link_drive);
     $('#thumbnailPoster').removeAttr('required');
     $('#modalPoster').modal('show');

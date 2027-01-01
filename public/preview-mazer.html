@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Mockup Dashboard Mazer — E-Asfarm</title>
+    <link rel="shortcut icon" type="image/png" href="assets/images/logos/E-Asfarm-Logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --mz-bg: #F4F7FB;
+            --mz-surface: #FFFFFF;
+            --mz-border: #E5ECF5;
+            --mz-navy: #13253A;
+            --mz-primary: #0E7AE6;
+            --mz-primary-hover: #0B63BE;
+            --mz-primary-soft: #EAF3FE;
+            --mz-success: #16A34A;
+            --mz-success-soft: #DCFCE7;
+            --mz-warning: #D97706;
+            --mz-warning-soft: #FEF3C7;
+            --mz-danger: #DC2626;
+            --mz-danger-soft: #FEE2E2;
+            --mz-text: #1E293B;
+            --mz-muted: #64748B;
+            --mz-sidebar-w: 272px;
+            --mz-radius: 12px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+            background: var(--mz-bg);
+            color: var(--mz-text);
+            margin: 0;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Red Hat Display', system-ui, sans-serif;
+            color: var(--mz-navy);
+        }
+
+        /* Preview Role Switcher Bar */
+        .preview-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            background: var(--mz-navy);
+            color: #fff;
+            padding: 0.55rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+        }
+        .preview-bar .role-pills {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .preview-bar .role-btn {
+            border: 1px solid rgba(255,255,255,0.22);
+            background: transparent;
+            color: #E2E8F0;
+            padding: 0.3rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .preview-bar .role-btn:hover {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+        .preview-bar .role-btn.active {
+            background: var(--mz-primary);
+            border-color: var(--mz-primary);
+            color: #fff;
+        }
+
+        /* Layout Shell */
+        .mz-app {
+            display: flex;
+            min-height: calc(100vh - 46px);
+        }
+
+        /* Mazer Sidebar */
+        .mz-sidebar {
+            width: var(--mz-sidebar-w);
+            background: var(--mz-surface);
+            border-right: 1px solid var(--mz-border);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease;
+        }
+        .mz-sidebar-header {
+            padding: 1.25rem 1.35rem 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--mz-border);
+        }
+        .mz-sidebar-header img {
+            height: 52px;
+            width: auto;
+            object-fit: contain;
+        }
+        .mz-sidebar-close {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 1.25rem;
+            color: var(--mz-muted);
+            cursor: pointer;
+        }
+        .mz-sidebar-menu {
+            padding: 1rem 0.9rem 1.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .mz-menu-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94A3B8;
+            padding: 0.9rem 0.85rem 0.35rem;
+        }
+        .mz-menu-title:first-child { padding-top: 0.2rem; }
+        .mz-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.62rem 0.9rem;
+            border-radius: 10px;
+            color: #334155;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.2rem;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .mz-nav-link i {
+            font-size: 1.05rem;
+            color: #64748B;
+            width: 20px;
+            text-align: center;
+        }
+        .mz-nav-link:hover {
+            background: #F1F5F9;
+            color: var(--mz-navy);
+        }
+        .mz-nav-link.active {
+            background: var(--mz-primary);
+            color: #fff;
+        }
+        .mz-nav-link.active i { color: #fff; }
+        .mz-nav-badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.48rem;
+            border-radius: 6px;
+            background: var(--mz-primary-soft);
+            color: var(--mz-primary);
+        }
+        .mz-nav-link.active .mz-nav-badge {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+        }
+        .mz-submenu {
+            padding-left: 2.35rem;
+            margin-bottom: 0.35rem;
+        }
+        .mz-submenu a {
+            display: block;
+            padding: 0.38rem 0.6rem;
+            font-size: 0.85rem;
+            color: var(--mz-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .mz-submenu a:hover {
+            color: var(--mz-primary);
+            background: #F8FAFC;
+        }
+
+        /* Main Area */
+        .mz-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .mz-topbar {
+            background: var(--mz-surface);
+            border-bottom: 1px solid var(--mz-border);
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .mz-burger {
+            display: none;
+            border: 1px solid var(--mz-border);
+            background: #fff;
+            border-radius: 9px;
+            width: 38px;
+            height: 38px;
+            align-items: center;
+            justify-content: center;
+            color: var(--mz-navy);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+        .mz-user-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+            border-radius: 999px;
+            border: 1px solid var(--mz-border);
+            background: #F8FAFC;
+        }
+        .mz-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--mz-primary-soft);
+            color: var(--mz-primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mz-content {
+            padding: 1.5rem;
+            max-width: 1360px;
+            width: 100%;
+        }
+
+        /* Mazer Cards */
+        .mz-card {
+            background: var(--mz-surface);
+            border: 1px solid var(--mz-border);
+            border-radius: var(--mz-radius);
+            padding: 1.25rem;
+            height: 100%;
+        }
+        .mz-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .mz-stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            flex-shrink: 0;
+        }
+        .icon-blue { background: var(--mz-primary-soft); color: var(--mz-primary); }
+        .icon-green { background: var(--mz-success-soft); color: var(--mz-success); }
+        .icon-amber { background: var(--mz-warning-soft); color: var(--mz-warning); }
+        .icon-navy { background: #E2E8F0; color: var(--mz-navy); }
+
+        .mz-stat-label {
+            font-size: 0.82rem;
+            color: var(--mz-muted);
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+        }
+        .mz-stat-value {
+            font-family: 'Red Hat Display', sans-serif;
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--mz-navy);
+            line-height: 1.15;
+        }
+
+        /* Tables */
+        .mz-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.88rem;
+        }
+        .mz-table th {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--mz-muted);
+            font-weight: 700;
+            border-bottom: 1px solid var(--mz-border);
+            padding: 0.7rem 0.75rem;
+            background: #F8FAFC;
+        }
+        .mz-table td {
+            padding: 0.78rem 0.75rem;
+            border-bottom: 1px solid #F1F5F9;
+            vertical-align: middle;
+        }
+        .mz-table tr:last-child td { border-bottom: none; }
+
+        .mz-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-soft-blue { background: var(--mz-primary-soft); color: var(--mz-primary); }
+        .badge-soft-green { background: var(--mz-success-soft); color: var(--mz-success); }
+        .badge-soft-amber { background: var(--mz-warning-soft); color: var(--mz-warning); }
+        .badge-soft-red { background: var(--mz-danger-soft); color: var(--mz-danger); }
+
+        .btn-mz-primary {
+            background: var(--mz-primary);
+            color: #fff;
+            border: 1px solid var(--mz-primary);
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 0.5rem 1rem;
+        }
+        .btn-mz-primary:hover {
+            background: var(--mz-primary-hover);
+            border-color: var(--mz-primary-hover);
+            color: #fff;
+        }
+        .btn-mz-soft {
+            background: var(--mz-primary-soft);
+            color: var(--mz-primary);
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 0.5rem 1rem;
+        }
+        .btn-mz-soft:hover {
+            background: #DBEAFE;
+            color: var(--mz-primary-hover);
+        }
+
+        /* Simple CSS Bar Chart */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.75rem;
+            height: 170px;
+            padding-top: 1rem;
+        }
+        .bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 0.4rem;
+        }
+        .bar-fill {
+            width: 100%;
+            max-width: 34px;
+            border-radius: 8px 8px 4px 4px;
+            background: var(--mz-primary);
+            transition: height 0.3s ease;
+        }
+        .bar-fill.muted { background: #CBD5E1; }
+        .bar-label { font-size: 0.75rem; color: var(--mz-muted); font-weight: 600; }
+
+        /* Backdrop */
+        .mz-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(19, 37, 58, 0.45);
+            z-index: 1030;
+        }
+
+        /* Role View Visibility */
+        .role-view { display: none; }
+        .role-view.active { display: block; }
+
+        /* Responsive Mobile (<= 992px) */
+        @media (max-width: 991.98px) {
+            .mz-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1040;
+                transform: translateX(-100%);
+            }
+            .mz-sidebar.open { transform: translateX(0); }
+            .mz-sidebar-close { display: inline-flex; }
+            .mz-burger { display: inline-flex; }
+            .mz-backdrop.open { display: block; }
+            .mz-topbar { padding: 0.75rem 1rem; }
+            .mz-content { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Switcher Bar Khusus Preview -->
+<div class="preview-bar">
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary">PREVIEW MOCKUP</span>
+        <span>Konsep Dashboard <strong>Mazer (Bootstrap 5)</strong> untuk E-Asfarm</span>
+    </div>
+    <div class="role-pills">
+        <button class="role-btn active" onclick="switchRole('superadmin', this)">
+            <i class="bi bi-shield-lock me-1"></i>SuperAdmin
+        </button>
+        <button class="role-btn" onclick="switchRole('admin', this)">
+            <i class="bi bi-hospital me-1"></i>Admin Padukuhan
+        </button>
+        <button class="role-btn" onclick="switchRole('pasien', this)">
+            <i class="bi bi-person-heart me-1"></i>Pasien
+        </button>
+        <a href="preview-tabler.html" class="role-btn" style="border-color:#60A5FA;color:#93C5FD;text-decoration:none;">
+            <i class="bi bi-arrow-left-right me-1"></i>Bandingkan: Tabler
+        </a>
+    </div>
+</div>
+
+<div class="mz-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
+<div class="mz-app">
+    <!-- Sidebar Dinamis per Role -->
+    <aside class="mz-sidebar" id="sidebar">
+        <div class="mz-sidebar-header">
+            <img src="assets/images/logos/E-Asfarm-Logo.png" alt="Logo E-Asfarm">
+            <button class="mz-sidebar-close" onclick="toggleSidebar(false)" aria-label="Tutup menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- Menu SuperAdmin -->
+        <nav class="mz-sidebar-menu role-view active" data-role="superadmin">
+            <div class="mz-menu-title">Utama</div>
+            <a href="#" class="mz-nav-link active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+
+            <div class="mz-menu-title">Layanan Kesehatan</div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-heart-pulse"></i> Monitoring Kesehatan</a>
+            <div class="mz-submenu">
+                <a href="#">Ibu Hamil &amp; Menyusui</a>
+                <a href="#">Balita &amp; Anak</a>
+                <a href="#">Remaja</a>
+                <a href="#">Laporan &amp; Ekspor</a>
+            </div>
+            <a href="#" class="mz-nav-link">
+                <i class="bi bi-mortarboard"></i> Kelas Orang Tua
+                <span class="mz-nav-badge">12 Mgg</span>
+            </a>
+
+            <div class="mz-menu-title">Pengguna &amp; Wilayah</div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-people"></i> Kelola Pasien</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-person-badge"></i> Admin Padukuhan</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-geo-alt"></i> Master Padukuhan</a>
+
+            <div class="mz-menu-title">Konten Edukasi</div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-journal-text"></i> Artikel <span class="mz-nav-badge">3</span></a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-question-circle"></i> Tanya Jawab (FAQ)</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-image"></i> Poster &amp; Modul</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-megaphone"></i> Info Berjalan</a>
+        </nav>
+
+        <!-- Menu Admin Padukuhan -->
+        <nav class="mz-sidebar-menu role-view" data-role="admin">
+            <div class="mz-menu-title">Wilayah Tugas</div>
+            <div class="px-2 pb-2">
+                <div class="p-2 rounded-3" style="background: var(--mz-primary-soft); border: 1px solid #CFE3FC;">
+                    <div class="small text-muted" style="font-size:0.72rem;">Padukuhan Aktif</div>
+                    <div class="fw-bold text-primary small"><i class="bi bi-geo-alt-fill me-1"></i>Padukuhan Ngrame</div>
+                </div>
+            </div>
+            <a href="#" class="mz-nav-link active"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+
+            <div class="mz-menu-title">Monitoring Wilayah</div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-heart-pulse"></i> Ibu Hamil &amp; Menyusui</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-emoji-smile"></i> Balita &amp; Anak</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-activity"></i> Remaja</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-file-earmark-spreadsheet"></i> Laporan Bulanan</a>
+
+            <div class="mz-menu-title">Peserta &amp; Edukasi</div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-mortarboard"></i> Peserta Kelas Ortu</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-people"></i> Pasien Padukuhan</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-journal-text"></i> Artikel Wilayah</a>
+        </nav>
+
+        <!-- Menu Pasien -->
+        <nav class="mz-sidebar-menu role-view" data-role="pasien">
+            <div class="mz-menu-title">Menu Pasien</div>
+            <a href="#" class="mz-nav-link active"><i class="bi bi-house-heart-fill"></i> Beranda Saya</a>
+            <a href="#" class="mz-nav-link">
+                <i class="bi bi-mortarboard"></i> Kelas Orang Tua
+                <span class="mz-nav-badge">Mgg 4</span>
+            </a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-clipboard2-pulse"></i> Riwayat Monitoring</a>
+            <div class="mz-submenu">
+                <a href="#">Ibu Hamil</a>
+                <a href="#">Balita</a>
+                <a href="#">Remaja</a>
+            </div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-journal-bookmark"></i> Artikel Saya</a>
+
+            <div class="mz-menu-title">Akun &amp; Bantuan</div>
+            <a href="#" class="mz-nav-link"><i class="bi bi-person-gear"></i> Profil Saya</a>
+            <a href="#" class="mz-nav-link"><i class="bi bi-whatsapp text-success"></i> Konsultasi Pakar</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="mz-main">
+        <!-- Topbar -->
+        <header class="mz-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="mz-burger" onclick="toggleSidebar(true)" aria-label="Buka menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div>
+                    <div class="fw-bold font-display" id="topbarTitle" style="font-size:1.05rem;">Dashboard SuperAdmin</div>
+                    <div class="text-muted small d-none d-sm-block" id="topbarSub">Ringkasan seluruh Padukuhan, Monitoring, dan Kelas Orang Tua</div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="/" class="btn btn-sm btn-outline-secondary rounded-3 d-none d-md-inline-flex align-items-center gap-1">
+                    <i class="bi bi-globe2"></i> Halaman Publik
+                </a>
+                <div class="mz-user-pill">
+                    <div class="mz-avatar" id="userInitial">SA</div>
+                    <div class="d-none d-sm-block lh-1 pe-1">
+                        <div class="fw-bold" style="font-size:0.82rem;" id="userName">SuperAdmin</div>
+                        <div class="text-muted" style="font-size:0.72rem;" id="userRoleLabel">Administrator Utama</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== VIEW 1: SUPERADMIN ==================== -->
+        <main class="mz-content role-view active" data-role="superadmin">
+            <!-- 4 KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-xl-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-blue"><i class="bi bi-people-fill"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Total Pasien</div>
+                            <div class="mz-stat-value">248</div>
+                            <div class="small text-muted">12 belum pilih wilayah</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-green"><i class="bi bi-heart-pulse-fill"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Kunjungan Bulan Ini</div>
+                            <div class="mz-stat-value">134</div>
+                            <div class="small text-success fw-semibold">+14% dari bulan lalu</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-amber"><i class="bi bi-mortarboard-fill"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Peserta Kelas Ortu</div>
+                            <div class="mz-stat-value">86</div>
+                            <div class="small text-muted">29 lulus sertifikat</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-navy"><i class="bi bi-journal-check"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Artikel Menunggu</div>
+                            <div class="mz-stat-value">3</div>
+                            <div class="small text-muted">Perlu persetujuan</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <!-- Chart Kunjungan -->
+                <div class="col-lg-7">
+                    <div class="mz-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div>
+                                <h6 class="mb-0 fw-bold">Tren Kunjungan Monitoring (6 Bulan)</h6>
+                                <small class="text-muted">Gabungan Ibu Hamil, Balita, dan Remaja seluruh Padukuhan</small>
+                            </div>
+                            <button class="btn btn-mz-soft btn-sm"><i class="bi bi-download me-1"></i>Ekspor Laporan</button>
+                        </div>
+                        <div class="bar-chart">
+                            <div class="bar-col"><div class="bar-fill muted" style="height:52%;"></div><span class="bar-label">Jul</span></div>
+                            <div class="bar-col"><div class="bar-fill muted" style="height:64%;"></div><span class="bar-label">Agu</span></div>
+                            <div class="bar-col"><div class="bar-fill muted" style="height:58%;"></div><span class="bar-label">Sep</span></div>
+                            <div class="bar-col"><div class="bar-fill muted" style="height:76%;"></div><span class="bar-label">Okt</span></div>
+                            <div class="bar-col"><div class="bar-fill muted" style="height:82%;"></div><span class="bar-label">Nov</span></div>
+                            <div class="bar-col"><div class="bar-fill" style="height:95%;"></div><span class="bar-label text-primary">Des</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Kategori Monitoring -->
+                <div class="col-lg-5">
+                    <div class="mz-card">
+                        <h6 class="fw-bold mb-3">Sebaran Layanan Aktif</h6>
+                        <div class="d-flex flex-column gap-3">
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">Ibu Hamil &amp; Menyusui</span>
+                                    <span class="fw-bold text-primary">92 pasien</span>
+                                </div>
+                                <div class="progress" style="height:8px; border-radius:99px;">
+                                    <div class="progress-bar bg-primary" style="width:68%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">Balita &amp; Anak</span>
+                                    <span class="fw-bold text-success">104 pasien</span>
+                                </div>
+                                <div class="progress" style="height:8px; border-radius:99px;">
+                                    <div class="progress-bar bg-success" style="width:78%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold">Remaja</span>
+                                    <span class="fw-bold text-warning">52 pasien</span>
+                                </div>
+                                <div class="progress" style="height:8px; border-radius:99px;">
+                                    <div class="progress-bar bg-warning" style="width:42%;"></div>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                                <span class="small text-muted">Kurikulum Kelas Orang Tua</span>
+                                <span class="mz-badge badge-soft-blue">12 Modul Aktif</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Pasien Terbaru -->
+            <div class="mz-card">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="mb-0 fw-bold">Pasien Baru Terdaftar</h6>
+                    <div class="d-flex gap-2">
+                        <span class="mz-badge badge-soft-amber">12 Belum Pilih Padukuhan</span>
+                        <button class="btn btn-mz-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Tambah Pasien</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="mz-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Pasien</th>
+                                <th>Padukuhan</th>
+                                <th>Login</th>
+                                <th>Status</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">Siti Rahmawati</div>
+                                    <small class="text-muted">0812-3456-7890</small>
+                                </td>
+                                <td>Padukuhan Ngrame</td>
+                                <td><span class="mz-badge badge-soft-blue"><i class="bi bi-google"></i> Google</span></td>
+                                <td><span class="mz-badge badge-soft-green">Aktif</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-light border"><i class="bi bi-eye"></i></button>
+                                    <button class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">Dewi Lestari</div>
+                                    <small class="text-muted">0857-2231-9088</small>
+                                </td>
+                                <td><span class="mz-badge badge-soft-amber">Belum Memilih</span></td>
+                                <td><span class="mz-badge badge-soft-blue"><i class="bi bi-google"></i> Google</span></td>
+                                <td><span class="mz-badge badge-soft-green">Aktif</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-mz-soft">Atur Wilayah</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">Rina Kusuma</div>
+                                    <small class="text-muted">0813-9012-4410</small>
+                                </td>
+                                <td>Padukuhan Tamantirto</td>
+                                <td><span class="mz-badge badge-soft-green">Manual</span></td>
+                                <td><span class="mz-badge badge-soft-green">Aktif</span></td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-light border"><i class="bi bi-eye"></i></button>
+                                    <button class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== VIEW 2: ADMIN PADUKUHAN ==================== -->
+        <main class="mz-content role-view" data-role="admin">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                <div>
+                    <h5 class="mb-1 fw-bold">Ringkasan Wilayah Padukuhan Ngrame</h5>
+                    <small class="text-muted">Data yang tampil otomatis dibatasi khusus untuk pasien di wilayah Anda.</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-mz-soft btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Unduh Rekap PDF</button>
+                    <button class="btn btn-mz-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Input Kunjungan</button>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-blue"><i class="bi bi-people"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Pasien Wilayah</div>
+                            <div class="mz-stat-value">42</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-green"><i class="bi bi-person-standing-dress"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Ibu Hamil</div>
+                            <div class="mz-stat-value">14</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-amber"><i class="bi bi-emoji-smile"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Balita</div>
+                            <div class="mz-stat-value">19</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="mz-card mz-stat-card">
+                        <div class="mz-stat-icon icon-navy"><i class="bi bi-mortarboard"></i></div>
+                        <div>
+                            <div class="mz-stat-label">Kelas Ortu</div>
+                            <div class="mz-stat-value">16</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mz-card">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h6 class="mb-0 fw-bold">Kunjungan Monitoring Terbaru — Ngrame</h6>
+                    <input type="search" class="form-control form-control-sm" style="max-width:220px;" placeholder="Cari nama pasien...">
+                </div>
+                <div class="table-responsive">
+                    <table class="mz-table">
+                        <thead>
+                            <tr>
+                                <th>Pasien</th>
+                                <th>Kategori</th>
+                                <th>Kunjungan Terakhir</th>
+                                <th>Catatan Singkat</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-bold">Siti Rahmawati</td>
+                                <td><span class="mz-badge badge-soft-blue">Ibu Hamil</span></td>
+                                <td>28 Des 2026 (Ke-4)</td>
+                                <td>TD 118/76 mmHg, TTD rutin</td>
+                                <td class="text-end"><button class="btn btn-sm btn-mz-soft">Detail</button></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Ananda Rafi (28 bln)</td>
+                                <td><span class="mz-badge badge-soft-green">Balita</span></td>
+                                <td>26 Des 2026 (Ke-6)</td>
+                                <td>BB 12.4 kg, gizi baik</td>
+                                <td class="text-end"><button class="btn btn-sm btn-mz-soft">Detail</button></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-bold">Nadia Putri</td>
+                                <td><span class="mz-badge badge-soft-amber">Remaja</span></td>
+                                <td>22 Des 2026 (Ke-2)</td>
+                                <td>Hb 11.4 g/dL, pantau TTD</td>
+                                <td class="text-end"><button class="btn btn-sm btn-mz-soft">Detail</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== VIEW 3: PASIEN (PENGGUNA) ==================== -->
+        <main class="mz-content role-view" data-role="pasien">
+            <!-- Alert Profil Ringkas -->
+            <div class="p-3 rounded-3 mb-4 d-flex align-items-start justify-content-between flex-wrap gap-2"
+                 style="background:#EAF3FE; border:1px solid #C5DFFC; border-left:4px solid var(--mz-primary);">
+                <div class="d-flex gap-2">
+                    <i class="bi bi-geo-alt-fill text-primary fs-5"></i>
+                    <div>
+                        <div class="fw-bold text-dark small">Padukuhan Anda: Padukuhan Ngrame</div>
+                        <div class="small text-muted">Data profil dan nomor WhatsApp Anda sudah lengkap serta tersinkron dengan Kelas Orang Tua.</div>
+                    </div>
+                </div>
+                <button class="btn btn-sm btn-mz-soft">Ubah Profil</button>
+            </div>
+
+            <!-- Kartu Utama: Kelas Orang Tua + Aksi Cepat -->
+            <div class="row g-3 mb-4">
+                <div class="col-lg-8">
+                    <div class="mz-card">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                            <div>
+                                <span class="mz-badge badge-soft-blue mb-2">Kelas Orang Tua · 12 Minggu</span>
+                                <h5 class="fw-bold mb-1">Minggu ke-4: Pemantauan Gizi &amp; ASI Eksklusif</h5>
+                                <p class="text-muted small mb-0">Lanjutkan bacaan modul dan kuis singkat minggu ini untuk membuka materi berikutnya.</p>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-semibold">Progres Belajar Anda</span>
+                                <span class="fw-bold text-primary">4 dari 12 Minggu (33%)</span>
+                            </div>
+                            <div class="progress" style="height:10px; border-radius:99px;">
+                                <div class="progress-bar bg-primary" style="width:33%;"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-mz-primary"><i class="bi bi-play-circle me-1"></i>Lanjutkan Minggu ke-4</button>
+                            <button class="btn btn-mz-soft"><i class="bi bi-award me-1"></i>Lihat Status Sertifikat</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="mz-card d-flex flex-column justify-content-between">
+                        <div>
+                            <h6 class="fw-bold mb-2">Butuh Konsultasi?</h6>
+                            <p class="small text-muted mb-3">Tanyakan keluhan kehamilan, tumbuh kembang balita, atau penggunaan obat langsung ke apoteker E-Asfarm.</p>
+                        </div>
+                        <button class="btn btn-success w-100 rounded-3 fw-semibold">
+                            <i class="bi bi-whatsapp me-1"></i>Chat Konselor via WhatsApp
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Riwayat Monitoring Pasien -->
+            <h6 class="fw-bold mb-3">Riwayat Monitoring Kesehatan Anda</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="mz-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="mz-stat-icon icon-blue" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-heart-pulse"></i></span>
+                            <span class="mz-badge badge-soft-green">4 Kunjungan</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">Ibu Hamil &amp; Menyusui</h6>
+                        <p class="small text-muted mb-3">Terakhir dicatat 28 Des 2026 oleh Kader Padukuhan Ngrame.</p>
+                        <a href="#" class="small fw-bold text-primary text-decoration-none">Lihat Riwayat <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mz-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="mz-stat-icon icon-green" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-emoji-smile"></i></span>
+                            <span class="mz-badge badge-soft-blue">6 Kunjungan</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">Balita &amp; Anak</h6>
+                        <p class="small text-muted mb-3">Pemantauan berat badan, tinggi badan, gizi, dan imunisasi.</p>
+                        <a href="#" class="small fw-bold text-primary text-decoration-none">Lihat Riwayat <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mz-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="mz-stat-icon icon-amber" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-activity"></i></span>
+                            <span class="mz-badge" style="background:#F1F5F9;color:#64748B;">Belum Ada</span>
+                        </div>
+                        <h6 class="fw-bold mb-1">Remaja</h6>
+                        <p class="small text-muted mb-3">Catatan pemeriksaan Hb, antropometri, dan konsumsi TTD.</p>
+                        <a href="#" class="small fw-bold text-muted text-decoration-none">Lihat Detail <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+const roleMeta = {
+    superadmin: {
+        title: 'Dashboard SuperAdmin',
+        sub: 'Ringkasan seluruh Padukuhan, Monitoring, dan Kelas Orang Tua',
+        initial: 'SA',
+        name: 'SuperAdmin',
+        label: 'Administrator Utama'
+    },
+    admin: {
+        title: 'Dashboard Admin Padukuhan',
+        sub: 'Kelola pasien, monitoring, dan peserta wilayah Padukuhan Ngrame',
+        initial: 'AN',
+        name: 'Kader Ngrame',
+        label: 'Admin Padukuhan'
+    },
+    pasien: {
+        title: 'Beranda Pasien',
+        sub: 'Pantau Kelas Orang Tua dan riwayat pemeriksaan kesehatan Anda',
+        initial: 'SR',
+        name: 'Siti Rahmawati',
+        label: 'Pasien · Google'
+    }
+};
+
+function switchRole(role, btn) {
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    document.querySelectorAll('.role-view').forEach(el => {
+        el.classList.toggle('active', el.dataset.role === role);
+    });
+
+    const meta = roleMeta[role];
+    document.getElementById('topbarTitle').textContent = meta.title;
+    document.getElementById('topbarSub').textContent = meta.sub;
+    document.getElementById('userInitial').textContent = meta.initial;
+    document.getElementById('userName').textContent = meta.name;
+    document.getElementById('userRoleLabel').textContent = meta.label;
+
+    toggleSidebar(false);
+}
+
+function toggleSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('open', open);
+    document.getElementById('backdrop').classList.toggle('open', open);
+}
+</script>
+</body>
+</html>

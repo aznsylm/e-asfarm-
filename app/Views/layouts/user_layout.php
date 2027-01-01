@@ -12,33 +12,48 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
     <style>
-    .navbar-dark{background:#047d78!important;}
-    .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active{background:#047d78!important;}
-    .btn-primary{background:#047d78!important;border-color:#047d78!important;}
-    .btn-primary:hover{background:#036663!important;border-color:#036663!important;}
-    .small-box.bg-info{background:#047d78!important;}
-    
-    /* Mobile Responsive Styles */
+    :root {
+        --asfarm-navy: #13253A;
+        --asfarm-blue: #0E7AE6;
+        --asfarm-blue-dark: #0A63BD;
+    }
+    .navbar-dark { background: var(--asfarm-navy) !important; }
+    .main-sidebar.sidebar-dark-primary { background: var(--asfarm-navy) !important; }
+    .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+    .sidebar-dark-primary .nav-sidebar .nav-treeview > .nav-item > .nav-link.active {
+        background: var(--asfarm-blue) !important;
+        color: #fff !important;
+    }
+    .btn-primary { background: var(--asfarm-blue) !important; border-color: var(--asfarm-blue) !important; }
+    .btn-primary:hover, .btn-primary:focus { background: var(--asfarm-blue-dark) !important; border-color: var(--asfarm-blue-dark) !important; }
+    .btn-outline-primary { color: var(--asfarm-blue) !important; border-color: var(--asfarm-blue) !important; }
+    .btn-outline-primary:hover { background: var(--asfarm-blue) !important; color: #fff !important; }
+    .card-primary.card-outline { border-top: 3px solid var(--asfarm-blue) !important; }
+    .small-box.bg-info { background: var(--asfarm-blue) !important; }
+    .text-primary { color: var(--asfarm-blue) !important; }
+    .badge-primary { background-color: var(--asfarm-blue) !important; }
+    .bg-primary { background-color: var(--asfarm-blue) !important; }
+
+    /* Mobile Responsive Styles (360px+) */
     @media (max-width: 768px) {
-        .content-header h1 { font-size: 1.5rem; }
+        .content-header h1 { font-size: 1.4rem; }
         .card-title { font-size: 1rem; }
         .small-box h3 { font-size: 1.5rem; }
         .small-box p { font-size: 0.875rem; }
-        .table-responsive { font-size: 0.875rem; }
-        .btn { font-size: 0.875rem; padding: 0.375rem 0.75rem; }
+        .table-responsive { font-size: 0.875rem; -webkit-overflow-scrolling: touch; }
+        .btn { font-size: 0.875rem; padding: 0.45rem 0.85rem; }
         .alert { font-size: 0.875rem; }
-        .breadcrumb { font-size: 0.75rem; }
-        .card-body { padding: 1rem; }
-        .modal-dialog { margin: 0.5rem; }
+        .breadcrumb { font-size: 0.78rem; }
+        .card-body { padding: 0.9rem; }
+        .modal-dialog { margin: 0.4rem; max-width: calc(100% - 0.8rem); }
         .text-md-right { text-align: left !important; }
     }
-    
+
     @media (max-width: 576px) {
         .content-header h1 { font-size: 1.25rem; }
         .card-header h3 { font-size: 0.95rem; }
         .small-box { margin-bottom: 1rem; }
         .btn-block { width: 100%; }
-        img.rounded-circle { width: 120px !important; height: 120px !important; }
     }
     </style>
     <?= $this->renderSection('styles') ?>
@@ -58,13 +73,16 @@
         <ul class="navbar-nav ml-auto">
             <li class="nav-item dropdown">
                 <a class="nav-link" data-toggle="dropdown" href="#">
-                    <i class="far fa-user"></i> <?= session()->get('username') ?>
+                    <i class="far fa-user"></i> <?= esc(session()->get('username')) ?>
                 </a>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <span class="dropdown-item dropdown-header">Pengguna</span>
+                    <span class="dropdown-item dropdown-header">Akun Pasien</span>
                     <div class="dropdown-divider"></div>
                     <a href="<?= base_url('pengguna/dashboard') ?>" class="dropdown-item">
                         <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                    </a>
+                    <a href="<?= base_url('pengguna/profil') ?>" class="dropdown-item">
+                        <i class="fas fa-user-edit mr-2"></i> Profil Saya
                     </a>
                     <div class="dropdown-divider"></div>
                     <a href="<?= base_url('logout') ?>" class="dropdown-item dropdown-footer text-danger">
@@ -87,6 +105,13 @@
                         <a href="<?= base_url('pengguna/dashboard') ?>" class="nav-link <?= uri_string() == 'pengguna/dashboard' ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
                             <p>Dashboard</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="<?= base_url('pengguna/kelas-orang-tua') ?>" class="nav-link <?= strpos(uri_string(), 'pengguna/kelas-orang-tua') !== false ? 'active' : '' ?>">
+                            <i class="nav-icon fas fa-graduation-cap"></i>
+                            <p>Kelas Orang Tua <span class="right badge badge-light text-primary">Baru</span></p>
                         </a>
                     </li>
                     
@@ -128,6 +153,13 @@
                     </li>
                     
                     <li class="nav-item">
+                        <a href="<?= base_url('pengguna/profil') ?>" class="nav-link <?= uri_string() == 'pengguna/profil' ? 'active' : '' ?>">
+                            <i class="nav-icon fas fa-user-cog"></i>
+                            <p>Profil Saya</p>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
                         <a href="<?= base_url('pengguna/hubungi-kami') ?>" class="nav-link <?= uri_string() == 'pengguna/hubungi-kami' ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-phone-alt"></i>
                             <p>Hubungi Kami</p>
@@ -165,13 +197,10 @@
     </div>
 
     <footer class="main-footer">
-        <div class="float-right d-none d-sm-inline">
-            Developed by <strong>Aizan</strong> 
-            <a href="https://github.com/aznsylm" target="_blank" class="ml-2"><i class="fab fa-github"></i></a>
-            <a href="https://www.instagram.com/zansylm/" target="_blank" class="ml-1"><i class="fab fa-instagram"></i></a>
-            <a href="https://wa.me/6282255693035" target="_blank" class="ml-1"><i class="fab fa-whatsapp"></i></a>
+        <div class="float-right d-none d-sm-inline text-muted">
+            Pendampingan Tepat, Generasi Hebat
         </div>
-        <strong>Copyright &copy; <?= date('Y') ?> <a href="<?= base_url('/') ?>">E-Asfarm</a>.</strong> All rights reserved.
+        <strong>&copy; <?= date('Y') ?> <a href="<?= base_url('/') ?>">E-Asfarm</a>.</strong> Hak cipta dilindungi.
     </footer>
 </div>
 
@@ -209,6 +238,26 @@
             form.appendChild(input);
         }
     }, true);
+
+    // Global double-submit guard untuk form POST standar (non-AJAX)
+    document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (e.defaultPrevented || !form || !form.method || form.method.toLowerCase() !== 'post') {
+            return;
+        }
+        if (form.dataset.submitted === '1') {
+            e.preventDefault();
+            return;
+        }
+        form.dataset.submitted = '1';
+        var btns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+        btns.forEach(function(btn) {
+            btn.disabled = true;
+            if (btn.tagName === 'BUTTON' && !btn.dataset.noSpin) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...';
+            }
+        });
+    }, false);
 })();
 </script>
 <?= $this->renderSection('scripts') ?>

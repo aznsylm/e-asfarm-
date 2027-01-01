@@ -1,8 +1,6 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 <?= $this->section('content') ?>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-
 <div class="card">
     <div class="card-header bg-white">
         <div class="d-flex justify-content-between align-items-center">
@@ -65,10 +63,10 @@
                                     <td>
                                         <?php if(!empty($a['categories'])): ?>
                                             <?php foreach($a['categories'] as $cat): ?>
-                                                <span class="badge bg-info"><?= esc($cat['name']) ?></span>
+                                                <span class="badge badge-info"><?= esc($cat['name']) ?></span>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <span class="badge bg-info"><?= esc($a['category']) ?></span>
+                                            <span class="badge badge-info"><?= esc($a['category']) ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td><?= esc($a['author_name']) ?></td>
@@ -121,10 +119,10 @@
                                     <td>
                                         <?php if(!empty($p['categories'])): ?>
                                             <?php foreach($p['categories'] as $cat): ?>
-                                                <span class="badge bg-warning text-dark"><?= esc($cat['name']) ?></span>
+                                                <span class="badge badge-warning text-dark"><?= esc($cat['name']) ?></span>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <span class="badge bg-warning text-dark"><?= esc($p['category']) ?></span>
+                                            <span class="badge badge-warning text-dark"><?= esc($p['category']) ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td><?= esc($p['author_name']) ?></td>
@@ -179,10 +177,10 @@
                                     <td>
                                         <?php if(!empty($r['categories'])): ?>
                                             <?php foreach($r['categories'] as $cat): ?>
-                                                <span class="badge bg-danger"><?= esc($cat['name']) ?></span>
+                                                <span class="badge badge-danger"><?= esc($cat['name']) ?></span>
                                             <?php endforeach; ?>
                                         <?php else: ?>
-                                            <span class="badge bg-danger"><?= esc($r['category']) ?></span>
+                                            <span class="badge badge-danger"><?= esc($r['category']) ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td><?= esc($r['author_name']) ?></td>
@@ -210,23 +208,26 @@
 </div>
 
 <!-- MODALS -->
-<?php include 'modals.php'; ?>
+<?= view('admin/modals/artikel', ['articles' => $articles ?? []]) ?>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/js/admin-dashboard.js') ?>"></script>
+<?= $this->endSection() ?>
 
+<?= $this->section('styles') ?>
 <style>
 .nav-tabs .nav-link {
     color: #6c757d;
     font-weight: 500;
 }
 .nav-tabs .nav-link.active {
-    color: #0d6efd;
+    color: #0E7AE6;
     font-weight: 600;
 }
 .table-hover tbody tr:hover {
     background-color: rgba(0,0,0,.02);
 }
 </style>
-
 <?= $this->endSection() ?>

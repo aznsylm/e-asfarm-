@@ -125,15 +125,19 @@
                             <?php if($kunjungan['keluhan']): ?>
                             <div class="mt-2">
                                 <strong>Keluhan:</strong>
+                                <?php
+                                $decodedKeluhan = json_decode((string) ($kunjungan['keluhan']['keluhan'] ?? '[]'), true);
+                                $keluhanArray   = is_array($decodedKeluhan) ? array_values(array_filter(array_map('trim', $decodedKeluhan))) : [];
+                                ?>
+                                <?php if (! empty($keluhanArray)): ?>
                                 <ul class="mb-1">
-                                    <?php 
-                                    $keluhan = str_replace(['[', ']', '"'], '', $kunjungan['keluhan']['keluhan']);
-                                    $keluhanArray = array_filter(array_map('trim', explode(',', $keluhan)));
-                                    foreach($keluhanArray as $item): 
-                                    ?>
+                                    <?php foreach($keluhanArray as $item): ?>
                                     <li><?= esc($item) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
+                                <?php else: ?>
+                                <span class="text-muted">Tidak ada keluhan</span>
+                                <?php endif; ?>
                             </div>
                             <?php endif; ?>
 
@@ -152,25 +156,24 @@
                             <?php if($kunjungan['etnomedisin']): ?>
                             <div class="mt-2">
                                 <strong>Etnomedisin:</strong>
-                                <?php 
-                                $etnoList = [];
-                                if($kunjungan['etnomedisin']['jenis_obat']) {
-                                    $jenis = str_replace(['[', ']', '"'], '', $kunjungan['etnomedisin']['jenis_obat']);
-                                    $etnoList[] = 'Jenis: ' . esc($jenis);
-                                }
-                                if($kunjungan['etnomedisin']['tujuan_penggunaan']) {
-                                    $tujuan = str_replace(['[', ']', '"'], '', $kunjungan['etnomedisin']['tujuan_penggunaan']);
-                                    $etnoList[] = 'Tujuan: ' . esc($tujuan);
-                                }
-                                if($kunjungan['etnomedisin']['edukasi_diberikan']) {
-                                    $edukasi = str_replace(['[', ']', '"'], '', $kunjungan['etnomedisin']['edukasi_diberikan']);
-                                    $etnoList[] = 'Edukasi: ' . esc($edukasi);
-                                }
-                                
-                                if(!empty($etnoList)) {
-                                    echo implode(', ', $etnoList);
+                                <?php
+                                $pakaiEtno = in_array(strtolower(trim((string) ($kunjungan['etnomedisin']['menggunakan_obat_tradisional'] ?? ''))), ['ya', '1'], true);
+                                if ($pakaiEtno) {
+                                    $etnoList = [];
+                                    $jDec = json_decode((string) ($kunjungan['etnomedisin']['jenis_obat'] ?? '[]'), true);
+                                    if (is_array($jDec) && ! empty($jDec)) {
+                                        $etnoList[] = 'Jenis: ' . esc(implode(', ', $jDec));
+                                    }
+                                    $tDec = json_decode((string) ($kunjungan['etnomedisin']['tujuan_penggunaan'] ?? '[]'), true);
+                                    if (is_array($tDec) && ! empty($tDec)) {
+                                        $etnoList[] = 'Tujuan: ' . esc(implode(', ', $tDec));
+                                    }
+                                    if (! empty($kunjungan['etnomedisin']['edukasi_diberikan'])) {
+                                        $etnoList[] = 'Edukasi: ' . esc($kunjungan['etnomedisin']['edukasi_diberikan']);
+                                    }
+                                    echo ! empty($etnoList) ? implode(', ', $etnoList) : 'Menggunakan obat tradisional';
                                 } else {
-                                    echo $kunjungan['etnomedisin']['menggunakan_obat_tradisional'] == '1' ? 'Menggunakan obat tradisional' : 'Tidak menggunakan obat tradisional';
+                                    echo 'Tidak menggunakan obat tradisional';
                                 }
                                 ?>
                             </div>
@@ -180,9 +183,10 @@
                                 <a href="<?= base_url('admin/monitoring/edit-kunjungan/'.$monitoring['id'].'/'.$kunjungan['id']) ?>" class="btn btn-sm btn-warning">
                                     <i class="fas fa-edit"></i> Edit
                                 </a>
-                                <a href="<?= base_url('admin/monitoring/delete-kunjungan/'.$kunjungan['id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus?')">
-                                    <i class="fas fa-trash"></i> Hapus
-                                </a>
+                                <form action="<?= base_url('admin/monitoring/delete-kunjungan/'.$kunjungan['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kunjungan ini?')">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Hapus</button>
+                                </form>
                             </div>
                         </div>
                     </div>

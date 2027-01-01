@@ -33,7 +33,7 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Pilih Pasien *</label>
-                                    <select name="user_id" class="form-select" required>
+                                    <select name="user_id" class="form-control" required>
                                         <option value="">-- Pilih Pasien --</option>
                                         <?php foreach($users as $user): ?>
                                             <option value="<?= $user['id'] ?>" <?= $selectedUserId == $user['id'] ? 'selected' : '' ?>>

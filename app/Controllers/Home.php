@@ -4,8 +4,14 @@ namespace App\Controllers;
 
 use App\Models\ArticleModel;
 use App\Models\PosterModel;
+use App\Models\ModulModel;
 use App\Models\CategoryModel;
 use App\Models\RunningTextModel;
+use App\Models\PadukuhanModel;
+use App\Models\Faq\FaqModel;
+use App\Models\Monitoring\MonitoringIbuHamilModel;
+use App\Models\MonitoringBalita\MonitoringBalitaModel;
+use App\Models\MonitoringRemaja\MonitoringRemajaModel;
 
 class Home extends BaseController
 {
@@ -18,67 +24,70 @@ class Home extends BaseController
     {
         $articles = new ArticleModel();
         $posterModel = new PosterModel();
-        $title = 'Home';
-
-        $data = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(6)->findAll();
-        $data = array_map(fn($item) => (object)$item, $data ?: []);
-
-        $data1 = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(1)->findAll();
-        $data1 = array_map(fn($item) => (object)$item, $data1);
-
-        $data3 = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(2)->findAll();
-        $data3 = array_map(fn($item) => (object)$item, $data3);
-
-        $farmasiPosts = $articles->where(['category' => 'Farmasi', 'status' => 'approved'])->orderBy('id', 'DESC')->limit(2)->findAll();
-        $farmasiPosts = array_map(fn($item) => (object)$item, $farmasiPosts);
-
-        $farmasiPostsRecomendasi = $articles->where(['category' => 'Farmasi', 'status' => 'approved'])->orderBy('title', 'DESC')->limit(3)->findAll();
-        $farmasiPostsRecomendasi = array_map(fn($item) => (object)$item, $farmasiPostsRecomendasi);
-
-        $dataFourPosts = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(4)->findAll();
-        $dataFourPosts = array_map(fn($item) => (object)$item, $dataFourPosts);
-
-        $giziPosts = $articles->where(['category' => 'Gizi', 'status' => 'approved'])->orderBy('id', 'DESC')->limit(2)->findAll();
-        $giziPosts = array_map(fn($item) => (object)$item, $giziPosts);
-
-        $giziPostsRecomendasi = $articles->where(['category' => 'Gizi', 'status' => 'approved'])->orderBy('title', 'DESC')->limit(3)->findAll();
-        $giziPostsRecomendasi = array_map(fn($item) => (object)$item, $giziPostsRecomendasi);
-
-        $bidanPosts = $articles->where(['category' => 'Bidan', 'status' => 'approved'])->orderBy('id', 'DESC')->limit(9)->findAll();
-        $bidanPosts = array_map(fn($item) => (object)$item, $bidanPosts);
-
-        $categories = [['name' => 'Farmasi'], ['name' => 'Gizi'], ['name' => 'Bidan']];
-        $totalArtikel = $articles->where('status', 'approved')->countAllResults();
-        
-        // Get running text items (poster/modul yang dipilih superadmin)
+        $modulModel = new ModulModel();
+        $categoryModel = new CategoryModel();
         $runningTextModel = new RunningTextModel();
+        $faqModel = new FaqModel();
+        $padukuhanModel = new PadukuhanModel();
+
+        $title = 'Beranda';
+
+        // 6 artikel terbaru (dipakai juga untuk variasi tampilan & kompatibilitas view)
+        $latestArticles = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(6)->findAll();
+        $data = array_map(fn($item) => (object) $item, $latestArticles ?: []);
+        $data1 = array_slice($data, 0, 1);
+        $data3 = array_slice($data, 0, 2);
+        $dataFourPosts = array_slice($data, 0, 4);
+
+        // Statistik real dari database
+        $totalArtikel = $articles->where('status', 'approved')->countAllResults();
+        $totalPadukuhan = $padukuhanModel->countAllResults();
+        $totalPoster = $posterModel->countAllResults();
+        $totalModul = $modulModel->countAllResults();
+        $totalPeserta = (new MonitoringIbuHamilModel())->where('status', 'active')->countAllResults()
+            + (new MonitoringBalitaModel())->countAllResults()
+            + (new MonitoringRemajaModel())->countAllResults();
+
+        $stats = [
+            'artikel' => $totalArtikel,
+            'padukuhan' => $totalPadukuhan,
+            'materi' => $totalPoster + $totalModul,
+            'peserta' => $totalPeserta,
+        ];
+
+        // Running text / announcement bar
         $latestDownloads = $runningTextModel->getRunningTextItems();
-        
-        // Fallback: jika belum ada setting, ambil 5 poster terbaru
         if (empty($latestDownloads)) {
-            $latestDownloads = $posterModel->orderBy('created_at', 'DESC')->limit(5)->findAll();
-            // Format agar konsisten dengan running text items
-            $latestDownloads = array_map(function($item) {
+            $fallbackPosters = $posterModel->orderBy('created_at', 'DESC')->limit(5)->findAll();
+            $latestDownloads = array_map(function ($item) {
                 return [
                     'item_type' => 'poster',
                     'poster_title' => $item['title'],
                     'poster_link' => $item['link_drive']
                 ];
-            }, $latestDownloads);
+            }, $fallbackPosters);
         }
-        
-        // Get artikel categories for dynamic tabs
-        $categoryModel = new CategoryModel();
-        $artikelCategories = $categoryModel->where(['type' => 'artikel', 'is_active' => 1])->findAll();
-        
-        // Get dynamic links for service cards
-        $firstArtikelCategory = $categoryModel->where(['type' => 'artikel', 'is_active' => 1])->first();
-        $artikelLink = $firstArtikelCategory ? 'artikel/kategori/' . $firstArtikelCategory['slug'] : 'artikel';
-        
-        $firstTanyaJawabCategory = $categoryModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->first();
-        $tanyaJawabLink = $firstTanyaJawabCategory ? 'tanya-jawab/' . $firstTanyaJawabCategory['slug'] : 'tanya-jawab';
 
-        return view('home', compact('title', 'data', 'data1', 'data3', 'farmasiPosts', 'farmasiPostsRecomendasi', 'dataFourPosts', 'giziPosts', 'giziPostsRecomendasi', 'bidanPosts', 'categories', 'totalArtikel', 'latestDownloads', 'artikelCategories', 'artikelLink', 'tanyaJawabLink'));
+        // Poster, modul, dan FAQ preview untuk Beranda
+        $latestPosters = $posterModel->orderBy('created_at', 'DESC')->limit(4)->findAll();
+        $latestModuls = $modulModel->orderBy('created_at', 'DESC')->limit(4)->findAll();
+        $faqs = $faqModel->orderBy('id', 'DESC')->limit(5)->findAll();
+
+        // Kategori artikel aktif & link dinamis (fix: 'artikel/{slug}', bukan 'artikel/kategori/{slug}')
+        $artikelCategories = $categoryModel->where(['type' => 'artikel', 'is_active' => 1])->findAll();
+        $firstArtikelCategory = $artikelCategories[0] ?? null;
+        $artikelLink = $firstArtikelCategory ? 'artikel/' . $firstArtikelCategory['slug'] : 'artikel';
+
+        $firstTanyaJawabCategory = $categoryModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->first();
+        $tanyaJawabLink = $firstTanyaJawabCategory ? 'tanya-jawab/' . $firstTanyaJawabCategory['slug'] : 'tanya-jawab/umum';
+
+        $categories = [['name' => 'Farmasi'], ['name' => 'Gizi'], ['name' => 'Bidan']];
+
+        return view('home', compact(
+            'title', 'data', 'data1', 'data3', 'dataFourPosts', 'categories',
+            'totalArtikel', 'stats', 'latestDownloads', 'latestPosters', 'latestModuls',
+            'faqs', 'artikelCategories', 'artikelLink', 'tanyaJawabLink'
+        ));
     }
 
     public function tentangKami()
@@ -88,7 +97,11 @@ class Home extends BaseController
 
     public function kontak()
     {
-        return view('pages/kontak');
+        $padukuhanModel = new PadukuhanModel();
+        return view('pages/kontak', [
+            'title' => 'Kontak',
+            'padukuhanList' => $padukuhanModel->orderBy('nama_padukuhan', 'ASC')->findAll()
+        ]);
     }
 
     public function layanan()
@@ -97,15 +110,31 @@ class Home extends BaseController
         
         // Get first active artikel category
         $firstArtikelCategory = $categoryModel->where(['type' => 'artikel', 'is_active' => 1])->first();
-        $artikelLink = $firstArtikelCategory ? 'artikel/kategori/' . $firstArtikelCategory['slug'] : 'artikel';
+        $artikelLink = $firstArtikelCategory ? 'artikel/' . $firstArtikelCategory['slug'] : 'artikel';
         
         // Get first active tanya_jawab category
         $firstTanyaJawabCategory = $categoryModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->first();
-        $tanyaJawabLink = $firstTanyaJawabCategory ? 'tanya-jawab/' . $firstTanyaJawabCategory['slug'] : 'tanya-jawab';
+        $tanyaJawabLink = $firstTanyaJawabCategory ? 'tanya-jawab/' . $firstTanyaJawabCategory['slug'] : 'tanya-jawab/umum';
         
         return view('pages/layanan', [
             'artikelLink' => $artikelLink,
             'tanyaJawabLink' => $tanyaJawabLink
+        ]);
+    }
+
+    public function kalkulator()
+    {
+        return view('pages/kalkulator', [
+            'title' => 'Kalkulator Kesehatan'
+        ]);
+    }
+
+    public function etnomedisin()
+    {
+        $items = \App\Config\EtnomedisinData::all();
+        return view('pages/etnomedisin', [
+            'title' => 'Panduan Etnomedisin Aman',
+            'items' => $items
         ]);
     }
 

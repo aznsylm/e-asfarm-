@@ -10,7 +10,7 @@
 
 <div class="card mb-3">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-user-circle"></i> Profil Pengguna</h3>
+        <h3 class="card-title"><i class="fas fa-user-circle mr-1"></i> Profil Pasien</h3>
         <div class="card-tools">
             <div class="btn-group">
                 <button type="button" class="btn btn-danger btn-sm dropdown-toggle" data-toggle="dropdown">
@@ -41,36 +41,74 @@
         </div>
     </div>
         <div class="card-body">
+            <?php
+            $displayName = trim((string) ($user['full_name'] ?? '')) ?: $user['username'];
+            $isGoogle    = ($user['auth_provider'] ?? 'manual') === 'google';
+            $isActive    = ! isset($user['active']) || (int) $user['active'] === 1;
+            ?>
             <div class="row">
                 <div class="col-md-6">
-                    <table class="table table-sm table-borderless">
+                    <table class="table table-sm table-borderless mb-0">
                         <tr>
-                            <th width="150">Username</th>
-                            <td>: <?= esc($user['username']) ?></td>
+                            <th width="150">Nama Lengkap</th>
+                            <td>: <strong><?= esc($displayName) ?></strong></td>
                         </tr>
                         <tr>
                             <th>Email</th>
-                            <td>: <?= esc($user['email']) ?></td>
+                            <td>: <?= esc($user['email'] ?? '-') ?>
+                                <?php if ($isGoogle): ?>
+                                    <span class="badge badge-light border text-primary ml-1"><i class="fab fa-google mr-1"></i>Google</span>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                         <tr>
                             <th>No. WhatsApp</th>
-                            <td>: <?= esc($user['phone_number'] ?? '-') ?></td>
+                            <td>: <?= ! empty($user['phone_number']) ? esc($user['phone_number']) : '<span class="text-muted">Belum diisi</span>' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Jenis Kelamin</th>
+                            <td>: <?= ! empty($user['gender']) ? esc($user['gender']) : '-' ?></td>
                         </tr>
                     </table>
                 </div>
                 <div class="col-md-6">
-                    <table class="table table-sm table-borderless">
+                    <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <th width="150">Padukuhan</th>
-                            <td>: <?= $padukuhan ? esc($padukuhan['nama_padukuhan']) : '-' ?></td>
+                            <td>: <?= $padukuhan ? esc($padukuhan['nama_padukuhan']) : '<span class="badge badge-warning">Belum Memilih</span>' ?></td>
                         </tr>
                         <tr>
-                            <th>Role</th>
-                            <td>: <span class="badge badge-<?= $user['role'] === 'admin' ? 'warning' : 'info' ?>"><?= ucfirst($user['role']) ?></span></td>
+                            <th>Tanggal Lahir</th>
+                            <td>: <?= ! empty($user['birth_date']) ? date('d-m-Y', strtotime($user['birth_date'])) : '-' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Alamat</th>
+                            <td>: <?= ! empty($user['address']) ? esc($user['address']) : '-' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Status Akun</th>
+                            <td>: <span class="badge badge-<?= $isActive ? 'success' : 'danger' ?>"><?= $isActive ? 'Aktif' : 'Nonaktif' ?></span></td>
                         </tr>
                     </table>
                 </div>
             </div>
+            <?php if (! empty($kotRingkasan)): ?>
+            <hr class="my-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 0.5rem;">
+                <div>
+                    <strong><i class="fas fa-graduation-cap text-primary mr-1"></i> Kelas Orang Tua:</strong>
+                    <span class="badge badge-<?= $kotRingkasan['status_aktif'] ? 'success' : 'secondary' ?> mr-2"><?= $kotRingkasan['status_aktif'] ? 'Aktif' : 'Nonaktif' ?></span>
+                    <span class="text-muted small">
+                        Anak: <strong><?= esc($kotRingkasan['nama_anak']) ?></strong> &middot;
+                        Progres: <strong><?= (int) $kotRingkasan['modul_lulus'] ?>/<?= (int) $kotRingkasan['total_modul'] ?> Modul</strong>
+                        <?php if (! empty($kotRingkasan['nomor_sertifikat'])): ?>
+                            &middot; Sertifikat: <span class="badge badge-primary"><?= esc($kotRingkasan['nomor_sertifikat']) ?></span>
+                        <?php endif; ?>
+                    </span>
+                </div>
+                <a href="<?= base_url('admin/kelola-kelas') ?>" class="btn btn-outline-primary btn-xs">Lihat Monitoring Kelas</a>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 

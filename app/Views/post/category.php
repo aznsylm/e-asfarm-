@@ -1,108 +1,107 @@
-<?= $this->extend('layouts/app'); ?>
-<?= $this->section('title') ?>Artikel <?= esc($name) ?><?= $this->endSection() ?>
-<?= $this->section('content'); ?>
+<?= $this->extend('layouts/app') ?>
 
-<style>
-.bg-primary-gradient{background:linear-gradient(135deg,#047d78 0%,#036663 100%);}
-.article-card{transition:all .3s;}
-.article-card:hover{transform:translateY(-5px);box-shadow:0 8px 16px rgba(0,0,0,0.15);}
-.badge-teal{background-color:#047d78;color:#fff;}
-.btn-teal{background-color:#047d78;color:#fff;border:none;}
-.btn-teal:hover{background-color:#036663;color:#fff;}
-@media (max-width: 767.98px) {
-    .breadcrumb-mobile {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.5rem !important;
-    }
-    .breadcrumb-links {
-        font-size: 0.75rem !important;
-        gap: 0.5rem !important;
-    }
-    .breadcrumb-links iconify-icon {
-        font-size: 0.875rem !important;
-    }
-}
-</style>
+<?php
+$displayName = ($name ?? 'semua') === 'semua' ? 'Semua Artikel' : 'Artikel ' . $name;
+$catModel = new \App\Models\CategoryModel();
+$allArtCats = $catModel->where(['type' => 'artikel', 'is_active' => 1])->findAll();
+?>
 
-<div class="main-wrapper overflow-hidden">
-    <!-- Breadcrumb -->
-    <section class="py-4">
-        <div class="container-fluid">
-            <div class="d-flex justify-content-between breadcrumb-mobile">
-                <h3 class="fw-bold text-teal">
-                    Artikel <?= esc($name) ?>
-                </h3>
-                <div class="d-flex align-items-center breadcrumb-links" style="gap: 0.5rem;">
-                    <a href="<?= base_url('/'); ?>" class="text-muted fw-bold link-primary text-uppercase" style="font-size: 0.875rem;">
-                        E-asfarm
-                    </a>
-                    <iconify-icon icon="solar:alt-arrow-right-outline" class="text-muted" style="font-size: 1rem;"></iconify-icon>
-                    <a href="<?= base_url('artikel'); ?>" class="text-muted fw-bold link-primary text-uppercase" style="font-size: 0.875rem;">
-                        Artikel
-                    </a>
-                    <iconify-icon icon="solar:alt-arrow-right-outline" class="text-muted" style="font-size: 1rem;"></iconify-icon>
-                    <a href="#" class="text-primary link-primary fw-bold text-uppercase" style="font-size: 0.875rem;">
-                        <?= esc($name) ?>
-                    </a>
+<?= $this->section('title') ?><?= esc($displayName) ?><?= $this->endSection() ?>
+
+<?= $this->section('content') ?>
+
+<?= view('layouts/partials/page_header', [
+  'pageKicker'  => 'Artikel Kesehatan',
+  'pageHeading' => $displayName,
+  'pageDesc'    => 'Bacaan singkat dari bidang Farmasi, Gizi, dan Kebidanan untuk keluarga.',
+  'breadcrumbs' => [
+    ['label' => 'Artikel', 'url' => base_url('artikel')],
+    ['label' => $displayName],
+  ]
+]) ?>
+
+<section class="section">
+  <div class="container">
+    <!-- Scrollable Category Filter Pills -->
+    <div class="filter-pills mb-4" aria-label="Filter kategori artikel">
+      <a href="<?= base_url('artikel') ?>" class="filter-pill <?= ($name ?? 'semua') === 'semua' ? 'active' : '' ?>">Semua</a>
+      <?php foreach ($allArtCats as $cat): ?>
+        <a href="<?= base_url('artikel/' . $cat['slug']) ?>"
+           class="filter-pill <?= strtolower($name ?? '') === strtolower($cat['name']) ? 'active' : '' ?>">
+          <?= esc($cat['name']) ?>
+        </a>
+      <?php endforeach; ?>
+    </div>
+
+    <div class="row g-4">
+      <?php if (!empty($cArtikel)): ?>
+        <?php foreach ($cArtikel as $art): ?>
+          <?php
+            $artSlug = $art['slug'] ?: $art['id'];
+            $artImg  = !empty($art['image']) ? base_url('uploads/articles/' . $art['image']) : '';
+            $artDate = !empty($art['created_at']) ? date('d M Y', strtotime($art['created_at'])) : '';
+          ?>
+          <div class="col-md-6 col-lg-4">
+            <article class="enamel-card">
+              <a href="<?= base_url('artikel/baca/' . $artSlug) ?>" class="card-media d-block">
+                <?php if ($artImg): ?>
+                  <img src="<?= esc($artImg) ?>" alt="<?= esc($art['title']) ?>" loading="lazy" decoding="async"
+                       onerror="this.outerHTML='<div class=\'media-fallback\'><i class=\'bi bi-journal-medical\'></i></div>'">
+                <?php else: ?>
+                  <div class="media-fallback"><i class="bi bi-journal-medical"></i></div>
+                <?php endif; ?>
+              </a>
+              <div class="card-inner">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="tag-pill"><?= esc($art['category'] ?? 'Umum') ?></span>
+                  <small class="text-muted"><?= esc($artDate) ?></small>
                 </div>
-            </div>
-            <p class="text-muted mt-2 mb-0" style="font-size: 0.95rem;">Baca artikel terkini seputar <?= strtolower(esc($name)) ?> yang ditulis oleh tenaga ahli terpercaya</p>
+                <h2 class="h5 mb-2">
+                  <a href="<?= base_url('artikel/baca/' . $artSlug) ?>" class="text-dark"><?= esc($art['title']) ?></a>
+                </h2>
+                <p class="small text-muted mb-3">
+                  <?= esc(mb_strimwidth(strip_tags($art['content'] ?? ''), 0, 115, '...')) ?>
+                </p>
+                <div class="mt-auto d-flex align-items-center justify-content-between small text-muted pt-2 border-top">
+                  <span><i class="bi bi-eye me-1"></i><?= (int) ($art['views'] ?? 0) ?></span>
+                  <div class="d-flex align-items-center gap-2">
+                    <button type="button"
+                            class="btn btn-sm btn-link text-muted p-1"
+                            aria-label="Simpan artikel"
+                            data-bookmark-toggle
+                            data-bm-slug="<?= esc($artSlug) ?>"
+                            data-bm-title="<?= esc($art['title']) ?>"
+                            data-bm-category="<?= esc($art['category'] ?? 'Umum') ?>"
+                            data-bm-url="<?= base_url('artikel/baca/' . $artSlug) ?>">
+                      <i class="bi bi-bookmark"></i>
+                    </button>
+                    <a href="<?= base_url('artikel/baca/' . $artSlug) ?>" class="fw-bold">
+                      Baca <i class="bi bi-arrow-right"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <div class="col-12">
+          <div class="empty-state">
+            <i class="bi bi-journal-x"></i>
+            <h5 class="mb-1">Belum ada artikel</h5>
+            <p class="text-muted mb-3">Belum ada artikel terpublikasi pada kategori ini.</p>
+            <a href="<?= base_url('artikel') ?>" class="btn-enamel btn-enamel-sm">Lihat Semua Artikel</a>
+          </div>
         </div>
-    </section>
+      <?php endif; ?>
+    </div>
 
-    <!-- Articles Section -->
-    <section class="py-4">
-        <div class="container-fluid">
-            <?php if (!empty($cArtikel)): ?>
-            <div class="row g-4">
-                <?php foreach ($cArtikel as $post) : ?>
-                    <div class="col-lg-4 col-md-6">
-                        <div class="card h-100 border-0 shadow-sm rounded-8 article-card">
-                            <?php if (!empty($post['image'])): ?>
-                                <?php 
-                                $imgPath = file_exists(FCPATH.'uploads/articles/'.$post['image']) ? 'uploads/articles/'.$post['image'] : 'assets/images/blog/'.$post['image'];
-                                ?>
-                                <img src="<?= base_url($imgPath); ?>" class="card-img-top" alt="<?= $post['title']; ?>" style="height: 220px; object-fit: cover; border-radius: 8px 8px 0 0;">
-                            <?php else: ?>
-                                <div class="card-img-top d-flex align-items-center justify-content-center" style="height: 220px; background: linear-gradient(135deg, #047d78 0%, #036663 100%); border-radius: 8px 8px 0 0;">
-                                    <i class="fas fa-file-medical text-white" style="font-size: 3rem; opacity: 0.7;"></i>
-                                </div>
-                            <?php endif; ?>
-                            <div class="card-body d-flex flex-column p-4">
-                                <div class="mb-2">
-                                    <?php if(!empty($post['categories'])): ?>
-                                        <?php foreach($post['categories'] as $cat): ?>
-                                            <span class="badge badge-teal me-1"><?= esc($cat['name']) ?></span>
-                                        <?php endforeach; ?>
-                                    <?php else: ?>
-                                        <span class="badge badge-teal"><?= esc(ucfirst($post['category'])); ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <h5 class="card-title fw-bold mb-2 text-dark"><?= esc($post['title']); ?></h5>
-                                <p class="card-text text-gray flex-grow-1 mb-3" style="text-align: justify;"><?= substr(strip_tags($post['content'] ?? $post['body'] ?? ''), 0, 120); ?>...</p>
-                                <div class="d-flex justify-content-between align-items-center mt-auto">
-                                    <small class="text-muted"><?= date('d M Y', strtotime($post['created_at'])); ?></small>
-                                    <a href="<?= base_url('artikel/baca/' . ($post['slug'] ?: $post['id'])); ?>" class="btn btn-teal btn-sm">Baca Selengkapnya</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            
-            <!-- Pagination -->
-            <div class="d-flex justify-content-center mt-4">
-                <?= $pager->links('default', 'bootstrap_pagination'); ?>
-            </div>
-            <?php else: ?>
-            <div class="text-center py-5">
-                <i class="fas fa-newspaper text-muted" style="font-size: 3rem;"></i>
-                <p class="text-muted mt-3">Belum ada artikel tersedia</p>
-            </div>
-            <?php endif; ?>
-        </div>
-    </section>
-</div>
+    <?php if (!empty($pager)): ?>
+      <div class="mt-5 d-flex justify-content-center">
+        <?= $pager->links() ?>
+      </div>
+    <?php endif; ?>
+  </div>
+</section>
 
-<?= $this->endSection(); ?>
+<?= $this->endSection() ?>

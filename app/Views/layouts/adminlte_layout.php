@@ -15,32 +15,51 @@
     <!-- AdminLTE v3.2.0 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
     <style>
-    /* Mobile Responsive Styles */
-    @media (max-width: 768px) {
-        .content-header h1 { font-size: 1.5rem; }
-        .card-title { font-size: 1rem; }
-        .table-responsive { font-size: 0.875rem; overflow-x: auto; }
-        .btn { font-size: 0.875rem; padding: 0.375rem 0.75rem; }
-        .btn-sm { font-size: 0.75rem; padding: 0.25rem 0.5rem; }
-        .alert { font-size: 0.875rem; }
-        .breadcrumb { font-size: 0.75rem; }
-        .card-body { padding: 1rem; }
-        .modal-dialog { margin: 0.5rem; max-width: calc(100% - 1rem); }
-        .input-group { flex-wrap: nowrap; }
-        .card-header .btn { margin-top: 0.5rem; }
-        .d-flex.justify-content-between { flex-direction: column; align-items: flex-start !important; }
-        .d-flex.justify-content-between .btn { margin-top: 0.5rem; width: 100%; }
+    :root {
+        --asfarm-navy: #13253A;
+        --asfarm-blue: #0E7AE6;
+        --asfarm-blue-dark: #0A63BD;
     }
-    
+    .navbar-dark { background: var(--asfarm-navy) !important; }
+    .main-sidebar.sidebar-dark-primary { background: var(--asfarm-navy) !important; }
+    .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+    .sidebar-dark-primary .nav-sidebar .nav-treeview > .nav-item > .nav-link.active {
+        background: var(--asfarm-blue) !important;
+        color: #fff !important;
+    }
+    .btn-primary { background: var(--asfarm-blue) !important; border-color: var(--asfarm-blue) !important; }
+    .btn-primary:hover, .btn-primary:focus { background: var(--asfarm-blue-dark) !important; border-color: var(--asfarm-blue-dark) !important; }
+    .btn-outline-primary { color: var(--asfarm-blue) !important; border-color: var(--asfarm-blue) !important; }
+    .btn-outline-primary:hover { background: var(--asfarm-blue) !important; color: #fff !important; }
+    .card-primary.card-outline { border-top: 3px solid var(--asfarm-blue) !important; }
+    .text-primary { color: var(--asfarm-blue) !important; }
+    .badge-primary { background-color: var(--asfarm-blue) !important; }
+    .bg-primary { background-color: var(--asfarm-blue) !important; }
+
+    /* Mobile Responsive Styles (360px+) — aman untuk Summernote & flex header */
+    @media (max-width: 768px) {
+        .content-header h1 { font-size: 1.4rem; }
+        .card-title { font-size: 1rem; }
+        .table-responsive { font-size: 0.875rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .btn { font-size: 0.875rem; padding: 0.4rem 0.75rem; }
+        .btn-sm { font-size: 0.8rem; padding: 0.35rem 0.6rem; }
+        .alert { font-size: 0.875rem; }
+        .breadcrumb { font-size: 0.78rem; }
+        .card-body { padding: 0.9rem; }
+        .modal-dialog { margin: 0.4rem; max-width: calc(100% - 0.8rem); }
+        .input-group { flex-wrap: nowrap; }
+        .card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    }
+
     @media (max-width: 576px) {
         .content-header h1 { font-size: 1.25rem; }
         .card-header h3 { font-size: 0.95rem; }
-        .btn-group { display: flex; flex-direction: column; }
-        .btn-group .btn { width: 100%; margin-bottom: 0.25rem; border-radius: 0.25rem !important; }
-        .table thead { font-size: 0.75rem; }
-        .table tbody { font-size: 0.8rem; }
+        .btn-group:not(.note-btn-group) { flex-wrap: wrap; gap: 0.25rem; }
+        .table thead { font-size: 0.78rem; }
+        .table tbody { font-size: 0.82rem; }
+        .table th[width="200"], .table th[width="150"] { width: 42% !important; min-width: 110px; }
         .modal-body { padding: 0.75rem; }
-        .form-control, .form-select { font-size: 0.875rem; }
+        .form-control { font-size: 16px; }
     }
     </style>
     <?= $this->renderSection('styles') ?>
@@ -138,11 +157,56 @@
                         </ul>
                     </li>
                     
-                    <!-- 3. Kelola Pengguna -->
+                    <!-- 2B. Kelas Orang Tua (Mini LMS) -->
+                    <li class="nav-item <?= strpos(uri_string(), 'kelola-kelas') !== false ? 'menu-open' : '' ?>">
+                        <a href="#" class="nav-link <?= strpos(uri_string(), 'kelola-kelas') !== false ? 'active' : '' ?>">
+                            <i class="nav-icon fas fa-graduation-cap"></i>
+                            <p>
+                                Kelas Orang Tua
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="<?= base_url('admin/kelola-kelas') ?>" class="nav-link <?= uri_string() == 'admin/kelola-kelas' ? 'active' : '' ?>">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Monitoring Peserta</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="<?= base_url('admin/kelola-kelas/peserta') ?>" class="nav-link <?= strpos(uri_string(), 'kelola-kelas/peserta') !== false ? 'active' : '' ?>">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Kelola Peserta</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="<?= base_url('admin/kelola-kelas/modul') ?>" class="nav-link <?= strpos(uri_string(), 'kelola-kelas/modul') !== false || strpos(uri_string(), 'kelola-kelas/soal') !== false ? 'active' : '' ?>">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Modul &amp; Bank Soal</p>
+                                </a>
+                            </li>
+                            <?php if (session()->get('role') === 'superadmin'): ?>
+                            <li class="nav-item">
+                                <a href="<?= base_url('admin/kelola-kelas/opsi') ?>" class="nav-link <?= strpos(uri_string(), 'kelola-kelas/opsi') !== false ? 'active' : '' ?>">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Opsi Formulir</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="<?= base_url('admin/kelola-kelas/pengaturan') ?>" class="nav-link <?= strpos(uri_string(), 'kelola-kelas/pengaturan') !== false ? 'active' : '' ?>">
+                                    <i class="far fa-circle nav-icon"></i>
+                                    <p>Pengaturan Kelas</p>
+                                </a>
+                            </li>
+                            <?php endif; ?>
+                        </ul>
+                    </li>
+                    
+                    <!-- 3. Kelola Pasien -->
                     <li class="nav-item">
                         <a href="<?= base_url('admin/kelola-pengguna') ?>" class="nav-link <?= strpos(uri_string(), 'kelola-pengguna') !== false ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-users"></i>
-                            <p>Kelola Pengguna</p>
+                            <p>Kelola Pasien</p>
                         </a>
                     </li>
                     
@@ -180,11 +244,11 @@
                         </a>
                     </li>
                     
-                    <!-- 8. Kelola Modul -->
+                    <!-- 8. Kelola Modul Publik -->
                     <li class="nav-item">
                         <a href="<?= base_url('admin/kelola-modul') ?>" class="nav-link <?= strpos(uri_string(), 'kelola-modul') !== false ? 'active' : '' ?>">
                             <i class="nav-icon fas fa-book"></i>
-                            <p>Kelola Modul</p>
+                            <p>Kelola Modul Publik</p>
                         </a>
                     </li>
                     
@@ -250,13 +314,10 @@
 
     <!-- Footer -->
     <footer class="main-footer">
-        <div class="float-right d-none d-sm-inline">
-            Developed by <strong>Aizan</strong> 
-            <a href="https://github.com/aznsylm" target="_blank" class="ml-2"><i class="fab fa-github"></i></a>
-            <a href="https://www.instagram.com/zansylm/" target="_blank" class="ml-1"><i class="fab fa-instagram"></i></a>
-            <a href="https://wa.me/6282255693035" target="_blank" class="ml-1"><i class="fab fa-whatsapp"></i></a>
+        <div class="float-right d-none d-sm-inline text-muted">
+            Pendampingan Tepat, Generasi Hebat
         </div>
-        <strong>Copyright &copy; <?= date('Y') ?> <a href="<?= base_url('/') ?>">E-Asfarm</a>.</strong> All rights reserved.
+        <strong>&copy; <?= date('Y') ?> <a href="<?= base_url('/') ?>">E-Asfarm</a>.</strong> Hak cipta dilindungi.
     </footer>
 </div>
 
@@ -297,6 +358,26 @@
             form.appendChild(input);
         }
     }, true);
+
+    // Global double-submit guard untuk seluruh form POST standar (non-AJAX)
+    document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (e.defaultPrevented || !form || !form.method || form.method.toLowerCase() !== 'post') {
+            return;
+        }
+        if (form.dataset.submitted === '1') {
+            e.preventDefault();
+            return;
+        }
+        form.dataset.submitted = '1';
+        var btns = form.querySelectorAll('button[type="submit"], input[type="submit"]');
+        btns.forEach(function(btn) {
+            btn.disabled = true;
+            if (btn.tagName === 'BUTTON' && !btn.dataset.noSpin) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...';
+            }
+        });
+    }, false);
 })();
 </script>
 <?= $this->renderSection('scripts') ?>

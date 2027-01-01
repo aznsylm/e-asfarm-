@@ -53,29 +53,33 @@
                             <div class="col-md-6 mb-2"><div class="form-check"><input class="form-check-input" type="checkbox" name="gejala_anemia[]" value="Tidak Ada" id="a5" <?= in_array('Tidak Ada', $gejalaAnemia) ? 'checked' : '' ?>><label class="form-check-label" for="a5">Tidak Ada Gejala</label></div></div>
                         </div>
 
-                        <?php if($identitas['jenis_kelamin'] === 'P' && $kunjunganData['haid']): ?>
+                        <?php if(($identitas['jenis_kelamin'] ?? '') === 'P'): ?>
+                        <?php
+                        $sudahHaidVal = strtolower((string) ($kunjunganData['haid']['sudah_menstruasi'] ?? 'tidak'));
+                        $nyeriHaidVal = strtolower((string) ($kunjunganData['haid']['nyeri_haid'] ?? 'tidak'));
+                        ?>
                         <h6 class="mb-3 mt-3">Riwayat Haid</h6>
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Sudah Menstruasi?</label>
-                                <select name="sudah_menstruasi" class="form-select">
-                                    <option value="Ya" <?= ($kunjunganData['haid']['sudah_menstruasi'] ?? '') === 'Ya' ? 'selected' : '' ?>>Ya</option>
-                                    <option value="Tidak" <?= ($kunjunganData['haid']['sudah_menstruasi'] ?? '') === 'Tidak' ? 'selected' : '' ?>>Tidak</option>
+                                <select name="sudah_menstruasi" class="form-control">
+                                    <option value="ya" <?= $sudahHaidVal === 'ya' ? 'selected' : '' ?>>Ya</option>
+                                    <option value="tidak" <?= $sudahHaidVal !== 'ya' ? 'selected' : '' ?>>Tidak</option>
                                 </select>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Keteraturan Haid</label>
-                                <select name="keteraturan_haid" class="form-select">
+                                <select name="keteraturan_haid" class="form-control">
                                     <option value="Teratur" <?= ($kunjunganData['haid']['keteraturan_haid'] ?? '') === 'Teratur' ? 'selected' : '' ?>>Teratur</option>
                                     <option value="Tidak Teratur" <?= ($kunjunganData['haid']['keteraturan_haid'] ?? '') === 'Tidak Teratur' ? 'selected' : '' ?>>Tidak Teratur</option>
-                                    <option value="Belum Menstruasi" <?= ($kunjunganData['haid']['keteraturan_haid'] ?? '') === 'Belum Menstruasi' ? 'selected' : '' ?>>Belum Menstruasi</option>
+                                    <option value="Belum Menstruasi" <?= ($kunjunganData['haid']['keteraturan_haid'] ?? 'Belum Menstruasi') === 'Belum Menstruasi' ? 'selected' : '' ?>>Belum Menstruasi</option>
                                 </select>
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label class="form-label">Nyeri Haid?</label>
-                                <select name="nyeri_haid" class="form-select">
-                                    <option value="Ya" <?= ($kunjunganData['haid']['nyeri_haid'] ?? '') === 'Ya' ? 'selected' : '' ?>>Ya</option>
-                                    <option value="Tidak" <?= ($kunjunganData['haid']['nyeri_haid'] ?? '') === 'Tidak' ? 'selected' : '' ?>>Tidak</option>
+                                <select name="nyeri_haid" class="form-control">
+                                    <option value="ya" <?= $nyeriHaidVal === 'ya' ? 'selected' : '' ?>>Ya</option>
+                                    <option value="tidak" <?= $nyeriHaidVal !== 'ya' ? 'selected' : '' ?>>Tidak</option>
                                 </select>
                             </div>
                         </div>
@@ -97,7 +101,7 @@
                             <div class="col-md-4 mb-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="dapat_ttd" value="1" id="ttd1" <?= $kunjunganData['suplementasi']['dapat_ttd'] ? 'checked' : '' ?>><label class="form-check-label" for="ttd1">Dapat TTD</label></div></div>
                             <div class="col-md-4 mb-3"><div class="form-check"><input class="form-check-input" type="checkbox" name="minum_ttd" value="1" id="ttd2" <?= $kunjunganData['suplementasi']['minum_ttd'] ? 'checked' : '' ?>><label class="form-check-label" for="ttd2">Minum TTD</label></div></div>
                             <div class="col-md-4 mb-3">
-                                <select name="kebiasaan_sarapan" class="form-select">
+                                <select name="kebiasaan_sarapan" class="form-control">
                                     <option value="Selalu" <?= ($kunjunganData['suplementasi']['kebiasaan_sarapan'] ?? '') === 'Selalu' ? 'selected' : '' ?>>Selalu</option>
                                     <option value="Sering" <?= ($kunjunganData['suplementasi']['kebiasaan_sarapan'] ?? '') === 'Sering' ? 'selected' : '' ?>>Sering</option>
                                     <option value="Kadang-kadang" <?= ($kunjunganData['suplementasi']['kebiasaan_sarapan'] ?? '') === 'Kadang-kadang' ? 'selected' : '' ?>>Kadang-kadang</option>

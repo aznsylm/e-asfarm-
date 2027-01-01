@@ -3,7 +3,7 @@
 
 <div class="row">
     <div class="col-12">
-        <div class="card" style="background-color: #047d78; color: white;">
+        <div class="card" style="background-color: #0E7AE6; color: white;">
             <div class="card-body p-4">
                 <h2 class="mb-2">Selamat Datang, <?= esc($user->username) ?>!</h2>
                 <p class="mb-0">Pantau kesehatan Anda dan keluarga melalui E-Asfarm</p>
@@ -11,6 +11,23 @@
         </div>
     </div>
 </div>
+
+<?php if (session()->getFlashdata('success')): ?>
+<div class="alert alert-success alert-dismissible fade show">
+    <i class="fas fa-check-circle mr-1"></i> <?= esc(session()->getFlashdata('success')) ?>
+    <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+</div>
+<?php endif; ?>
+
+<?php if (empty(session()->get('padukuhan_id'))): ?>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 p-3 rounded" style="background:#EEF6FF;border:1px solid #C6DFFB;border-left:4px solid #0E7AE6;color:#13253A;gap:0.75rem;">
+    <div>
+        <i class="fas fa-map-marker-alt text-primary mr-1"></i>
+        <strong>Padukuhan belum dipilih.</strong> Pilih Padukuhan di profil agar terhubung dengan kader setempat.
+    </div>
+    <a href="<?= base_url('pengguna/profil') ?>" class="btn btn-primary btn-sm">Lengkapi Profil</a>
+</div>
+<?php endif; ?>
 
 <?php if (!empty($alerts)): ?>
 <div class="row">
@@ -68,7 +85,7 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header" style="background-color: #047d78; color: white;">
+            <div class="card-header" style="background-color: #0E7AE6; color: white;">
                 <h3 class="card-title"><i class="fas fa-calendar-check"></i> Kunjungan Terakhir</h3>
             </div>
             <div class="card-body">
@@ -82,7 +99,7 @@
 <div class="row">
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background-color: #047d78; color: white;">
+            <div class="card-header" style="background-color: #0E7AE6; color: white;">
                 <h3 class="card-title"><i class="fas fa-info-circle"></i> Informasi Kesehatan</h3>
             </div>
             <div class="card-body">

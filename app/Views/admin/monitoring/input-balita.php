@@ -31,7 +31,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Pilih Pasien *</label>
-                            <select name="user_id" class="form-select" required>
+                            <select name="user_id" class="form-control" required>
                                 <option value="">-- Pilih Pasien --</option>
                                 <?php foreach ($users as $user): ?>
                                     <option value="<?= $user['id'] ?>"><?= esc($user['full_name']) ?> (<?= esc($user['username']) ?>)</option>
@@ -138,7 +138,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Status Imunisasi <span class="text-danger">*</span></label>
-                        <select name="status_imunisasi" class="form-select" required>
+                        <select name="status_imunisasi" class="form-control" required>
                             <option value="">-- Pilih Status --</option>
                             <option value="Lengkap">Lengkap</option>
                             <option value="Terlewat">Terlewat</option>
@@ -147,7 +147,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Jenis Imunisasi Wajib (0-18 Tahun)</label>
+                        <label class="form-label font-weight-bold">Jenis Imunisasi Wajib (0-18 Tahun)</label>
                         <p class="text-muted small">Centang vaksin yang sudah diberikan beserta waktu pemberiannya</p>
 
                         <!-- 1. Hepatitis B -->
@@ -326,7 +326,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Hasil Skrining <span class="text-danger">*</span></label>
-                        <select name="hasil_skrining" class="form-select" required>
+                        <select name="hasil_skrining" class="form-control" required>
                             <option value="">-- Pilih Hasil --</option>
                             <option value="Sesuai">Sesuai (S)</option>
                             <option value="Meragukan">Meragukan (M)</option>
@@ -352,7 +352,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Pola Makan</label>
-                        <select name="pola_makan" class="form-select">
+                        <select name="pola_makan" class="form-control">
                             <option value="">-- Pilih Pola Makan --</option>
                             <option value="ASI Eksklusif">ASI Eksklusif</option>
                             <option value="ASI+MPASI">ASI + MPASI</option>

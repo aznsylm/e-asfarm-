@@ -177,9 +177,10 @@
                                 <a href="<?= base_url('admin/monitoring/balita/edit-kunjungan/'.$monitoring['id'].'/'.$k['id']) ?>" class="btn btn-sm btn-warning">
                                     <i class="fas fa-edit"></i> Edit
                                 </a>
-                                <a href="<?= base_url('admin/monitoring/balita/delete-kunjungan/'.$k['id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus?')">
-                                    <i class="fas fa-trash"></i> Hapus
-                                </a>
+                                <form action="<?= base_url('admin/monitoring/balita/delete-kunjungan/'.$k['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kunjungan ini?')">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Hapus</button>
+                                </form>
                             </div>
                         </div>
                     </div>

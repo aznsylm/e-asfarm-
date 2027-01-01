@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Mockup Dashboard Tabler — E-Asfarm</title>
+    <link rel="shortcut icon" type="image/png" href="assets/images/logos/E-Asfarm-Logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --tb-bg: #F6F8FB;
+            --tb-surface: #FFFFFF;
+            --tb-border: #DCE1E7;
+            --tb-border-soft: #E6E9EE;
+            --tb-navy: #13253A;
+            --tb-navy-hover: #1D3552;
+            --tb-primary: #0E7AE6;
+            --tb-primary-hover: #0B63BE;
+            --tb-primary-lt: #E8F2FD;
+            --tb-green: #2FB344;
+            --tb-green-lt: #E9F7EC;
+            --tb-amber: #F59F00;
+            --tb-amber-lt: #FEF5E6;
+            --tb-red: #D63939;
+            --tb-red-lt: #FBEBEB;
+            --tb-text: #182433;
+            --tb-muted: #667382;
+            --tb-sidebar-w: 252px;
+            --tb-radius: 6px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+            background: var(--tb-bg);
+            color: var(--tb-text);
+            margin: 0;
+            overflow-x: hidden;
+            font-size: 0.9rem;
+        }
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Red Hat Display', system-ui, sans-serif;
+            color: var(--tb-text);
+        }
+
+        /* Preview Bar */
+        .preview-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            background: #0B1624;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            font-size: 0.83rem;
+        }
+        .preview-bar .role-pills {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .preview-bar .role-btn {
+            border: 1px solid rgba(255,255,255,0.22);
+            background: transparent;
+            color: #CBD5E1;
+            padding: 0.28rem 0.7rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .preview-bar .role-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+        .preview-bar .role-btn.active { background: var(--tb-primary); border-color: var(--tb-primary); color: #fff; }
+        .preview-bar .compare-link {
+            border-color: #60A5FA;
+            color: #93C5FD;
+        }
+
+        /* Shell */
+        .tb-page {
+            display: flex;
+            min-height: calc(100vh - 44px);
+        }
+        .tb-page.horizontal-mode {
+            flex-direction: column;
+        }
+
+        /* Tabler Dark Vertical Sidebar (SuperAdmin & Admin) */
+        .tb-sidebar {
+            width: var(--tb-sidebar-w);
+            background: var(--tb-navy);
+            color: rgba(255,255,255,0.82);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.22s ease;
+        }
+        .tb-page.horizontal-mode .tb-sidebar { display: none; }
+
+        .tb-brand {
+            padding: 0.9rem 1rem;
+            background: #fff;
+            border-bottom: 1px solid var(--tb-border);
+            border-right: 1px solid var(--tb-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .tb-brand img { height: 42px; width: auto; object-fit: contain; }
+        .tb-sidebar-close {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 1.15rem;
+            color: var(--tb-muted);
+            cursor: pointer;
+        }
+        .tb-nav {
+            padding: 0.75rem 0.65rem 1.25rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .tb-nav-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.42);
+            padding: 0.85rem 0.65rem 0.3rem;
+        }
+        .tb-nav-label:first-child { padding-top: 0.2rem; }
+        .tb-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.5rem 0.7rem;
+            border-radius: 5px;
+            color: rgba(255,255,255,0.78);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 500;
+            margin-bottom: 2px;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .tb-nav-item i { font-size: 0.98rem; opacity: 0.78; width: 18px; text-align: center; }
+        .tb-nav-item:hover { background: var(--tb-navy-hover); color: #fff; }
+        .tb-nav-item.active {
+            background: var(--tb-primary);
+            color: #fff;
+            font-weight: 600;
+        }
+        .tb-nav-item.active i { opacity: 1; }
+        .tb-nav-sub {
+            padding-left: 2rem;
+            margin-bottom: 4px;
+        }
+        .tb-nav-sub a {
+            display: block;
+            padding: 0.32rem 0.5rem;
+            font-size: 0.81rem;
+            color: rgba(255,255,255,0.62);
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .tb-nav-sub a:hover { color: #fff; background: rgba(255,255,255,0.06); }
+
+        /* Tabler Horizontal Navbar (Pasien Mode) */
+        .tb-horiz-nav {
+            display: none;
+            background: var(--tb-surface);
+            border-bottom: 1px solid var(--tb-border);
+        }
+        .tb-page.horizontal-mode .tb-horiz-nav { display: block; }
+        .tb-horiz-links {
+            display: flex;
+            gap: 0.25rem;
+            overflow-x: auto;
+            padding: 0.45rem 0;
+        }
+        .tb-horiz-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.85rem;
+            border-radius: 5px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--tb-muted);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .tb-horiz-link:hover { background: #F1F5F9; color: var(--tb-text); }
+        .tb-horiz-link.active {
+            background: var(--tb-primary-lt);
+            color: var(--tb-primary);
+        }
+
+        /* Wrapper & Topbar */
+        .tb-wrapper {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .tb-topbar {
+            background: var(--tb-surface);
+            border-bottom: 1px solid var(--tb-border);
+            padding: 0.65rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .tb-burger {
+            display: none;
+            border: 1px solid var(--tb-border);
+            background: #fff;
+            border-radius: 5px;
+            width: 34px;
+            height: 34px;
+            align-items: center;
+            justify-content: center;
+            color: var(--tb-text);
+            cursor: pointer;
+        }
+        .tb-page.horizontal-mode .tb-burger { display: none !important; }
+
+        /* Page Header (Signature Tabler) */
+        .tb-page-header {
+            padding: 1.25rem 1.5rem 0;
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .tb-pretitle {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--tb-muted);
+        }
+        .tb-page-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0.1rem 0 0;
+        }
+
+        /* Main Body */
+        .tb-body {
+            padding: 1.15rem 1.5rem 2rem;
+            max-width: 1360px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Signature Tabler Flat Hairline Card */
+        .tb-card {
+            background: var(--tb-surface);
+            border: 1px solid var(--tb-border);
+            border-radius: var(--tb-radius);
+            box-shadow: 0 1px 2px rgba(24, 36, 51, 0.04);
+            height: 100%;
+        }
+        .tb-card-header {
+            padding: 0.85rem 1.1rem;
+            border-bottom: 1px solid var(--tb-border-soft);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .tb-card-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .tb-card-body { padding: 1.1rem; }
+
+        .tb-kpi-sub {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--tb-muted);
+        }
+        .tb-kpi-val {
+            font-family: 'Red Hat Display', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            line-height: 1.15;
+            margin: 0.3rem 0;
+        }
+
+        /* Tabler Compact VCenter Table */
+        .tb-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .tb-table th {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--tb-muted);
+            background: #F8FAFC;
+            padding: 0.6rem 1.1rem;
+            border-bottom: 1px solid var(--tb-border-soft);
+        }
+        .tb-table td {
+            padding: 0.68rem 1.1rem;
+            border-bottom: 1px solid var(--tb-border-soft);
+            vertical-align: middle;
+        }
+        .tb-table tr:last-child td { border-bottom: none; }
+        .tb-table tbody tr:hover { background: #FAFBFD; }
+
+        /* Tabler Status Dot & Badges */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.4rem;
+        }
+        .dot-green { background: var(--tb-green); }
+        .dot-amber { background: var(--tb-amber); }
+        .dot-blue { background: var(--tb-primary); }
+
+        .tb-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .tb-bg-blue-lt { background: var(--tb-primary-lt); color: var(--tb-primary); }
+        .tb-bg-green-lt { background: var(--tb-green-lt); color: var(--tb-green); }
+        .tb-bg-amber-lt { background: var(--tb-amber-lt); color: #B45309; }
+
+        .btn-tb-primary {
+            background: var(--tb-primary);
+            border: 1px solid var(--tb-primary);
+            color: #fff;
+            border-radius: 5px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0.42rem 0.85rem;
+        }
+        .btn-tb-primary:hover { background: var(--tb-primary-hover); border-color: var(--tb-primary-hover); color: #fff; }
+        .btn-tb-white {
+            background: #fff;
+            border: 1px solid var(--tb-border);
+            color: var(--tb-text);
+            border-radius: 5px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0.42rem 0.85rem;
+        }
+        .btn-tb-white:hover { background: #F8FAFC; border-color: #CBD5E1; color: var(--tb-text); }
+
+        /* Mini Bar Sparkline */
+        .tb-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 145px;
+            padding-top: 0.5rem;
+        }
+        .tb-bar-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+        .tb-bar {
+            width: 100%;
+            max-width: 28px;
+            border-radius: 3px 3px 0 0;
+            background: var(--tb-primary);
+        }
+        .tb-bar.lt { background: #CBD5E1; }
+
+        .tb-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(19, 37, 58, 0.45);
+            z-index: 1030;
+        }
+
+        .role-view { display: none; }
+        .role-view.active { display: block; }
+
+        @media (max-width: 991.98px) {
+            .tb-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1040;
+                transform: translateX(-100%);
+            }
+            .tb-sidebar.open { transform: translateX(0); }
+            .tb-sidebar-close { display: inline-flex; }
+            .tb-burger { display: inline-flex; }
+            .tb-backdrop.open { display: block; }
+            .tb-topbar, .tb-page-header, .tb-body { padding-left: 1rem; padding-right: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Switcher Bar Preview -->
+<div class="preview-bar">
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary">PREVIEW MOCKUP</span>
+        <span>Konsep Dashboard <strong>Tabler (Bootstrap 5)</strong> untuk E-Asfarm</span>
+    </div>
+    <div class="role-pills">
+        <button class="role-btn active" onclick="switchRole('superadmin', this)">
+            <i class="bi bi-shield-lock me-1"></i>SuperAdmin
+        </button>
+        <button class="role-btn" onclick="switchRole('admin', this)">
+            <i class="bi bi-hospital me-1"></i>Admin Padukuhan
+        </button>
+        <button class="role-btn" onclick="switchRole('pasien', this)">
+            <i class="bi bi-person-heart me-1"></i>Pasien (Topbar)
+        </button>
+        <a href="preview-mazer.html" class="role-btn compare-link">
+            <i class="bi bi-arrow-left-right me-1"></i>Bandingkan: Mazer
+        </a>
+    </div>
+</div>
+
+<div class="tb-backdrop" id="backdrop" onclick="toggleSidebar(false)"></div>
+
+<div class="tb-page" id="tbPage">
+    <!-- Tabler Dark Sidebar (SuperAdmin & Admin) -->
+    <aside class="tb-sidebar" id="sidebar">
+        <div class="tb-brand">
+            <img src="assets/images/logos/E-Asfarm-Logo.png" alt="Logo E-Asfarm">
+            <button class="tb-sidebar-close" onclick="toggleSidebar(false)" aria-label="Tutup menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <!-- SuperAdmin Sidebar -->
+        <nav class="tb-nav role-view active" data-role="superadmin">
+            <div class="tb-nav-label">Ringkasan</div>
+            <a href="#" class="tb-nav-item active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+
+            <div class="tb-nav-label">Kesehatan</div>
+            <a href="#" class="tb-nav-item"><i class="bi bi-heart-pulse"></i> Monitoring Kesehatan</a>
+            <div class="tb-nav-sub">
+                <a href="#">Ibu Hamil &amp; Menyusui</a>
+                <a href="#">Balita &amp; Anak</a>
+                <a href="#">Remaja</a>
+                <a href="#">Laporan &amp; Ekspor</a>
+            </div>
+            <a href="#" class="tb-nav-item">
+                <i class="bi bi-mortarboard"></i> Kelas Orang Tua
+                <span class="badge bg-primary ms-auto" style="font-size:0.65rem;">12 Mgg</span>
+            </a>
+
+            <div class="tb-nav-label">Pengguna &amp; Wilayah</div>
+            <a href="#" class="tb-nav-item"><i class="bi bi-people"></i> Kelola Pasien</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-person-badge"></i> Admin Padukuhan</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-geo-alt"></i> Master Padukuhan</a>
+
+            <div class="tb-nav-label">Publikasi</div>
+            <a href="#" class="tb-nav-item"><i class="bi bi-journal-text"></i> Artikel <span class="badge bg-warning text-dark ms-auto" style="font-size:0.65rem;">3</span></a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-question-circle"></i> Tanya Jawab</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-file-earmark-richtext"></i> Poster &amp; Modul</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-megaphone"></i> Info Berjalan</a>
+        </nav>
+
+        <!-- Admin Padukuhan Sidebar -->
+        <nav class="tb-nav role-view" data-role="admin">
+            <div class="px-2 pb-2 pt-1">
+                <div class="p-2 rounded" style="background:rgba(14,122,230,0.18); border:1px solid rgba(14,122,230,0.35);">
+                    <div style="font-size:0.68rem; color:rgba(255,255,255,0.65);">WILAYAH TUGAS</div>
+                    <div class="fw-bold text-white small"><i class="bi bi-geo-alt-fill text-info me-1"></i>Padukuhan Ngrame</div>
+                </div>
+            </div>
+            <div class="tb-nav-label">Ringkasan</div>
+            <a href="#" class="tb-nav-item active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+
+            <div class="tb-nav-label">Monitoring Wilayah</div>
+            <a href="#" class="tb-nav-item"><i class="bi bi-heart-pulse"></i> Ibu Hamil &amp; Menyusui</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-emoji-smile"></i> Balita &amp; Anak</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-activity"></i> Remaja</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-file-earmark-spreadsheet"></i> Laporan Bulanan</a>
+
+            <div class="tb-nav-label">Peserta &amp; Pasien</div>
+            <a href="#" class="tb-nav-item"><i class="bi bi-mortarboard"></i> Peserta Kelas Ortu</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-people"></i> Pasien Padukuhan</a>
+            <a href="#" class="tb-nav-item"><i class="bi bi-journal-text"></i> Artikel Wilayah</a>
+        </nav>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="tb-wrapper">
+        <!-- Topbar -->
+        <header class="tb-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button class="tb-burger" onclick="toggleSidebar(true)" aria-label="Buka menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <img src="assets/images/logos/E-Asfarm-Logo.png" alt="E-Asfarm" id="horizLogo" style="height:36px; display:none;">
+                <a href="/" class="btn btn-tb-white btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-globe2"></i> Halaman Publik
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;font-size:0.78rem;" id="userInitial">SA</span>
+                    <div class="lh-1 d-none d-sm-block">
+                        <div class="fw-bold" style="font-size:0.83rem;" id="userName">SuperAdmin</div>
+                        <div class="text-muted" style="font-size:0.72rem;" id="userRoleLabel">Administrator Utama</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Horizontal Sub-Navbar (Khusus Pasien — Gaya Tabler Topbar) -->
+        <div class="tb-horiz-nav">
+            <div class="px-3 px-lg-4" style="max-width:1360px; margin:0 auto;">
+                <div class="tb-horiz-links">
+                    <a href="#" class="tb-horiz-link active"><i class="bi bi-house"></i> Beranda</a>
+                    <a href="#" class="tb-horiz-link"><i class="bi bi-mortarboard"></i> Kelas Orang Tua <span class="tb-badge tb-bg-blue-lt">Mgg 4</span></a>
+                    <a href="#" class="tb-horiz-link"><i class="bi bi-clipboard2-pulse"></i> Riwayat Monitoring</a>
+                    <a href="#" class="tb-horiz-link"><i class="bi bi-journal-bookmark"></i> Artikel Saya</a>
+                    <a href="#" class="tb-horiz-link"><i class="bi bi-person-gear"></i> Profil Saya</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 1: SUPERADMIN ==================== -->
+        <div class="role-view active" data-role="superadmin">
+            <div class="tb-page-header">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+                    <div>
+                        <div class="tb-pretitle">Overview Sistem</div>
+                        <h1 class="tb-page-title">Dashboard SuperAdmin</h1>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-tb-white"><i class="bi bi-download me-1"></i>Ekspor Laporan</button>
+                        <button class="btn btn-tb-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Pasien</button>
+                    </div>
+                </div>
+            </div>
+
+            <main class="tb-body">
+                <!-- 4 KPI Cards ala Tabler -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-xl-3">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="tb-kpi-sub">Total Pasien</span>
+                                <span class="tb-badge tb-bg-amber-lt">12 Tanpa Wilayah</span>
+                            </div>
+                            <div class="tb-kpi-val">248</div>
+                            <div class="small text-muted">Tersebar di 8 Padukuhan aktif</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="tb-kpi-sub">Kunjungan Bulan Ini</span>
+                                <span class="text-success fw-bold small">+14% <i class="bi bi-graph-up-arrow"></i></span>
+                            </div>
+                            <div class="tb-kpi-val">134</div>
+                            <div class="progress mt-2" style="height:4px;">
+                                <div class="progress-bar bg-primary" style="width:74%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="tb-kpi-sub">Peserta Kelas Ortu</span>
+                                <span class="tb-badge tb-bg-green-lt">29 Lulus</span>
+                            </div>
+                            <div class="tb-kpi-val">86</div>
+                            <div class="small text-muted">Kurikulum 12 minggu aktif</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="tb-kpi-sub">Moderasi Artikel</span>
+                                <span class="status-dot dot-amber"></span>
+                            </div>
+                            <div class="tb-kpi-val">3</div>
+                            <div class="small text-muted">Menunggu persetujuan terbit</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Grafik + Sebaran -->
+                <div class="row g-3 mb-3">
+                    <div class="col-lg-7">
+                        <div class="tb-card">
+                            <div class="tb-card-header">
+                                <h3 class="tb-card-title">Tren Kunjungan Monitoring (6 Bulan)</h3>
+                                <span class="text-muted small">Semua Kategori</span>
+                            </div>
+                            <div class="tb-card-body">
+                                <div class="tb-bars">
+                                    <div class="tb-bar-col"><div class="tb-bar lt" style="height:50%;"></div><small class="text-muted">Jul</small></div>
+                                    <div class="tb-bar-col"><div class="tb-bar lt" style="height:62%;"></div><small class="text-muted">Agu</small></div>
+                                    <div class="tb-bar-col"><div class="tb-bar lt" style="height:57%;"></div><small class="text-muted">Sep</small></div>
+                                    <div class="tb-bar-col"><div class="tb-bar lt" style="height:75%;"></div><small class="text-muted">Okt</small></div>
+                                    <div class="tb-bar-col"><div class="tb-bar lt" style="height:82%;"></div><small class="text-muted">Nov</small></div>
+                                    <div class="tb-bar-col"><div class="tb-bar" style="height:95%;"></div><small class="fw-bold text-primary">Des</small></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="tb-card">
+                            <div class="tb-card-header">
+                                <h3 class="tb-card-title">Sebaran Pasien per Kategori</h3>
+                            </div>
+                            <div class="tb-card-body d-flex flex-column gap-3">
+                                <div>
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>Ibu Hamil &amp; Menyusui</span><strong>92</strong>
+                                    </div>
+                                    <div class="progress" style="height:6px;"><div class="progress-bar bg-primary" style="width:68%;"></div></div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>Balita &amp; Anak</span><strong>104</strong>
+                                    </div>
+                                    <div class="progress" style="height:6px;"><div class="progress-bar bg-success" style="width:78%;"></div></div>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span>Remaja</span><strong>52</strong>
+                                    </div>
+                                    <div class="progress" style="height:6px;"><div class="progress-bar bg-warning" style="width:42%;"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Padat Rapi ala Tabler -->
+                <div class="tb-card">
+                    <div class="tb-card-header">
+                        <h3 class="tb-card-title">Pasien Terbaru</h3>
+                        <div class="d-flex gap-2">
+                            <input type="search" class="form-control form-control-sm" style="max-width:200px;" placeholder="Cari pasien...">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="tb-table">
+                            <thead>
+                                <tr>
+                                    <th>Pasien</th>
+                                    <th>Padukuhan</th>
+                                    <th>Metode Masuk</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><div class="fw-semibold">Siti Rahmawati</div><div class="text-muted small">0812-3456-7890</div></td>
+                                    <td>Padukuhan Ngrame</td>
+                                    <td><span class="tb-badge tb-bg-blue-lt"><i class="bi bi-google"></i> Google</span></td>
+                                    <td><span class="status-dot dot-green"></span>Aktif</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-tb-white btn-sm py-1 px-2">Detail</button>
+                                        <button class="btn btn-tb-white btn-sm py-1 px-2">Edit</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><div class="fw-semibold">Dewi Lestari</div><div class="text-muted small">0857-2231-9088</div></td>
+                                    <td><span class="tb-badge tb-bg-amber-lt">Belum Memilih</span></td>
+                                    <td><span class="tb-badge tb-bg-blue-lt"><i class="bi bi-google"></i> Google</span></td>
+                                    <td><span class="status-dot dot-green"></span>Aktif</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-tb-primary btn-sm py-1 px-2">Atur Wilayah</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><div class="fw-semibold">Rina Kusuma</div><div class="text-muted small">0813-9012-4410</div></td>
+                                    <td>Padukuhan Tamantirto</td>
+                                    <td><span class="tb-badge tb-bg-green-lt">Manual</span></td>
+                                    <td><span class="status-dot dot-green"></span>Aktif</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-tb-white btn-sm py-1 px-2">Detail</button>
+                                        <button class="btn btn-tb-white btn-sm py-1 px-2">Edit</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ==================== VIEW 2: ADMIN PADUKUHAN ==================== -->
+        <div class="role-view" data-role="admin">
+            <div class="tb-page-header">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+                    <div>
+                        <div class="tb-pretitle">Admin Padukuhan · Ngrame</div>
+                        <h1 class="tb-page-title">Ringkasan Wilayah Padukuhan Ngrame</h1>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-tb-white"><i class="bi bi-file-earmark-pdf me-1"></i>Rekap PDF</button>
+                        <button class="btn btn-tb-primary"><i class="bi bi-plus-lg me-1"></i>Input Kunjungan</button>
+                    </div>
+                </div>
+            </div>
+
+            <main class="tb-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3"><div class="tb-card tb-card-body"><div class="tb-kpi-sub">Pasien Wilayah</div><div class="tb-kpi-val">42</div></div></div>
+                    <div class="col-6 col-md-3"><div class="tb-card tb-card-body"><div class="tb-kpi-sub">Ibu Hamil</div><div class="tb-kpi-val">14</div></div></div>
+                    <div class="col-6 col-md-3"><div class="tb-card tb-card-body"><div class="tb-kpi-sub">Balita</div><div class="tb-kpi-val">19</div></div></div>
+                    <div class="col-6 col-md-3"><div class="tb-card tb-card-body"><div class="tb-kpi-sub">Peserta Kelas Ortu</div><div class="tb-kpi-val">16</div></div></div>
+                </div>
+
+                <div class="tb-card">
+                    <div class="tb-card-header">
+                        <h3 class="tb-card-title">Kunjungan Monitoring Terbaru — Ngrame</h3>
+                        <input type="search" class="form-control form-control-sm" style="max-width:210px;" placeholder="Cari nama pasien...">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="tb-table">
+                            <thead>
+                                <tr>
+                                    <th>Pasien</th>
+                                    <th>Kategori</th>
+                                    <th>Kunjungan Terakhir</th>
+                                    <th>Ringkasan Klinis</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold">Siti Rahmawati</td>
+                                    <td><span class="tb-badge tb-bg-blue-lt">Ibu Hamil</span></td>
+                                    <td>28 Des 2026 (Ke-4)</td>
+                                    <td>TD 118/76 mmHg, TTD rutin</td>
+                                    <td class="text-end"><button class="btn btn-tb-white btn-sm py-1 px-2">Detail</button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Ananda Rafi (28 bln)</td>
+                                    <td><span class="tb-badge tb-bg-green-lt">Balita</span></td>
+                                    <td>26 Des 2026 (Ke-6)</td>
+                                    <td>BB 12.4 kg, status gizi baik</td>
+                                    <td class="text-end"><button class="btn btn-tb-white btn-sm py-1 px-2">Detail</button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Nadia Putri</td>
+                                    <td><span class="tb-badge tb-bg-amber-lt">Remaja</span></td>
+                                    <td>22 Des 2026 (Ke-2)</td>
+                                    <td>Hb 11.4 g/dL, pantau TTD</td>
+                                    <td class="text-end"><button class="btn btn-tb-white btn-sm py-1 px-2">Detail</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- ==================== VIEW 3: PASIEN (TOPBAR CLEAN) ==================== -->
+        <div class="role-view" data-role="pasien">
+            <div class="tb-page-header">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+                    <div>
+                        <div class="tb-pretitle">Portal Pasien · Padukuhan Ngrame</div>
+                        <h1 class="tb-page-title">Halo, Siti Rahmawati</h1>
+                    </div>
+                    <button class="btn btn-success btn-sm fw-semibold px-3 py-2" style="border-radius:5px;">
+                        <i class="bi bi-whatsapp me-1"></i>Konsultasi Apoteker
+                    </button>
+                </div>
+            </div>
+
+            <main class="tb-body">
+                <!-- Kelas Orang Tua Highlight -->
+                <div class="tb-card mb-3">
+                    <div class="tb-card-body">
+                        <div class="row align-items-center g-3">
+                            <div class="col-lg-8">
+                                <span class="tb-badge tb-bg-blue-lt mb-2">Kelas Orang Tua · Minggu ke-4 dari 12</span>
+                                <h4 class="fw-bold mb-1">Pemantauan Gizi &amp; ASI Eksklusif</h4>
+                                <p class="text-muted small mb-3">Selesaikan bacaan modul dan kuis singkat minggu ini untuk melanjutkan ke minggu ke-5.</p>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="text-muted">Progres Kurikulum</span>
+                                    <strong class="text-primary">33% (4/12 Minggu)</strong>
+                                </div>
+                                <div class="progress" style="height:6px;">
+                                    <div class="progress-bar bg-primary" style="width:33%;"></div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 text-lg-end">
+                                <button class="btn btn-tb-primary w-100 w-lg-auto mb-2"><i class="bi bi-play-fill me-1"></i>Lanjutkan Belajar</button>
+                                <button class="btn btn-tb-white w-100 w-lg-auto">Status Sertifikat</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Monitoring -->
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="tb-kpi-sub">Ibu Hamil &amp; Menyusui</span>
+                                <span class="tb-badge tb-bg-green-lt">4 Kunjungan</span>
+                            </div>
+                            <p class="small text-muted mb-3">Terakhir diperbarui 28 Des 2026 oleh Kader Padukuhan Ngrame.</p>
+                            <a href="#" class="small fw-bold text-primary text-decoration-none">Lihat Riwayat <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="tb-kpi-sub">Balita &amp; Anak</span>
+                                <span class="tb-badge tb-bg-blue-lt">6 Kunjungan</span>
+                            </div>
+                            <p class="small text-muted mb-3">Rekap berat badan, tinggi badan, status gizi, dan imunisasi.</p>
+                            <a href="#" class="small fw-bold text-primary text-decoration-none">Lihat Riwayat <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="tb-card tb-card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="tb-kpi-sub">Remaja</span>
+                                <span class="badge bg-light text-muted border">Belum Ada</span>
+                            </div>
+                            <p class="small text-muted mb-3">Catatan pemeriksaan Hb, antropometri, dan konsumsi TTD.</p>
+                            <a href="#" class="small fw-bold text-muted text-decoration-none">Lihat Detail <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+const roleMeta = {
+    superadmin: { initial: 'SA', name: 'SuperAdmin', label: 'Administrator Utama', horizontal: false },
+    admin:      { initial: 'AN', name: 'Kader Ngrame', label: 'Admin Padukuhan', horizontal: false },
+    pasien:     { initial: 'SR', name: 'Siti Rahmawati', label: 'Pasien · Google', horizontal: true }
+};
+
+function switchRole(role, btn) {
+    document.querySelectorAll('.role-btn').forEach(b => {
+        if (!b.classList.contains('compare-link')) b.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+
+    document.querySelectorAll('.role-view').forEach(el => {
+        el.classList.toggle('active', el.dataset.role === role);
+    });
+
+    const meta = roleMeta[role];
+    document.getElementById('tbPage').classList.toggle('horizontal-mode', meta.horizontal);
+    document.getElementById('horizLogo').style.display = meta.horizontal ? 'block' : 'none';
+    document.getElementById('userInitial').textContent = meta.initial;
+    document.getElementById('userName').textContent = meta.name;
+    document.getElementById('userRoleLabel').textContent = meta.label;
+
+    toggleSidebar(false);
+}
+
+function toggleSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('open', open);
+    document.getElementById('backdrop').classList.toggle('open', open);
+}
+</script>
+</body>
+</html>

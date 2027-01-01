@@ -64,7 +64,7 @@
 </div>
 
 <div class="card">
-    <div class="card-header" style="background:#047d78;color:#fff;">
+    <div class="card-header" style="background:#0E7AE6;color:#fff;">
         <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
     </div>
     <div class="card-body">
@@ -127,7 +127,7 @@
                                     <h6><i class="fas fa-syringe"></i> Imunisasi</h6>
                                     <?php if ($detail['imunisasi']): ?>
                                     <table class="table table-sm">
-                                        <tr><td>Status</td><td><?= $detail['imunisasi']['status_imunisasi'] == 'lengkap' ? '<span class="badge badge-success">Lengkap</span>' : '<span class="badge badge-warning">Belum Lengkap</span>' ?></td></tr>
+                                        <tr><td>Status</td><td><?= strtolower(trim((string) ($detail['imunisasi']['status_imunisasi'] ?? ''))) === 'lengkap' ? '<span class="badge badge-success">Lengkap</span>' : '<span class="badge badge-warning">' . esc($detail['imunisasi']['status_imunisasi'] ?: 'Belum Lengkap') . '</span>' ?></td></tr>
                                     </table>
                                     <?php endif; ?>
                                 </div>

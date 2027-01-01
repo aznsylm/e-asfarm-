@@ -120,12 +120,18 @@ class MonitoringRemajaController extends BaseController
                 $alertData['ttd'][] = ['nama' => $row['nama_lengkap'], 'hp' => $row['no_hp_wali'], 'detail' => 'Tidak diminum', 'padukuhan' => $row['nama_padukuhan'], 'tanggal' => $row['tanggal_kunjungan'], 'monitoring_id' => $row['monitoring_id']];
                 $alertCount++;
             }
-            // 3. Anemia
+            // 3. Anemia — kecualikan "Tidak Ada" agar tidak memicu false positive
             if (!empty($row['gejala_anemia'])) {
                 $gejala = json_decode($row['gejala_anemia'], true);
-                if (is_array($gejala) && count($gejala) > 0) {
-                    $alertData['anemia'][] = ['nama' => $row['nama_lengkap'], 'hp' => $row['no_hp_wali'], 'detail' => implode(', ', $gejala), 'padukuhan' => $row['nama_padukuhan'], 'tanggal' => $row['tanggal_kunjungan'], 'monitoring_id' => $row['monitoring_id']];
-                    $alertCount++;
+                if (is_array($gejala)) {
+                    $gejalaAktif = array_values(array_filter($gejala, static function ($g) {
+                        $v = strtolower(trim((string) $g));
+                        return $v !== '' && $v !== 'tidak ada';
+                    }));
+                    if (count($gejalaAktif) > 0) {
+                        $alertData['anemia'][] = ['nama' => $row['nama_lengkap'], 'hp' => $row['no_hp_wali'], 'detail' => implode(', ', $gejalaAktif), 'padukuhan' => $row['nama_padukuhan'], 'tanggal' => $row['tanggal_kunjungan'], 'monitoring_id' => $row['monitoring_id']];
+                        $alertCount++;
+                    }
                 }
             }
             // 4. Tidak sarapan
@@ -156,8 +162,12 @@ class MonitoringRemajaController extends BaseController
                     }
                 });
         
-        if ($role === 'admin' && $padukuhanId) {
-            $builder->where('users.padukuhan_id', $padukuhanId);
+        if ($role === 'admin') {
+            if ((int) $padukuhanId > 0) {
+                $builder->where('users.padukuhan_id', (int) $padukuhanId);
+            } else {
+                $builder->where('1 = 0', null, false);
+            }
         }
         
         $users = $builder->get()->getResultArray();
@@ -177,12 +187,23 @@ class MonitoringRemajaController extends BaseController
         $db->transStart();
 
         try {
-            $adminId = session()->get('user_id') ?? auth()->id();
-            $userId = $this->request->getPost('user_id');
+            $adminId = (int) (session()->get('user_id') ?? 0);
+            $userId = (int) $this->request->getPost('user_id');
+
+            if (session()->get('role') !== 'superadmin') {
+                $adminPadId = (int) session()->get('padukuhan_id');
+                $targetPatient = $this->userModel->find($userId);
+                if ($adminPadId <= 0 || ! $targetPatient || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
+                    $db->transRollback();
+                    session()->setFlashdata('error', 'Akses ditolak: pasien di luar Padukuhan Anda');
+                    return redirect()->to(base_url('admin/monitoring/remaja'));
+                }
+            }
 
             $existingMonitoring = $this->monitoringRemajaModel->getByUserIdAndCategory($userId, 'remaja');
             
             if ($existingMonitoring) {
+                $db->transRollback();
                 session()->setFlashdata('error', 'Pasien sudah memiliki monitoring remaja aktif');
                 return redirect()->back()->withInput();
             }
@@ -230,11 +251,13 @@ class MonitoringRemajaController extends BaseController
 
             $jenisKelamin = $this->request->getPost('jenis_kelamin');
             if ($jenisKelamin === 'P') {
+                $sudahHaid = strtolower(trim((string) ($this->request->getPost('sudah_menstruasi') ?: 'tidak'))) === 'ya' ? 'ya' : 'tidak';
+                $nyeriHaid = strtolower(trim((string) ($this->request->getPost('nyeri_haid') ?: 'tidak'))) === 'ya' ? 'ya' : 'tidak';
                 $this->haidModel->insert([
                     'kunjungan_id' => $kunjunganId,
-                    'sudah_menstruasi' => $this->request->getPost('sudah_menstruasi') ?: 'Tidak',
+                    'sudah_menstruasi' => $sudahHaid,
                     'keteraturan_haid' => $this->request->getPost('keteraturan_haid') ?: 'Belum Menstruasi',
-                    'nyeri_haid' => $this->request->getPost('nyeri_haid') ?: 'Tidak',
+                    'nyeri_haid' => $nyeriHaid,
                     'created_at' => date('Y-m-d H:i:s')
                 ]);
             }
@@ -287,8 +310,12 @@ class MonitoringRemajaController extends BaseController
         if (session()->get('role') === 'superadmin') {
             return true;
         }
+        $adminPadId = (int) session()->get('padukuhan_id');
+        if ($adminPadId <= 0) {
+            return false;
+        }
         $user = $this->userModel->find($monitoring['user_id']);
-        return $user && (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+        return $user && (int) ($user['padukuhan_id'] ?? 0) === $adminPadId;
     }
 
     public function riwayat($monitoringId)
@@ -327,8 +354,8 @@ class MonitoringRemajaController extends BaseController
     {
         $monitoring = $this->monitoringRemajaModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/remaja'));
         }
 
@@ -347,10 +374,17 @@ class MonitoringRemajaController extends BaseController
 
     public function storeKunjungan($monitoringId)
     {
+        $monitoring = $this->monitoringRemajaModel->find($monitoringId);
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/remaja'));
+        }
+
         $db = \Config\Database::connect();
         $db->transStart();
 
         try {
+            $db->query('SELECT id FROM monitoring_remaja WHERE id = ? FOR UPDATE', [$monitoringId]);
             $kunjunganKe = $this->kunjunganModel->getNextKunjunganKe($monitoringId);
             $tanggalKunjungan = $this->request->getPost('tanggal_kunjungan') ?: date('Y-m-d');
 
@@ -379,11 +413,13 @@ class MonitoringRemajaController extends BaseController
 
             $identitas = $this->identitasModel->where('monitoring_id', $monitoringId)->first();
             if ($identitas && $identitas['jenis_kelamin'] === 'P') {
+                $sudahHaid = strtolower(trim((string) ($this->request->getPost('sudah_menstruasi') ?: 'tidak'))) === 'ya' ? 'ya' : 'tidak';
+                $nyeriHaid = strtolower(trim((string) ($this->request->getPost('nyeri_haid') ?: 'tidak'))) === 'ya' ? 'ya' : 'tidak';
                 $this->haidModel->insert([
                     'kunjungan_id' => $kunjunganId,
-                    'sudah_menstruasi' => $this->request->getPost('sudah_menstruasi') ?: 'Tidak',
+                    'sudah_menstruasi' => $sudahHaid,
                     'keteraturan_haid' => $this->request->getPost('keteraturan_haid') ?: 'Belum Menstruasi',
-                    'nyeri_haid' => $this->request->getPost('nyeri_haid') ?: 'Tidak',
+                    'nyeri_haid' => $nyeriHaid,
                     'created_at' => date('Y-m-d H:i:s')
                 ]);
             }
@@ -580,11 +616,21 @@ class MonitoringRemajaController extends BaseController
 
             $identitas = $this->identitasModel->where('monitoring_id', $monitoringId)->first();
             if ($identitas && $identitas['jenis_kelamin'] === 'P') {
-                $this->haidModel->where('kunjungan_id', $kunjunganId)->set([
-                    'sudah_menstruasi' => $this->request->getPost('sudah_menstruasi') ?: 'Tidak',
+                $sudahHaid = strtolower(trim((string) ($this->request->getPost('sudah_menstruasi') ?: 'tidak'))) === 'ya' ? 'ya' : 'tidak';
+                $nyeriHaid = strtolower(trim((string) ($this->request->getPost('nyeri_haid') ?: 'tidak'))) === 'ya' ? 'ya' : 'tidak';
+                $haidPayload = [
+                    'sudah_menstruasi' => $sudahHaid,
                     'keteraturan_haid' => $this->request->getPost('keteraturan_haid') ?: 'Belum Menstruasi',
-                    'nyeri_haid' => $this->request->getPost('nyeri_haid') ?: 'Tidak'
-                ])->update();
+                    'nyeri_haid' => $nyeriHaid,
+                ];
+                $existingHaid = $this->haidModel->where('kunjungan_id', $kunjunganId)->first();
+                if ($existingHaid) {
+                    $this->haidModel->where('kunjungan_id', $kunjunganId)->set($haidPayload)->update();
+                } else {
+                    $haidPayload['kunjungan_id'] = $kunjunganId;
+                    $haidPayload['created_at']   = date('Y-m-d H:i:s');
+                    $this->haidModel->insert($haidPayload);
+                }
             }
 
             $risikoPtm = $this->request->getPost('risiko_ptm') ?? [];

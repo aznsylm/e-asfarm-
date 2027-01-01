@@ -1,25 +1,23 @@
-<!-- Header Template untuk Semua Export PDF -->
-<div style="text-align: center; margin-bottom: 20px; border-bottom: 3px solid #047d78; padding-bottom: 15px;">
-    <h1 style="color: #047d78; margin: 0; font-size: 18px;">SISTEM MONITORING KESEHATAN E-ASFARM</h1>
-    <h2 style="color: #047d78; margin: 5px 0; font-size: 16px;"><?= $title ?></h2>
-    <?php if (isset($subtitle)): ?>
-    <h3 style="color: #666; margin: 5px 0; font-size: 13px;"><?= $subtitle ?></h3>
+<!-- Header Formal Standar untuk Semua Export PDF E-Asfarm -->
+<div style="text-align: center; margin-bottom: 16px; border-bottom: 2px solid #000000; padding-bottom: 10px; font-family: 'Times New Roman', Times, serif; color: #000000;">
+    <h1 style="color: #000000; margin: 0; font-size: 15pt; font-weight: bold; letter-spacing: 0.5px;">SISTEM MONITORING KESEHATAN E-ASFARM</h1>
+    <h2 style="color: #000000; margin: 4px 0 0; font-size: 12.5pt; font-weight: bold;"><?= esc($title) ?></h2>
+    <?php if (isset($subtitle) && $subtitle !== ''): ?>
+    <p style="color: #000000; margin: 4px 0 0; font-size: 10.5pt;"><?= esc($subtitle) ?></p>
     <?php endif; ?>
 </div>
 
-<div style="background-color: #f9f9f9; padding: 12px; margin-bottom: 20px; border-radius: 5px; font-size: 11px;">
-    <table style="width: 100%; border: none;">
-        <tr>
-            <td style="width: 25%; font-weight: bold; border: none; padding: 3px 0;">Padukuhan</td>
-            <td style="width: 25%; border: none; padding: 3px 0;">: <?= esc($adminPadukuhan ?? '-') ?></td>
-            <td style="width: 25%; font-weight: bold; border: none; padding: 3px 0;">Dicetak oleh</td>
-            <td style="width: 25%; border: none; padding: 3px 0;">: <?= esc($adminName ?? session()->get('username')) ?></td>
-        </tr>
-        <tr>
-            <td style="font-weight: bold; border: none; padding: 3px 0;">No. HP Admin</td>
-            <td style="border: none; padding: 3px 0;">: <?= esc($adminPhone ?? '-') ?></td>
-            <td style="font-weight: bold; border: none; padding: 3px 0;">Tanggal Cetak</td>
-            <td style="border: none; padding: 3px 0;">: <?= date('d/m/Y H:i:s') ?></td>
-        </tr>
-    </table>
-</div>
+<table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-family: 'Times New Roman', Times, serif; font-size: 10pt; color: #000000; border: 1px solid #000000;">
+    <tr>
+        <td style="width: 20%; font-weight: bold; padding: 5px 8px; border: 1px solid #000000;">Padukuhan</td>
+        <td style="width: 30%; padding: 5px 8px; border: 1px solid #000000;"><?= esc($adminPadukuhan ?? '-') ?></td>
+        <td style="width: 20%; font-weight: bold; padding: 5px 8px; border: 1px solid #000000;">Dicetak Oleh</td>
+        <td style="width: 30%; padding: 5px 8px; border: 1px solid #000000;"><?= esc($adminName ?? session()->get('username')) ?></td>
+    </tr>
+    <tr>
+        <td style="font-weight: bold; padding: 5px 8px; border: 1px solid #000000;">No. HP Admin</td>
+        <td style="padding: 5px 8px; border: 1px solid #000000;"><?= esc($adminPhone ?? '-') ?></td>
+        <td style="font-weight: bold; padding: 5px 8px; border: 1px solid #000000;">Tanggal Cetak</td>
+        <td style="padding: 5px 8px; border: 1px solid #000000;"><?= date('d/m/Y H:i') ?> WIB</td>
+    </tr>
+</table>

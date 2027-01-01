@@ -158,8 +158,12 @@ class MonitoringBalitaController extends BaseController
                     }
                 });
         
-        if ($role === 'admin' && $padukuhanId) {
-            $builder->where('users.padukuhan_id', $padukuhanId);
+        if ($role === 'admin') {
+            if ((int) $padukuhanId > 0) {
+                $builder->where('users.padukuhan_id', (int) $padukuhanId);
+            } else {
+                $builder->where('1 = 0', null, false);
+            }
         }
         
         $users = $builder->get()->getResultArray();
@@ -177,10 +181,21 @@ class MonitoringBalitaController extends BaseController
         $db->transStart();
 
         try {
+            $targetUserId = (int) $this->request->getPost('user_id');
+            if (session()->get('role') !== 'superadmin') {
+                $adminPadId = (int) session()->get('padukuhan_id');
+                $targetPatient = $this->userModel->find($targetUserId);
+                if ($adminPadId <= 0 || ! $targetPatient || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
+                    $db->transRollback();
+                    return redirect()->to('/admin/monitoring/balita')->with('error', 'Akses ditolak: pasien di luar Padukuhan Anda');
+                }
+            }
+
             // Cek apakah user sudah punya monitoring balita
-            $existingMonitoring = $this->monitoringModel->getByUserIdAndCategory($this->request->getPost('user_id'), 'balita');
+            $existingMonitoring = $this->monitoringModel->getByUserIdAndCategory($targetUserId, 'balita');
 
             if ($existingMonitoring) {
+                $db->transRollback();
                 return redirect()->back()->with('error', 'User ini sudah memiliki data monitoring balita');
             }
 
@@ -233,15 +248,19 @@ class MonitoringBalitaController extends BaseController
                 'status_imunisasi' => $this->request->getPost('status_imunisasi')
             ]);
 
-            // 6a. Insert detail imunisasi (9 jenis vaksin)
+            // 6a. Insert detail imunisasi (9 jenis vaksin) — filter string kosong agar tidak simpan [""]
             $vaksinData = $this->request->getPost('vaksin');
-            if ($vaksinData) {
+            if (is_array($vaksinData)) {
                 foreach ($vaksinData as $jenisVaksin => $waktuArray) {
-                    if (!empty($waktuArray)) {
+                    $cleanWaktu = array_values(array_filter(
+                        array_map(static fn($v) => trim((string) $v), (array) $waktuArray),
+                        static fn($v) => $v !== ''
+                    ));
+                    if (! empty($cleanWaktu)) {
                         $this->imunisasiDetailModel->insert([
                             'kunjungan_balita_imunisasi_id' => $imunisasiId,
                             'jenis_vaksin' => $jenisVaksin,
-                            'waktu_pemberian' => json_encode($waktuArray)
+                            'waktu_pemberian' => json_encode($cleanWaktu, JSON_UNESCAPED_UNICODE)
                         ]);
                     }
                 }
@@ -291,8 +310,12 @@ class MonitoringBalitaController extends BaseController
         if (session()->get('role') === 'superadmin') {
             return true;
         }
+        $adminPadId = (int) session()->get('padukuhan_id');
+        if ($adminPadId <= 0) {
+            return false;
+        }
         $user = $this->userModel->find($monitoring['user_id']);
-        return $user && (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+        return $user && (int) ($user['padukuhan_id'] ?? 0) === $adminPadId;
     }
 
     public function riwayat($monitoringId)
@@ -332,8 +355,8 @@ class MonitoringBalitaController extends BaseController
     public function inputKunjungan($monitoringId)
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
-        if (!$monitoring) {
-            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
@@ -355,13 +378,22 @@ class MonitoringBalitaController extends BaseController
         $db->transStart();
 
         try {
-            $monitoringId = $this->request->getPost('monitoring_balita_id');
+            $monitoringId = (int) $this->request->getPost('monitoring_balita_id');
+            $monitoring = $this->monitoringModel->find($monitoringId);
+            if (!$this->canAccessMonitoring($monitoring)) {
+                $db->transRollback();
+                return redirect()->to('/admin/monitoring/balita')->with('error', 'Data tidak ditemukan atau akses ditolak');
+            }
+
+            // Kunci baris parent agar kunjungan_ke atomik dan tidak duplikat pada submit paralel
+            $db->query('SELECT id FROM monitoring_balita WHERE id = ? FOR UPDATE', [$monitoringId]);
+            $kunjunganKe = $this->kunjunganModel->getNextKunjunganKe($monitoringId);
 
             // Insert kunjungan
             $kunjunganId = $this->kunjunganModel->insert([
                 'monitoring_balita_id' => $monitoringId,
                 'tanggal_kunjungan' => $this->request->getPost('tanggal_kunjungan'),
-                'kunjungan_ke' => $this->request->getPost('kunjungan_ke')
+                'kunjungan_ke' => $kunjunganKe
             ]);
 
             // Insert antropometri
@@ -391,15 +423,19 @@ class MonitoringBalitaController extends BaseController
                 'status_imunisasi' => $this->request->getPost('status_imunisasi')
             ]);
 
-            // Insert detail imunisasi
+            // Insert detail imunisasi — filter string kosong agar tidak simpan [""]
             $vaksinData = $this->request->getPost('vaksin');
-            if ($vaksinData) {
+            if (is_array($vaksinData)) {
                 foreach ($vaksinData as $jenisVaksin => $waktuArray) {
-                    if (!empty($waktuArray)) {
+                    $cleanWaktu = array_values(array_filter(
+                        array_map(static fn($v) => trim((string) $v), (array) $waktuArray),
+                        static fn($v) => $v !== ''
+                    ));
+                    if (! empty($cleanWaktu)) {
                         $this->imunisasiDetailModel->insert([
                             'kunjungan_balita_imunisasi_id' => $imunisasiId,
                             'jenis_vaksin' => $jenisVaksin,
-                            'waktu_pemberian' => json_encode($waktuArray)
+                            'waktu_pemberian' => json_encode($cleanWaktu, JSON_UNESCAPED_UNICODE)
                         ]);
                     }
                 }
@@ -449,7 +485,16 @@ class MonitoringBalitaController extends BaseController
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
-        $users = $this->userModel->where('role', 'pengguna')->findAll();
+        $userQuery = $this->userModel->where('role', 'pengguna');
+        if (session()->get('role') === 'admin') {
+            $adminPadId = (int) session()->get('padukuhan_id');
+            if ($adminPadId > 0) {
+                $userQuery->where('padukuhan_id', $adminPadId);
+            } else {
+                $userQuery->where('1 = 0', null, false);
+            }
+        }
+        $users = $userQuery->findAll();
 
         $data = [
             'title' => 'Edit Data Balita',
@@ -469,6 +514,9 @@ class MonitoringBalitaController extends BaseController
         }
 
         $identitas = $this->identitasModel->getByMonitoringId($monitoringId);
+        if (! $identitas) {
+            return redirect()->to('/admin/monitoring/balita/riwayat/' . $monitoringId)->with('error', 'Data identitas balita tidak ditemukan');
+        }
 
         $this->identitasModel->update($identitas['id'], [
             'nama_anak' => $this->request->getPost('nama_anak'),
@@ -576,17 +624,23 @@ class MonitoringBalitaController extends BaseController
                     'status_imunisasi' => $this->request->getPost('status_imunisasi')
                 ]);
 
-                // Delete old detail and insert new
-                $this->imunisasiDetailModel->where('kunjungan_balita_imunisasi_id', $imunisasi['id'])->delete();
-                $vaksinData = $this->request->getPost('vaksin');
-                if ($vaksinData) {
-                    foreach ($vaksinData as $jenisVaksin => $waktuArray) {
-                        if (!empty($waktuArray)) {
-                            $this->imunisasiDetailModel->insert([
-                                'kunjungan_balita_imunisasi_id' => $imunisasi['id'],
-                                'jenis_vaksin' => $jenisVaksin,
-                                'waktu_pemberian' => json_encode($waktuArray)
-                            ]);
+                // Hanya perbarui detail vaksin bila form memang mengirimkan section vaksin (cegah data loss)
+                if ($this->request->getPost('vaksin_submitted') === '1') {
+                    $this->imunisasiDetailModel->where('kunjungan_balita_imunisasi_id', $imunisasi['id'])->delete();
+                    $vaksinData = $this->request->getPost('vaksin');
+                    if (is_array($vaksinData)) {
+                        foreach ($vaksinData as $jenisVaksin => $waktuArray) {
+                            $cleanWaktu = array_values(array_filter(
+                                array_map(static fn($v) => trim((string) $v), (array) $waktuArray),
+                                static fn($v) => $v !== ''
+                            ));
+                            if (! empty($cleanWaktu)) {
+                                $this->imunisasiDetailModel->insert([
+                                    'kunjungan_balita_imunisasi_id' => $imunisasi['id'],
+                                    'jenis_vaksin' => $jenisVaksin,
+                                    'waktu_pemberian' => json_encode($cleanWaktu, JSON_UNESCAPED_UNICODE)
+                                ]);
+                            }
                         }
                     }
                 }

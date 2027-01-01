@@ -87,14 +87,15 @@
                                 <a href="<?= base_url('admin/monitoring/input-kunjungan/'.$m['id']) ?>" class="btn btn-sm btn-success" title="Tambah Kunjungan">
                                     <i class="fas fa-plus"></i>
                                 </a>
-                                <a href="<?= base_url('admin/monitoring/delete-monitoring/'.$m['id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus semua data monitoring pasien ini?')" title="Hapus Monitoring">
-                                    <i class="fas fa-trash"></i>
-                                </a>
+                                <form action="<?= base_url('admin/monitoring/delete-monitoring/'.$m['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus semua data monitoring pasien ini?')">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Hapus Monitoring"><i class="fas fa-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
             </div>
         <?php endif; ?>
     </div>
@@ -126,7 +127,7 @@
 
                 <?php if(!empty($alertData['td_tinggi'])): ?>
                 <h6 class="mt-3">Tekanan Darah Tinggi (<?= count($alertData['td_tinggi']) ?>)</h6>
-                <table class="table table-sm table-bordered">
+                <div class="table-responsive"><table class="table table-sm table-bordered">
                     <thead><tr><th>No</th><th>Nama</th><th>Padukuhan</th><th>No HP/WA</th><th>Tekanan Darah</th><th>Tgl Kunjungan</th><th>Aksi</th></tr></thead>
                     <tbody>
                         <?php $no=1; foreach($alertData['td_tinggi'] as $item): ?>
@@ -134,19 +135,19 @@
                             <td><?= $no++ ?></td>
                             <td><?= esc($item['nama']) ?></td>
                             <td><?= esc($item['padukuhan'] ?? '-') ?></td>
-                            <td><a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $item['hp']) ?>" target="_blank" class="text-success"><?= esc($item['hp']) ?></a></td>
+                            <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
                             <td><a href="<?= base_url('admin/monitoring/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
                 <?php endif; ?>
 
                 <?php if(!empty($alertData['lila_rendah'])): ?>
                 <h6 class="mt-3">LILA Rendah (<?= count($alertData['lila_rendah']) ?>)</h6>
-                <table class="table table-sm table-bordered">
+                <div class="table-responsive"><table class="table table-sm table-bordered">
                     <thead><tr><th>No</th><th>Nama</th><th>Padukuhan</th><th>No HP/WA</th><th>LILA</th><th>Tgl Kunjungan</th><th>Aksi</th></tr></thead>
                     <tbody>
                         <?php $no=1; foreach($alertData['lila_rendah'] as $item): ?>
@@ -154,19 +155,19 @@
                             <td><?= $no++ ?></td>
                             <td><?= esc($item['nama']) ?></td>
                             <td><?= esc($item['padukuhan'] ?? '-') ?></td>
-                            <td><a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $item['hp']) ?>" target="_blank" class="text-success"><?= esc($item['hp']) ?></a></td>
+                            <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
                             <td><a href="<?= base_url('admin/monitoring/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
                 <?php endif; ?>
 
                 <?php if(!empty($alertData['anemia'])): ?>
                 <h6 class="mt-3">Anemia (<?= count($alertData['anemia']) ?>)</h6>
-                <table class="table table-sm table-bordered">
+                <div class="table-responsive"><table class="table table-sm table-bordered">
                     <thead><tr><th>No</th><th>Nama</th><th>Padukuhan</th><th>No HP/WA</th><th>Gejala</th><th>Tgl Kunjungan</th><th>Aksi</th></tr></thead>
                     <tbody>
                         <?php $no=1; foreach($alertData['anemia'] as $item): ?>
@@ -174,19 +175,19 @@
                             <td><?= $no++ ?></td>
                             <td><?= esc($item['nama']) ?></td>
                             <td><?= esc($item['padukuhan'] ?? '-') ?></td>
-                            <td><a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $item['hp']) ?>" target="_blank" class="text-success"><?= esc($item['hp']) ?></a></td>
+                            <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
                             <td><a href="<?= base_url('admin/monitoring/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
                 <?php endif; ?>
 
                 <?php if(!empty($alertData['hpl_dekat'])): ?>
                 <h6 class="mt-3">HPL Dekat (<?= count($alertData['hpl_dekat']) ?>)</h6>
-                <table class="table table-sm table-bordered">
+                <div class="table-responsive"><table class="table table-sm table-bordered">
                     <thead><tr><th>No</th><th>Nama</th><th>Padukuhan</th><th>No HP/WA</th><th>Sisa Waktu</th><th>HPL</th><th>Aksi</th></tr></thead>
                     <tbody>
                         <?php $no=1; foreach($alertData['hpl_dekat'] as $item): ?>
@@ -194,14 +195,14 @@
                             <td><?= $no++ ?></td>
                             <td><?= esc($item['nama']) ?></td>
                             <td><?= esc($item['padukuhan'] ?? '-') ?></td>
-                            <td><a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $item['hp']) ?>" target="_blank" class="text-success"><?= esc($item['hp']) ?></a></td>
+                            <td><a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $item['hp'])) ?>" target="_blank" rel="noopener noreferrer" class="text-success"><?= esc($item['hp']) ?></a></td>
                             <td><?= esc($item['detail']) ?></td>
                             <td><?= isset($item['tanggal']) ? date('d/m/Y', strtotime($item['tanggal'])) : '-' ?></td>
                             <td><a href="<?= base_url('admin/monitoring/riwayat/'.$item['monitoring_id']) ?>" class="btn btn-info btn-sm" title="Lihat Detail"><i class="fas fa-eye"></i></a></td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
-                </table>
+                </table></div>
                 <?php endif; ?>
             </div>
         </div>

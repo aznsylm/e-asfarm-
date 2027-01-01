@@ -33,7 +33,7 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Pilih Pasien *</label>
-                                    <select name="user_id" class="form-select" required>
+                                    <select name="user_id" class="form-control" required>
                                         <option value="">-- Pilih Pasien --</option>
                                         <?php foreach($users as $user): ?>
                                             <option value="<?= $user['id'] ?>" <?= $selectedUserId == $user['id'] ? 'selected' : '' ?>>
@@ -163,14 +163,14 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Sudah Menstruasi?</label>
-                                        <select name="sudah_menstruasi" id="sudah_menstruasi" class="form-select">
+                                        <select name="sudah_menstruasi" id="sudah_menstruasi" class="form-control">
                                             <option value="Ya">Ya</option>
                                             <option value="Tidak">Tidak</option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Keteraturan Haid</label>
-                                        <select name="keteraturan_haid" id="keteraturan_haid" class="form-select">
+                                        <select name="keteraturan_haid" id="keteraturan_haid" class="form-control">
                                             <option value="Teratur">Teratur</option>
                                             <option value="Tidak Teratur">Tidak Teratur</option>
                                             <option value="Belum Menstruasi">Belum Menstruasi</option>
@@ -181,7 +181,7 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Nyeri Haid?</label>
-                                        <select name="nyeri_haid" id="nyeri_haid" class="form-select">
+                                        <select name="nyeri_haid" id="nyeri_haid" class="form-control">
                                             <option value="Ya">Ya</option>
                                             <option value="Tidak">Tidak</option>
                                         </select>
@@ -264,7 +264,7 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Kebiasaan Sarapan</label>
-                                    <select name="kebiasaan_sarapan" class="form-select">
+                                    <select name="kebiasaan_sarapan" class="form-control">
                                         <option value="Selalu">Selalu Sarapan</option>
                                         <option value="Sering">Sering Sarapan</option>
                                         <option value="Kadang-kadang">Kadang-kadang</option>

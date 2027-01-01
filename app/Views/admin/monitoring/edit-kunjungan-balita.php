@@ -59,17 +59,32 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status Imunisasi *</label>
-                            <select name="status_imunisasi" class="form-select" required>
+                            <select name="status_imunisasi" class="form-control" required>
                                 <option value="Lengkap" <?= ($kunjunganData['imunisasi']['status_imunisasi'] ?? '') === 'Lengkap' ? 'selected' : '' ?>>Lengkap</option>
                                 <option value="Terlewat" <?= ($kunjunganData['imunisasi']['status_imunisasi'] ?? '') === 'Terlewat' ? 'selected' : '' ?>>Terlewat</option>
                                 <option value="Belum" <?= ($kunjunganData['imunisasi']['status_imunisasi'] ?? '') === 'Belum' ? 'selected' : '' ?>>Belum</option>
                             </select>
                         </div>
+                        <?php
+                        $existingVaksinMap = [];
+                        foreach (($kunjunganData['imunisasi']['detail'] ?? []) as $vd) {
+                            $decoded = json_decode((string) ($vd['waktu_pemberian'] ?? '[]'), true);
+                            $existingVaksinMap[$vd['jenis_vaksin']] = is_array($decoded) ? $decoded : [];
+                        }
+                        ?>
+                        <?php if (! empty($existingVaksinMap)): ?>
+                        <div class="mb-3 p-2 bg-light border rounded small">
+                            <strong class="d-block mb-1">Riwayat Vaksin Tercatat (dipertahankan otomatis):</strong>
+                            <?php foreach ($existingVaksinMap as $jenis => $waktus): ?>
+                                <span class="badge badge-info mr-1 mb-1"><?= esc(strtoupper($jenis)) ?>: <?= esc(implode(', ', $waktus)) ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
 
                         <h6 class="mb-3">KPSP</h6>
                         <div class="mb-3">
                             <label class="form-label">Hasil Skrining *</label>
-                            <select name="hasil_skrining" class="form-select" required>
+                            <select name="hasil_skrining" class="form-control" required>
                                 <option value="Sesuai" <?= ($kunjunganData['kpsp']['hasil_skrining'] ?? '') === 'Sesuai' ? 'selected' : '' ?>>Sesuai (S)</option>
                                 <option value="Meragukan" <?= ($kunjunganData['kpsp']['hasil_skrining'] ?? '') === 'Meragukan' ? 'selected' : '' ?>>Meragukan (M)</option>
                                 <option value="Penyimpangan" <?= ($kunjunganData['kpsp']['hasil_skrining'] ?? '') === 'Penyimpangan' ? 'selected' : '' ?>>Penyimpangan (P)</option>
@@ -81,7 +96,13 @@
                             <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="vitamin_a" value="1" id="vitamin_a" <?= $kunjunganData['gizi']['vitamin_a'] ? 'checked' : '' ?>><label class="form-check-label" for="vitamin_a">Vitamin A</label></div></div>
                             <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="obat_cacing" value="1" id="obat_cacing" <?= $kunjunganData['gizi']['obat_cacing'] ? 'checked' : '' ?>><label class="form-check-label" for="obat_cacing">Obat Cacing</label></div></div>
                             <div class="col-md-4">
-                                <input type="text" name="pola_makan" class="form-control" placeholder="Pola Makan" value="<?= esc($kunjunganData['gizi']['pola_makan'] ?? '') ?>">
+                                <?php $pm = $kunjunganData['gizi']['pola_makan'] ?? ''; ?>
+                                <select name="pola_makan" class="form-control">
+                                    <option value="">-- Pilih Pola Makan --</option>
+                                    <option value="ASI Eksklusif" <?= $pm === 'ASI Eksklusif' ? 'selected' : '' ?>>ASI Eksklusif</option>
+                                    <option value="ASI+MPASI" <?= $pm === 'ASI+MPASI' ? 'selected' : '' ?>>ASI+MPASI</option>
+                                    <option value="Sufor" <?= $pm === 'Sufor' ? 'selected' : '' ?>>Sufor</option>
+                                </select>
                             </div>
                         </div>
 

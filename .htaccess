@@ -1,5 +1,24 @@
-RewriteEngine On
-RewriteBase /projectblog
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ /projectblog/index.php/$1 [L]
+# E-Asfarm Root .htaccess (Keamanan tambahan jika DocumentRoot bukan folder public/)
+Options -Indexes
+
+# Blokir akses langsung ke file sensitif (.env, .git, composer, spark, SQL, log)
+<FilesMatch "(^\.env|^\.git|^\.htaccess|composer\.(json|lock)|phpunit\.xml|spark|\.sql$|\.log$|\.md$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Blokir akses langsung ke direktori internal aplikasi
+    RewriteRule ^(app|system|writable|vendor|tests|\.git|\.agents)(/|$) - [F,L,NC]
+
+    # Arahkan seluruh request publik ke folder public/
+    RewriteRule ^$ public/ [L]
+    RewriteRule (.*) public/$1 [L]
+</IfModule>

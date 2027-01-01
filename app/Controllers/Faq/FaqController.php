@@ -11,7 +11,7 @@ class FaqController extends BaseController
     public function index($slug)
     {
         $categoryModel = new \App\Models\CategoryModel();
-        $category = $categoryModel->where('slug', $slug)->first();
+        $category = $categoryModel->where('slug', $slug)->where('type', 'tanya_jawab')->first();
         
         if (!$category) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();

@@ -30,7 +30,7 @@ class CategoryModel extends Model
     // Validation
     protected $validationRules = [
         'name' => 'required|min_length[3]|max_length[100]',
-        'type' => 'required|in_list[artikel,tanya_jawab,poster,padukuhan]',
+        'type' => 'required|in_list[artikel,tanya_jawab,poster,modul,padukuhan]',
         'slug' => 'required|is_unique[categories.slug,id,{id}]',
     ];
     protected $validationMessages = [];

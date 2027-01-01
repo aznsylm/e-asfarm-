@@ -4,17 +4,16 @@
     <meta charset="UTF-8">
     <title>Laporan Detail Monitoring</title>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 11px; margin: 20px; }
-        h2 { color: #047d78; border-bottom: 2px solid #047d78; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px; font-size: 14px; }
-        h3 { color: #047d78; font-size: 12px; margin-top: 15px; margin-bottom: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; }
-        th { background-color: #047d78; color: white; padding: 8px; text-align: left; font-size: 10px; }
-        td { padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 10px; }
-        tr:nth-child(even) { background-color: #f9f9f9; }
-        .info-table { background-color: #f9f9f9; }
-        .info-table td { border: none; }
-        .kunjungan-box { border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; background-color: #fafafa; }
-        .footer { margin-top: 20px; font-size: 9px; color: #666; border-top: 1px solid #ddd; padding-top: 8px; text-align: center; }
+        @page { margin: 18mm 15mm; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; color: #000000; margin: 0; line-height: 1.35; }
+        h2 { color: #000000; border-bottom: 1.5px solid #000000; padding-bottom: 4px; margin-top: 18px; margin-bottom: 8px; font-size: 11.5pt; font-weight: bold; }
+        h3 { color: #000000; font-size: 10.5pt; margin-top: 12px; margin-bottom: 6px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; }
+        th { background-color: #f2f2f2; color: #000000; border: 1px solid #000000; padding: 6px 7px; text-align: left; font-size: 9.5pt; font-weight: bold; }
+        td { padding: 5px 7px; border: 1px solid #000000; font-size: 9.5pt; color: #000000; vertical-align: top; }
+        .info-table td { border: 1px solid #000000; }
+        .kunjungan-box { border: 1px solid #000000; padding: 8px 10px; margin-bottom: 10px; page-break-inside: avoid; }
+        .footer { margin-top: 20px; font-size: 9pt; color: #000000; border-top: 1px solid #000000; padding-top: 8px; text-align: center; }
     </style>
 </head>
 <body>
@@ -60,13 +59,26 @@
             <?php endif; ?>
         </table>
         
+        <?php
+        $fmtJson = static function (?string $raw, string $empty = '-'): string {
+            if ($raw === null || trim($raw) === '') {
+                return $empty;
+            }
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $clean = array_values(array_filter(array_map('trim', $decoded), static fn($v) => $v !== ''));
+                return ! empty($clean) ? implode(', ', $clean) : $empty;
+            }
+            return trim($raw);
+        };
+        ?>
         <?php if($riwayat): ?>
         <h2>RIWAYAT PENYAKIT</h2>
         <p style="margin: 5px 0; padding: 8px; background-color: #f9f9f9;">
-            <?php if($riwayat['tidak_ada_riwayat'] === '1'): ?>
+            <?php if((string) ($riwayat['tidak_ada_riwayat'] ?? '0') === '1'): ?>
                 <em>Tidak ada riwayat penyakit</em>
             <?php else: ?>
-                <?= esc($riwayat['riwayat_penyakit']) ?>
+                <?= esc($fmtJson($riwayat['riwayat_penyakit'] ?? null, 'Tidak ada riwayat penyakit')) ?>
             <?php endif; ?>
         </p>
         <?php endif; ?>
@@ -87,7 +99,7 @@
             
             <?php if($k['keluhan']): ?>
             <p style="margin: 5px 0;"><strong>Keluhan:</strong> 
-                <?= esc(str_replace(['[', ']', '"'], '', $k['keluhan']['keluhan'])) ?>
+                <?= esc($fmtJson($k['keluhan']['keluhan'] ?? null, 'Tidak ada keluhan')) ?>
             </p>
             <?php endif; ?>
             
@@ -101,9 +113,9 @@
             
             <?php if($k['etnomedisin']): ?>
             <p style="margin: 5px 0;"><strong>Etnomedisin:</strong> 
-                <?php if($k['etnomedisin']['menggunakan_obat_tradisional'] == '1'): ?>
-                    Jenis: <?= esc(str_replace(['[', ']', '"'], '', $k['etnomedisin']['jenis_obat'] ?? '-')) ?>, 
-                    Tujuan: <?= esc(str_replace(['[', ']', '"'], '', $k['etnomedisin']['tujuan_penggunaan'] ?? '-')) ?>
+                <?php if(in_array(strtolower(trim((string) ($k['etnomedisin']['menggunakan_obat_tradisional'] ?? ''))), ['ya', '1'], true)): ?>
+                    Jenis: <?= esc($fmtJson($k['etnomedisin']['jenis_obat'] ?? null)) ?>, 
+                    Tujuan: <?= esc($fmtJson($k['etnomedisin']['tujuan_penggunaan'] ?? null)) ?>
                 <?php else: ?>
                     Tidak menggunakan obat tradisional
                 <?php endif; ?>
@@ -247,18 +259,35 @@
             </p>
             <?php endif; ?>
             
+            <?php
+            $fmtJsonR = static function (?string $raw, string $empty = 'Tidak ada'): string {
+                if ($raw === null || trim($raw) === '') {
+                    return $empty;
+                }
+                $decoded = json_decode($raw, true);
+                if (is_array($decoded)) {
+                    $clean = array_values(array_filter(array_map('trim', $decoded), static fn($v) => $v !== ''));
+                    return ! empty($clean) ? implode(', ', $clean) : $empty;
+                }
+                return trim($raw);
+            };
+            ?>
             <?php if($kr['anemia']): ?>
             <p style="margin: 5px 0;"><strong>Gejala Anemia:</strong> 
-                <?= esc(str_replace(['[', ']', '"'], '', $kr['anemia']['gejala_anemia'] ?? 'Tidak ada')) ?>
+                <?= esc($fmtJsonR($kr['anemia']['gejala_anemia'] ?? null)) ?>
             </p>
             <?php endif; ?>
             
             <?php if($kr['haid']): ?>
+            <?php
+            $sudahHaidPdf = strtolower(trim((string) ($kr['haid']['sudah_menstruasi'] ?? ''))) === 'ya';
+            $nyeriHaidPdf = strtolower(trim((string) ($kr['haid']['nyeri_haid'] ?? ''))) === 'ya';
+            ?>
             <p style="margin: 5px 0;"><strong>Data Menstruasi:</strong> 
-                Sudah Menstruasi: <?= $kr['haid']['sudah_menstruasi'] ? 'Ya' : 'Tidak' ?>
-                <?php if($kr['haid']['sudah_menstruasi']): ?>
+                Sudah Menstruasi: <?= $sudahHaidPdf ? 'Ya' : 'Tidak' ?>
+                <?php if($sudahHaidPdf): ?>
                 , Keteraturan: <?= esc($kr['haid']['keteraturan_haid'] ?? '-') ?>
-                , Nyeri: <?= esc($kr['haid']['nyeri_haid'] ?? '-') ?>
+                , Nyeri: <?= $nyeriHaidPdf ? 'Ya' : 'Tidak' ?>
                 <?php endif; ?>
             </p>
             <?php endif; ?>
@@ -273,13 +302,13 @@
             
             <?php if($kr['gaya_hidup']): ?>
             <p style="margin: 5px 0;"><strong>Risiko PTM:</strong> 
-                <?= esc(str_replace(['[', ']', '"'], '', $kr['gaya_hidup']['risiko_ptm'] ?? 'Tidak ada')) ?>
+                <?= esc($fmtJsonR($kr['gaya_hidup']['risiko_ptm'] ?? null)) ?>
             </p>
             <?php endif; ?>
             
             <?php if($kr['swamedikasi']): ?>
             <p style="margin: 5px 0;"><strong>Perilaku Swamedikasi:</strong> 
-                <?= esc(str_replace(['[', ']', '"'], '', $kr['swamedikasi']['perilaku_swamedikasi'] ?? 'Tidak ada')) ?>
+                <?= esc($fmtJsonR($kr['swamedikasi']['perilaku_swamedikasi'] ?? null)) ?>
             </p>
             <?php endif; ?>
             
@@ -291,7 +320,7 @@
     <?php endif; ?>
     
     <div class="footer">
-        <p>Dokumen ini dicetak secara otomatis dari Sistem Monitoring Kesehatan e-Asfarm.<br>
+        <p>Dokumen ini dicetak secara otomatis dari Sistem Monitoring Kesehatan E-Asfarm.<br>
         Untuk informasi lebih lanjut, hubungi admin yang tertera di atas.</p>
     </div>
 </body>

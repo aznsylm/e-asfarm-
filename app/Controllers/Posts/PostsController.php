@@ -16,12 +16,12 @@ class PostsController extends BaseController
         $cArtikel = $articles->where('status', 'approved')->orderBy('id', 'DESC')->paginate(12);
         
         $numCategories = [
-            ['name' => 'Farmasi', 'id' => 1, 'count_posts' => $articles->where(['category' => 'Farmasi', 'status' => 'approved'])->countAllResults(false)],
-            ['name' => 'Gizi', 'id' => 2, 'count_posts' => $articles->where(['category' => 'Gizi', 'status' => 'approved'])->countAllResults(false)],
-            ['name' => 'Bidan', 'id' => 3, 'count_posts' => $articles->where(['category' => 'Bidan', 'status' => 'approved'])->countAllResults(false)]
+            ['name' => 'Farmasi', 'id' => 1, 'count_posts' => (new ArticleModel())->where(['category' => 'Farmasi', 'status' => 'approved'])->countAllResults()],
+            ['name' => 'Gizi', 'id' => 2, 'count_posts' => (new ArticleModel())->where(['category' => 'Gizi', 'status' => 'approved'])->countAllResults()],
+            ['name' => 'Bidan', 'id' => 3, 'count_posts' => (new ArticleModel())->where(['category' => 'Bidan', 'status' => 'approved'])->countAllResults()],
         ];
 
-        $popPosts = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(3)->findAll();
+        $popPosts = (new ArticleModel())->where('status', 'approved')->orderBy('id', 'DESC')->limit(3)->findAll();
         $popPosts = array_map(fn($item) => (object)$item, $popPosts);
 
         $pager = $articles->pager;
@@ -33,7 +33,7 @@ class PostsController extends BaseController
     public function category($slug)
     {
         $categoryModel = new \App\Models\CategoryModel();
-        $category = $categoryModel->where('slug', $slug)->first();
+        $category = $categoryModel->where('slug', $slug)->where('type', 'artikel')->first();
         
         if (!$category) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
@@ -59,12 +59,12 @@ class PostsController extends BaseController
         }
 
         $numCategories = [
-            ['name' => 'Farmasi', 'id' => 1, 'count_posts' => $articles->where(['category' => 'Farmasi', 'status' => 'approved'])->countAllResults(false)],
-            ['name' => 'Gizi', 'id' => 2, 'count_posts' => $articles->where(['category' => 'Gizi', 'status' => 'approved'])->countAllResults(false)],
-            ['name' => 'Bidan', 'id' => 3, 'count_posts' => $articles->where(['category' => 'Bidan', 'status' => 'approved'])->countAllResults(false)]
+            ['name' => 'Farmasi', 'id' => 1, 'count_posts' => (new ArticleModel())->where(['category' => 'Farmasi', 'status' => 'approved'])->countAllResults()],
+            ['name' => 'Gizi', 'id' => 2, 'count_posts' => (new ArticleModel())->where(['category' => 'Gizi', 'status' => 'approved'])->countAllResults()],
+            ['name' => 'Bidan', 'id' => 3, 'count_posts' => (new ArticleModel())->where(['category' => 'Bidan', 'status' => 'approved'])->countAllResults()],
         ];
 
-        $popPosts = $articles
+        $popPosts = (new ArticleModel())
             ->select('articles.*')
             ->join('article_categories', 'article_categories.article_id = articles.id')
             ->where('article_categories.category_id', $category['id'])
@@ -85,11 +85,11 @@ class PostsController extends BaseController
         $articleModel = new ArticleModel();
         $title = 'Artikel';
 
-        // Cek apakah slug atau ID
+        // Cek apakah slug atau ID (hanya tampilkan artikel berstatus approved untuk publik)
         if (is_numeric($slugOrId)) {
-            $artikel = $articleModel->find($slugOrId);
+            $artikel = $articleModel->where('status', 'approved')->find($slugOrId);
         } else {
-            $artikel = $articleModel->getBySlug($slugOrId);
+            $artikel = $articleModel->where(['slug' => $slugOrId, 'status' => 'approved'])->first();
         }
         
         if (!$artikel) {
@@ -115,16 +115,16 @@ class PostsController extends BaseController
         }
 
         $numCategories = [
-            ['name' => 'Farmasi', 'id' => 1, 'count_posts' => $articleModel->where(['category' => 'Farmasi', 'status' => 'approved'])->countAllResults(false)],
-            ['name' => 'Gizi', 'id' => 2, 'count_posts' => $articleModel->where(['category' => 'Gizi', 'status' => 'approved'])->countAllResults(false)],
-            ['name' => 'Bidan', 'id' => 3, 'count_posts' => $articleModel->where(['category' => 'Bidan', 'status' => 'approved'])->countAllResults(false)]
+            ['name' => 'Farmasi', 'id' => 1, 'count_posts' => (new ArticleModel())->where(['category' => 'Farmasi', 'status' => 'approved'])->countAllResults()],
+            ['name' => 'Gizi', 'id' => 2, 'count_posts' => (new ArticleModel())->where(['category' => 'Gizi', 'status' => 'approved'])->countAllResults()],
+            ['name' => 'Bidan', 'id' => 3, 'count_posts' => (new ArticleModel())->where(['category' => 'Bidan', 'status' => 'approved'])->countAllResults()],
         ];
 
-        $popPosts = $articleModel->where('status', 'approved')->orderBy('id', 'DESC')->limit(3)->findAll();
-        $moreBlogPosts = $articleModel->where(['id !=' => $artikel['id'], 'status' => 'approved'])->orderBy('id', 'DESC')->limit(4)->findAll();
+        $popPosts = (new ArticleModel())->where('status', 'approved')->orderBy('id', 'DESC')->limit(3)->findAll();
+        $moreBlogPosts = (new ArticleModel())->where(['id !=' => $artikel['id'], 'status' => 'approved'])->orderBy('id', 'DESC')->limit(4)->findAll();
         
         // Artikel terkait (kategori sama, exclude artikel saat ini)
-        $relatedArticles = $articleModel->where(['category' => $artikel['category'], 'id !=' => $artikel['id'], 'status' => 'approved'])->orderBy('id', 'DESC')->limit(5)->findAll();
+        $relatedArticles = (new ArticleModel())->where(['category' => $artikel['category'], 'id !=' => $artikel['id'], 'status' => 'approved'])->orderBy('id', 'DESC')->limit(5)->findAll();
         
         // 2 Poster terbaru
         $posterModel = new PosterModel();

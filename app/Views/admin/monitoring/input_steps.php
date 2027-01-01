@@ -93,7 +93,7 @@
         </div>
         <div class="col-md-6 mb-3">
             <label class="form-label">Status Pemberian *</label>
-            <select name="status_pemberian" class="form-select" required>
+            <select name="status_pemberian" class="form-control" required>
                 <option value="">-- Pilih --</option>
                 <option value="sudah_diberikan">Sudah diberikan</option>
                 <option value="belum_diberikan">Belum diberikan</option>
@@ -108,7 +108,7 @@
         </div>
         <div class="col-md-6 mb-3">
             <label class="form-label">Frekuensi Pemberian *</label>
-            <select name="frekuensi" class="form-select" required>
+            <select name="frekuensi" class="form-control" required>
                 <option value="">-- Pilih --</option>
                 <option value="1x sehari">1x sehari</option>
                 <option value="2x sehari">2x sehari</option>
@@ -196,7 +196,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label class="form-label">Dosis dan frekuensi penggunaan</label>
-                <select name="dosis_frekuensi" class="form-select">
+                <select name="dosis_frekuensi" class="form-control">
                     <option value="">-- Pilih --</option>
                     <option value="Setiap hari">Setiap hari</option>
                     <option value="2-3 kali seminggu">2-3 kali seminggu</option>
@@ -206,7 +206,7 @@
             </div>
             <div class="col-md-6 mb-3">
                 <label class="form-label">Edukasi tentang manfaat dan risiko</label>
-                <select name="edukasi_diberikan" class="form-select">
+                <select name="edukasi_diberikan" class="form-control">
                     <option value="">-- Pilih --</option>
                     <option value="sudah">Sudah diberi edukasi</option>
                     <option value="belum">Belum diberi edukasi</option>

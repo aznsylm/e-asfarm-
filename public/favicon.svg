@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="E-Asfarm">
+  <rect width="64" height="64" rx="16" fill="#0E7AE6"/>
+  <!-- Organic Heart + Leaf Silhouette -->
+  <path d="M32 50.5C32 50.5 14 39.2 14 25.5C14 19.1 19 14.5 24.8 14.5C28.2 14.5 30.8 16.2 32 18.4C33.2 16.2 35.8 14.5 39.2 14.5C45 14.5 50 19.1 50 25.5C50 39.2 32 50.5 32 50.5Z" fill="#FAFCFF"/>
+  <!-- Soft Sky Leaf Accent on Top Right -->
+  <path d="M39.5 11C44.5 11 49.5 13.5 51 18.5C46 18.5 41 16 39.5 11Z" fill="#93C5FD"/>
+  <!-- Clean Medical Cross inside Heart -->
+  <rect x="29.5" y="23.5" width="5" height="15" rx="2" fill="#0E7AE6"/>
+  <rect x="24.5" y="28.5" width="15" height="5" rx="2" fill="#0E7AE6"/>
+</svg>

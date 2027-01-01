@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Asfarm — Pendampingan Tepat, Generasi Hebat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            easfarm: {
+              DEFAULT: '#00796B',
+              dark: '#006358',
+              light: '#E0F2F1',
+              soft: '#F4F7F6',
+              accent: '#00897B'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            serifItalic: ['Playfair Display', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4F7F6;
+      color: #1F2937;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .nav-link-active {
+      color: #00796B;
+      font-weight: 700;
+      position: relative;
+    }
+    .nav-link-active::after {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: #00796B;
+      border-radius: 999px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR ASLI E-ASFARM (TIDAK DIUBAH DESAINNYA) -->
+  <div class="bg-[#00796B] text-white no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <button onclick="switchPage('beranda')" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center border border-white/25">
+          <i class="fa-solid fa-people-roof text-white text-base"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[11px] font-bold tracking-wide text-emerald-100 uppercase">E-ASFARM</div>
+          <div class="text-[9px] text-white/80 tracking-wider">SOLUSI KESEHATAN IBU, ANAK & REMAJA</div>
+        </div>
+      </button>
+
+      <!-- Tagline & Action Buttons -->
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline-block font-serifItalic italic text-sm tracking-wide text-white/95 mr-2">
+          Pendampingan Tepat, Generasi Hebat
+        </span>
+        <button onclick="showToast('Fitur pencarian E-Asfarm aktif pada sistem utama.', 'info')" class="hidden sm:flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-3 py-1.5 rounded-md transition">
+          <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+          <span>Cari</span>
+        </button>
+        <button onclick="showToast('Butuh bantuan? Hubungi Apoteker E-Asfarm melalui tombol WhatsApp di menu Pantau Anak.', 'info')" class="hidden sm:flex w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 items-center justify-center text-xs transition" title="Bantuan">
+          <i class="fa-solid fa-question"></i>
+        </button>
+        <div id="authHeaderArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVBAR ASLI + 1 MENU BARU -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+      <nav class="flex items-center gap-5 sm:gap-7 overflow-x-auto text-sm font-semibold text-gray-700 py-2">
+        <button onclick="switchPage('beranda')" id="nav-beranda" class="whitespace-nowrap hover:text-[#00796B] transition">Beranda</button>
+        <button onclick="switchPage('beranda')" class="whitespace-nowrap hover:text-[#00796B] transition flex items-center gap-1">Informasi <i class="fa-solid fa-caret-down text-[10px]"></i></button>
+        <button onclick="switchPage('beranda')" class="whitespace-nowrap hover:text-[#00796B] transition flex items-center gap-1">Artikel <i class="fa-solid fa-caret-down text-[10px]"></i></button>
+        <button onclick="switchPage('beranda')" class="whitespace-nowrap hover:text-[#00796B] transition flex items-center gap-1">Tanya Jawab <i class="fa-solid fa-caret-down text-[10px]"></i></button>
+        <button onclick="switchPage('beranda')" class="whitespace-nowrap hover:text-[#00796B] transition">Poster</button>
+        <button onclick="switchPage('beranda')" class="whitespace-nowrap hover:text-[#00796B] transition">Modul</button>
+        <!-- 1 FITUR TAMBAHAN DI MENU UTAMA -->
+        <button onclick="switchPage('kelas-orang-tua')" id="nav-kelas" class="whitespace-nowrap hover:text-[#00796B] transition flex items-center gap-1.5">
+          <span>Kelas Orang Tua</span>
+          <span class="text-[10px] font-bold bg-[#E0F2F1] text-[#00796B] px-1.5 py-0.5 rounded-full">Baru</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1">
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 1: BERANDA ASLI E-ASFARM (DESIGN TETAP UTUH)                -->
+    <!-- =================================================================== -->
+    <section id="page-beranda" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+      <!-- Ticker Informasi Terkini -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-100 flex items-center overflow-hidden">
+        <div class="bg-[#00796B] text-white text-xs font-semibold px-4 py-2.5 flex items-center gap-2 shrink-0">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>Informasi Terkini</span>
+        </div>
+        <div class="px-4 py-2 text-xs text-[#00796B] flex items-center gap-6 overflow-x-auto whitespace-nowrap">
+          <span>Suplemen Ibu Hamil dan Menyusui</span>
+          <span class="text-gray-300">•</span>
+          <span>Tingkatkan Nafsu Makan pada Kehamilan dan Anak</span>
+          <span class="text-gray-300">•</span>
+          <span>ASI Eksklusif &amp; Makanan Pendamping ASI</span>
+        </div>
+      </div>
+
+      <!-- Hero Banner Asli -->
+      <div class="rounded-2xl overflow-hidden shadow-md bg-gradient-to-r from-[#87CEEB] via-[#5BB5D5] to-[#00796B] p-6 sm:p-10 text-white relative">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 bg-white/90 text-[#00796B] text-[11px] font-bold px-3 py-1 rounded-full">
+            <span>Universitas Alma Ata</span>
+            <span>•</span>
+            <span>FKIK</span>
+            <span>•</span>
+            <span>DIKTISAINTEK BERDAMPAK</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0B3D59] tracking-tight leading-tight">
+            SELAMAT DATANG<br />WEBSITE E-ASFARM
+          </h1>
+          <p class="inline-block bg-white/90 text-[#0B3D59] text-xs font-semibold px-3 py-1 rounded-full">
+            <i class="fa-solid fa-magnifying-glass mr-1"></i> Akses Info Sehat Ibu &amp; Anak di : www.e-asfarm.com
+          </p>
+          <div class="pt-3 flex flex-wrap gap-3">
+            <button onclick="switchPage('kelas-orang-tua')" class="bg-[#00796B] hover:bg-[#006358] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>Buka Fitur Baru: Kelas Orang Tua</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Layanan Kesehatan E-Asfarm (Tetap Utuh) -->
+      <div class="space-y-4">
+        <h2 class="text-center text-xl font-bold text-[#00796B]">Layanan Kesehatan E-Asfarm</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-[#E0F2F1] text-[#00796B] flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-user-doctor"></i></div>
+            <div class="text-sm font-semibold text-[#00796B]">Konsultasi Pakar</div>
+          </div>
+          <div class="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-[#E0F2F1] text-[#00796B] flex items-center justify-center text-xl mb-3"><i class="fa-regular fa-newspaper"></i></div>
+            <div class="text-sm font-semibold text-[#00796B]">Artikel Kesehatan</div>
+          </div>
+          <div class="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-[#E0F2F1] text-[#00796B] flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-comments"></i></div>
+            <div class="text-sm font-semibold text-[#00796B]">Tanya Jawab</div>
+          </div>
+          <div class="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-[#E0F2F1] text-[#00796B] flex items-center justify-center text-xl mb-3"><i class="fa-regular fa-image"></i></div>
+            <div class="text-sm font-semibold text-[#00796B]">Poster Kesehatan</div>
+          </div>
+          <div class="bg-white rounded-xl p-5 text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-[#E0F2F1] text-[#00796B] flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-book-medical"></i></div>
+            <div class="text-sm font-semibold text-[#00796B]">Modul Edukasi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Singkat untuk Tim IT -->
+      <div class="bg-white rounded-xl border border-emerald-200 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-[#00796B]"><i class="fa-solid fa-circle-check mr-1.5"></i>Desain Beranda &amp; Navigasi Asli Dipertahankan</div>
+          <p class="text-xs text-gray-600">Seluruh struktur lama E-Asfarm tetap utuh. Klik menu <strong>Kelas Orang Tua</strong> di navigasi atas untuk melihat rancangan lengkap fitur baru bagi orang tua.</p>
+        </div>
+        <button onclick="switchPage('kelas-orang-tua')" class="shrink-0 bg-[#00796B] hover:bg-[#006358] text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+          Lihat Kelas Orang Tua &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- HALAMAN 2: FITUR BARU — KELAS ORANG TUA                             -->
+    <!-- =================================================================== -->
+    <section id="page-kelas-orang-tua" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Header Halaman (Identik dengan Poster.jpg / Modul Edukasi.jpg) -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 class="text-2xl font-bold text-[#00796B]">Kelas Orang Tua</h1>
+          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Program pendampingan 12 minggu swamedikasi rasional anak (obat kimia &amp; etnomedisin) dan pemantauan tumbuh kembang cegah stunting.
+          </p>
+        </div>
+        <div class="text-[11px] font-semibold text-gray-400 tracking-wide uppercase no-print">
+          E-ASFARM &nbsp;&gt;&nbsp; <span class="text-[#00796B]">KELAS ORANG TUA</span>
+        </div>
+      </div>
+
+      <!-- GERBANG LOGIN ORANG TUA (Muncul jika belum login) -->
+      <div id="parentLoginGate" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden max-w-xl mx-auto my-8">
+        <div class="bg-[#00796B] text-white p-6 text-center">
+          <div class="w-12 h-12 mx-auto rounded-full bg-white/15 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-lock text-xl"></i>
+          </div>
+          <h2 class="text-lg font-bold">Akses Khusus Orang Tua Terdaftar</h2>
+          <p class="text-xs text-emerald-100 mt-1">Silakan masuk menggunakan akun E-Asfarm untuk mengakses jadwal belajar mingguan, mini quiz, dan catatan kondisi anak.</p>
+        </div>
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Email / Nomor HP</label>
+            <input type="text" value="ibu.siti@e-asfarm.com" class="w-full px-3.5 py-2.5 text-sm bg-blue-50/50 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+            <input type="password" value="••••••••••••" class="w-full px-3.5 py-2.5 text-sm bg-blue-50/50 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+          </div>
+          <button onclick="loginParent()" class="w-full bg-[#00796B] hover:bg-[#006358] text-white font-semibold text-sm py-2.5 rounded-lg transition">
+            Masuk sebagai Orang Tua (Simulasi)
+          </button>
+          <p class="text-[11px] text-center text-gray-400">
+            <i class="fa-solid fa-shield-halved mr-1"></i>Login Anda dilindungi dengan enkripsi
+          </p>
+        </div>
+      </div>
+
+      <!-- AREA KONTEN ORANG TUA (Setelah Login) -->
+      <div id="parentDashboardArea" class="space-y-6">
+
+        <!-- Banner Profil Orang Tua & Progres Belajar -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-[#E0F2F1] text-[#00796B] flex items-center justify-center text-lg font-bold shrink-0">
+              SA
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-gray-800">Ibu Siti Aminah</h2>
+                <span class="text-[11px] font-semibold bg-[#E0F2F1] text-[#00796B] px-2.5 py-0.5 rounded-full">Peserta Aktif</span>
+              </div>
+              <p class="text-xs text-gray-500 mt-0.5">
+                Anak: <strong class="text-gray-700">Ananda Kenzie (24 Bulan)</strong> &bull; Kalurahan Guwosari, Bantul
+              </p>
+            </div>
+          </div>
+
+          <div class="flex-1 max-w-md space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-gray-600">Progres Program 12 Minggu</span>
+              <span id="overallProgressText" class="text-[#00796B]">0 / 12 Minggu Selesai (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div id="overallProgressBar" class="h-full bg-[#00796B] rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-gray-400">
+              <span id="currentStageLabel">Tahap 1: Prekontemplasi</span>
+              <button onclick="resetDemoProgress()" class="text-[#00796B] hover:underline no-print"><i class="fa-solid fa-rotate-left mr-1"></i>Reset Simulasi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab Navigasi (Gaya Pill Outline Teal seperti Tanya Jawab.jpg) -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="switchSubTab('jadwal')" id="tab-jadwal" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition border">
+            <i class="fa-solid fa-calendar-week mr-1.5"></i>Jadwal Belajar (12 Minggu)
+          </button>
+          <button onclick="switchSubTab('rekap')" id="tab-rekap" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition border">
+            <i class="fa-solid fa-clipboard-check mr-1.5"></i>Rekap Mini Quiz
+          </button>
+          <button onclick="switchSubTab('pantau')" id="tab-pantau" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition border">
+            <i class="fa-solid fa-child-reaching mr-1.5"></i>Pantau Anak &amp; Rasionalitas Terapi
+          </button>
+          <button onclick="switchSubTab('spek-it')" id="tab-spek-it" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition border ml-auto">
+            <i class="fa-solid fa-code mr-1.5"></i>Catatan untuk Tim IT
+          </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SUB-TAB 1: JADWAL BELAJAR 12 MINGGU (SEQUENTIAL LOCKING)        -->
+        <!-- =============================================================== -->
+        <div id="subtab-jadwal" class="space-y-6">
+          <div class="bg-[#E0F2F1]/70 border border-[#00796B]/20 rounded-xl p-4 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-[#00796B] mt-0.5"></i>
+            <div class="text-xs text-gray-700 leading-relaxed">
+              <strong class="text-[#00796B]">Aturan Pembelajaran Bertahap:</strong> Orang tua <strong>wajib membuka dan melihat</strong> isi <strong>Artikel, Poster, dan Video</strong> terlebih dahulu sebelum tombol <em>Tandai Selesai</em> aktif. Setelah ketiganya selesai, kerjakan <strong>Mini Quiz (skor minimal 70%)</strong> agar materi minggu berikutnya otomatis terbuka. Tanda <span class="text-amber-600 font-bold">★</span> menandakan poster/video utama di tiap tahap.
+            </div>
+          </div>
+
+          <!-- Container Tahap 1-5 & Minggu 1-12 -->
+          <div id="curriculumContainer" class="space-y-6"></div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SUB-TAB 2: REKAP MINI QUIZ                                      -->
+        <!-- =============================================================== -->
+        <div id="subtab-rekap" class="hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+              <div class="text-xs text-gray-500">Quiz Diselesaikan</div>
+              <div id="statQuizDone" class="text-2xl font-bold text-[#00796B] mt-1">0 / 12</div>
+            </div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+              <div class="text-xs text-gray-500">Rata-rata Skor Mini Quiz</div>
+              <div id="statQuizAvg" class="text-2xl font-bold text-[#00796B] mt-1">0</div>
+            </div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+              <div class="text-xs text-gray-500">Status Pemahaman Swamedikasi</div>
+              <div id="statQuizStatus" class="text-base font-bold text-amber-600 mt-2">Tahap Awal</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-[#00796B]">Rekapitulasi Hasil Mini Quiz Orang Tua</h3>
+                <p class="text-xs text-gray-500">Klik tombol lihat rekap untuk membuka rincian skor 12 minggu, atau langsung unduh/cetak.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button onclick="toggleRecapSection('quiz')" id="btnToggleQuiz" class="bg-[#E0F2F1] hover:bg-[#00796B] text-[#00796B] hover:text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-eye"></i> <span>Lihat Rekap (12 Minggu)</span>
+                </button>
+                <button onclick="exportQuizCSV()" class="bg-[#00796B] hover:bg-[#006358] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-download"></i> Unduh Rekap (CSV)
+                </button>
+                <button onclick="window.print()" class="border border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-print"></i> Cetak
+                </button>
+              </div>
+            </div>
+            <div id="wrapRecapQuiz" class="hidden overflow-x-auto border-t border-gray-100">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-gray-50 text-gray-600 border-b border-gray-100">
+                    <th class="py-3 px-4 font-semibold">Minggu</th>
+                    <th class="py-3 px-4 font-semibold">Tahap</th>
+                    <th class="py-3 px-4 font-semibold">Topik Utama</th>
+                    <th class="py-3 px-4 font-semibold text-center">Skor</th>
+                    <th class="py-3 px-4 font-semibold text-center">Status</th>
+                    <th class="py-3 px-4 font-semibold">Tanggal Selesai</th>
+                  </tr>
+                </thead>
+                <tbody id="quizRecapTableBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SUB-TAB 3: PANTAU ANAK & RASIONALITAS TERAPI (RINGKAS BULANAN)  -->
+        <!-- =============================================================== -->
+        <div id="subtab-pantau" class="hidden space-y-6">
+
+          <!-- Header Ringkas + Tombol Unduh -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="text-base font-bold text-[#00796B]">Catatan Ringkas Tumbuh Kembang &amp; Rasionalitas Terapi Anak</h3>
+              <p class="text-xs text-gray-500 max-w-2xl">
+                Dirancang ringkas khusus untuk orang tua di rumah (sebagai pendamping data Posyandu). Memantau <strong>BB, TB, frekuensi sakit, serta rasionalitas obat kimia &amp; etnomedisin</strong> untuk mendukung tumbuh kembang optimal dan mencegah stunting.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0 no-print">
+              <button onclick="exportChildReportCSV()" class="bg-[#00796B] hover:bg-[#006358] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-down"></i> Unduh Catatan Anak (CSV)
+              </button>
+              <button onclick="window.print()" class="border border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Cetak Kartu Kontrol
+              </button>
+            </div>
+          </div>
+
+          <!-- KARTU VISUAL CEK PRODUK BPOM (https://cekbpom.pom.go.id/) -->
+          <div class="rounded-2xl overflow-hidden shadow-sm border border-[#00796B]/20 bg-gradient-to-br from-[#00796B] via-[#00695C] to-[#004D40] text-white p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div class="space-y-3 max-w-2xl">
+                <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide">
+                  <i class="fa-solid fa-shield-halved text-emerald-200"></i>
+                  <span>VERIFIKASI KEAMANAN OBAT &amp; HERBAL ANAK</span>
+                </div>
+                <div>
+                  <h4 class="text-lg sm:text-xl font-extrabold tracking-tight">Cek Izin Edar Resmi di Portal BPOM RI</h4>
+                  <p class="text-xs text-emerald-100 mt-1 leading-relaxed">
+                    Sebelum memberikan obat kimia maupun produk herbal kemasan untuk anak, pastikan produk terdaftar resmi di BPOM dan lakukan <strong>Cek KLIK</strong> agar aman bagi tumbuh kembang anak.
+                  </p>
+                </div>
+
+                <!-- Visualisasi 4 Pilar Cek KLIK -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl p-2.5 flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-white text-[#00796B] font-extrabold text-xs flex items-center justify-center shrink-0">K</div>
+                    <div class="leading-tight">
+                      <div class="text-[11px] font-bold">Kemasan</div>
+                      <div class="text-[9px] text-emerald-100">Utuh &amp; tersegel</div>
+                    </div>
+                  </div>
+                  <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl p-2.5 flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-white text-[#00796B] font-extrabold text-xs flex items-center justify-center shrink-0">L</div>
+                    <div class="leading-tight">
+                      <div class="text-[11px] font-bold">Label</div>
+                      <div class="text-[9px] text-emerald-100">Baca dosis &amp; usia</div>
+                    </div>
+                  </div>
+                  <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl p-2.5 flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-white text-[#00796B] font-extrabold text-xs flex items-center justify-center shrink-0">I</div>
+                    <div class="leading-tight">
+                      <div class="text-[11px] font-bold">Izin Edar</div>
+                      <div class="text-[9px] text-emerald-100">Cek nomor BPOM</div>
+                    </div>
+                  </div>
+                  <div class="bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl p-2.5 flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-white text-[#00796B] font-extrabold text-xs flex items-center justify-center shrink-0">K</div>
+                    <div class="leading-tight">
+                      <div class="text-[11px] font-bold">Kedaluwarsa</div>
+                      <div class="text-[9px] text-emerald-100">Belum lewat EXP</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel Aksi & Panduan Kode BPOM -->
+              <div class="bg-white text-gray-800 rounded-xl p-4 sm:p-5 lg:w-80 shrink-0 shadow-md space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#00796B]"><i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i>Kenali Kode BPOM</span>
+                  <span class="text-[10px] font-semibold bg-[#E0F2F1] text-[#00796B] px-2 py-0.5 rounded-full">Resmi RI</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                  <div class="bg-[#F4F7F6] rounded-lg px-2.5 py-1.5"><strong class="text-[#00796B]">TR / TI</strong> : Jamu / Tradisional</div>
+                  <div class="bg-[#F4F7F6] rounded-lg px-2.5 py-1.5"><strong class="text-[#00796B]">HT</strong> : Herbal Terstandar</div>
+                  <div class="bg-[#F4F7F6] rounded-lg px-2.5 py-1.5"><strong class="text-[#00796B]">FF</strong> : Fitofarmaka</div>
+                  <div class="bg-[#F4F7F6] rounded-lg px-2.5 py-1.5"><strong class="text-[#00796B]">DBL / DTL</strong> : Obat Bebas</div>
+                </div>
+                <a href="https://cekbpom.pom.go.id/" target="_blank" rel="noopener noreferrer" class="w-full bg-[#00796B] hover:bg-[#006358] text-white text-xs font-bold py-2.5 px-4 rounded-lg transition shadow-xs flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                  <span>Buka Cek Produk BPOM</span>
+                </a>
+                <p class="text-[10px] text-center text-gray-400">Menuju portal resmi <strong>cekbpom.pom.go.id</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Kolom: Form Bulanan Tumbuh Kembang & Form Rasionalitas Swamedikasi -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            <!-- KARTU A: PANTAU TUMBUH KEMBANG BULANAN (RINGKAS) -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-[#E0F2F1] text-[#00796B] flex items-center justify-center"><i class="fa-solid fa-weight-scale"></i></div>
+                  <div>
+                    <h4 class="text-sm font-bold text-gray-800">1. Catatan Tumbuh Kembang Bulanan</h4>
+                    <p class="text-[11px] text-gray-500">Diisi rutin 1x sebulan (bisa disalin dari buku KIA/Posyandu)</p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="growthForm" onsubmit="addGrowthRecord(event)" class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Bulan Pencatatan</label>
+                  <input type="month" id="gMonth" required class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" value="2026-12" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Usia Anak (Bulan)</label>
+                  <input type="number" id="gAge" required min="0" max="60" placeholder="cth: 24" value="24" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Berat Badan (kg)</label>
+                  <input type="number" step="0.1" id="gWeight" required placeholder="cth: 11.8" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Tinggi / Panjang Badan (cm)</label>
+                  <input type="number" step="0.1" id="gHeight" required placeholder="cth: 86.5" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Lingkar Kepala (cm) <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                  <input type="number" step="0.1" id="gHead" placeholder="cth: 47.5" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Frekuensi Sakit (Batuk Pilek)</label>
+                  <select id="gSickFreq" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]">
+                    <option value="Tidak sakit (0x)">Tidak sakit (0x)</option>
+                    <option value="1 kali bulan ini">1 kali bulan ini</option>
+                    <option value="2 kali atau lebih (Berulang)">2 kali atau lebih (Berulang)</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label class="block font-semibold text-gray-700 mb-1">Kondisi Nafsu Makan &amp; Asupan Gizi</label>
+                  <select id="gAppetite" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]">
+                    <option value="Baik (Makan lahap & beragam)">Baik (Makan lahap &amp; beragam)</option>
+                    <option value="Menurun sementara saat sakit">Menurun sementara saat sakit</option>
+                    <option value="Susah makan / GTM berkepanjangan">Susah makan / GTM berkepanjangan</option>
+                  </select>
+                </div>
+                <div class="col-span-2 pt-1">
+                  <button type="submit" class="w-full bg-[#00796B] hover:bg-[#006358] text-white font-semibold py-2.5 rounded-lg transition">
+                    <i class="fa-solid fa-plus mr-1"></i> Simpan Catatan Bulanan
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- KARTU B: CATATAN RASIONALITAS TERAPI (OBAT KIMIA & ETNOMEDISIN) -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-lg bg-[#E0F2F1] text-[#00796B] flex items-center justify-center"><i class="fa-solid fa-pills"></i></div>
+                  <div>
+                    <h4 class="text-sm font-bold text-gray-800">2. Catatan Swamedikasi, Etnomedisin &amp; Cek WA</h4>
+                    <p class="text-[11px] text-gray-500">Diisi di awal program (baseline) dan rutin tiap bulan / saat anak sakit</p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="therapyForm" onsubmit="addTherapyRecord(event)" class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Periode Pengisian</label>
+                  <select id="tPeriod" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]">
+                    <option value="Pengisian Awal (Baseline)">Pengisian Awal (Baseline)</option>
+                    <option value="Pemantauan Bulanan">Pemantauan Bulanan</option>
+                    <option value="Saat Anak Sakit">Saat Anak Sakit</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Tanggal Pencatatan</label>
+                  <input type="date" id="tDate" required value="2026-12-20" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block font-semibold text-gray-700 mb-1">Keluhan Anak &amp; Durasi (atau Kebiasaan saat Sakit)</label>
+                  <input type="text" id="tSymptom" required placeholder="cth: Batuk pilek ringan 3 hari / Riwayat kebiasaan penanganan di rumah" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block font-semibold text-gray-700 mb-1">Obat Kimia yang Digunakan (jika ada)</label>
+                  <input type="text" id="tChem" placeholder="cth: Parasetamol sirup 5 ml / Obat batuk pilek anak / Tidak ada" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]" />
+                </div>
+
+                <!-- Pilihan Praktik Etnomedisin -->
+                <div class="col-span-2 bg-[#F4F7F6] rounded-lg p-3 border border-gray-200/80 space-y-2">
+                  <label class="block font-bold text-[#00796B]">Praktik Etnomedisin yang Dilakukan <span class="font-normal text-gray-500">(Pilih satu atau lebih)</span></label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="ethnoPractice" value="Balur bawang merah + minyak telon/kayu putih" class="accent-[#00796B]" /> Balur bawang merah + minyak telon</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="ethnoPractice" value="Pijat bayi / pijat tradisional (Tuina/Urut)" class="accent-[#00796B]" /> Pijat bayi / pijat tradisional</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="ethnoPractice" value="Inhalasi uap hangat (air panas + minyak kayu putih)" class="accent-[#00796B]" /> Inhalasi uap hangat</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="ethnoPractice" value="Kompres daun tradisional (dadap serep / dll)" class="accent-[#00796B]" /> Kompres daun tradisional</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="ethnoPractice" value="Kerokan / parem / pilis" class="accent-[#00796B]" /> Kerokan / parem / pilis</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="ethnoPractice" value="Tidak melakukan praktik etnomedisin" class="accent-[#00796B]" /> Tidak ada praktik etnomedisin</label>
+                  </div>
+                  <input type="text" id="tEthnoOther" placeholder="Opsi isi sendiri: tulis praktik etnomedisin lain jika ada..." class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-md text-[11px] focus:outline-none focus:border-[#00796B]" />
+                </div>
+
+                <!-- Pilihan Penggunaan Herbal / Bahan Alam -->
+                <div class="col-span-2 bg-[#F4F7F6] rounded-lg p-3 border border-gray-200/80 space-y-2">
+                  <label class="block font-bold text-[#00796B]">Penggunaan Herbal / Bahan Alam <span class="font-normal text-gray-500">(Pilih satu atau lebih)</span></label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="herbalUse" value="Madu (untuk anak > 1 tahun)" class="accent-[#00796B]" /> Madu (anak &gt; 1 tahun)</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="herbalUse" value="Jahe hangat / Kencur / Temulawak" class="accent-[#00796B]" /> Jahe / Kencur / Temulawak</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="herbalUse" value="Jeruk nipis + kecap / madu" class="accent-[#00796B]" /> Jeruk nipis + kecap / madu</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="herbalUse" value="Daun kelor (pendukung gizi / sayur)" class="accent-[#00796B]" /> Daun kelor (pendukung gizi)</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="herbalUse" value="Jamu cekok / jamu tradisional racikan" class="accent-[#00796B]" /> Jamu cekok / jamu racikan</label>
+                    <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" name="herbalUse" value="Produk herbal kemasan BPOM (OHT/Fitofarmaka)" class="accent-[#00796B]" /> Produk herbal kemasan BPOM</label>
+                  </div>
+                  <input type="text" id="tHerbalOther" placeholder="Opsi isi sendiri: tulis nama herbal / ramuan lain jika ada..." class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-md text-[11px] focus:outline-none focus:border-[#00796B]" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Alat Takar Obat Cair</label>
+                  <select id="tMeasure" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]">
+                    <option value="Sendok takar / Pipet obat">Sendok takar / Pipet obat</option>
+                    <option value="Sendok makan / teh dapur">Sendok makan / teh dapur</option>
+                    <option value="Tidak menggunakan obat cair">Tidak menggunakan obat cair</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 mb-1">Antibiotik Tanpa Resep?</label>
+                  <select id="tAntibiotic" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]">
+                    <option value="Tidak">Tidak</option>
+                    <option value="Ya">Ya (Beli sendiri tanpa resep)</option>
+                  </select>
+                </div>
+                <div class="col-span-2 flex flex-wrap items-center gap-4 pt-1">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="tCekKlik" checked class="accent-[#00796B] w-4 h-4" />
+                    <span class="text-gray-700">Sudah Cek KLIK (BPOM &amp; Kedaluwarsa)</span>
+                  </label>
+                  <a href="https://cekbpom.pom.go.id/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#00796B] bg-[#E0F2F1] hover:bg-[#00796B] hover:text-white px-2.5 py-1 rounded-md transition">
+                    <i class="fa-solid fa-shield-halved"></i> Cek BPOM <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                  </a>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="tNonFarm" checked class="accent-[#00796B] w-4 h-4" />
+                    <span class="text-gray-700">Perawatan Non-Obat (Cairan, Istirahat, Saline)</span>
+                  </label>
+                </div>
+                <div class="col-span-2">
+                  <label class="block font-semibold text-gray-700 mb-1">Tujuan Cek Rasionalitas via WhatsApp E-Asfarm</label>
+                  <select id="tWaTarget" class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:border-[#00796B]">
+                    <option value="6281902808231|apt. Nurul Kusumawardani, M.Farm (Apoteker Klinis)">apt. Nurul Kusumawardani, M.Farm — Apoteker Klinis (081902808231)</option>
+                    <option value="6285752554556|apt. Emelda, M.Farm (Apoteker Etnomedisin)">apt. Emelda, M.Farm — Apoteker Etnomedisin (085752554556)</option>
+                  </select>
+                </div>
+                <div class="col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <button type="submit" class="w-full border border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] font-semibold py-2.5 rounded-lg transition">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Catatan Saja
+                  </button>
+                  <button type="button" onclick="saveAndSendWA()" class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold py-2.5 rounded-lg transition shadow-xs flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Simpan &amp; Cek via WA E-Asfarm
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Riwayat Tumbuh Kembang Bulanan (Ringkas — Klik Tombol untuk Membuka) -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#E0F2F1] text-[#00796B] flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-sm font-bold text-[#00796B]">Rekap Pemantauan Bulanan Anak</h4>
+                    <span id="growthCountBadge" class="text-[10px] font-bold bg-[#E0F2F1] text-[#00796B] px-2 py-0.5 rounded-full">0 Data</span>
+                  </div>
+                  <p class="text-[11px] text-gray-500">Klik tombol di samping untuk melihat tabel tren BB, TB, dan frekuensi infeksi.</p>
+                </div>
+              </div>
+              <button onclick="toggleRecapSection('growth')" id="btnToggleGrowth" class="shrink-0 bg-[#E0F2F1] hover:bg-[#00796B] text-[#00796B] hover:text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center justify-center gap-1.5 no-print">
+                <i class="fa-solid fa-eye"></i> <span>Lihat Rekap Bulanan</span>
+              </button>
+            </div>
+            <div id="wrapRecapGrowth" class="hidden overflow-x-auto border-t border-gray-100">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-gray-50 text-gray-600 border-b border-gray-100">
+                    <th class="py-3 px-4 font-semibold">Bulan</th>
+                    <th class="py-3 px-4 font-semibold">Usia</th>
+                    <th class="py-3 px-4 font-semibold">BB (kg)</th>
+                    <th class="py-3 px-4 font-semibold">TB/PB (cm)</th>
+                    <th class="py-3 px-4 font-semibold">LK (cm)</th>
+                    <th class="py-3 px-4 font-semibold">Frekuensi Sakit</th>
+                    <th class="py-3 px-4 font-semibold">Nafsu Makan</th>
+                    <th class="py-3 px-4 font-semibold">Catatan Tren</th>
+                  </tr>
+                </thead>
+                <tbody id="growthTableBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Riwayat Rasionalitas Terapi (Ringkas — Klik Tombol untuk Membuka) -->
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-[#E0F2F1] text-[#00796B] flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-notes-medical"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-sm font-bold text-[#00796B]">Rekap Swamedikasi, Etnomedisin &amp; Cek WA</h4>
+                    <span id="therapyCountBadge" class="text-[10px] font-bold bg-[#E0F2F1] text-[#00796B] px-2 py-0.5 rounded-full">0 Data</span>
+                  </div>
+                  <p class="text-[11px] text-gray-500">Klik tombol di samping untuk membuka riwayat terapi dan mengirim konsultasi WA ke Apoteker.</p>
+                </div>
+              </div>
+              <button onclick="toggleRecapSection('therapy')" id="btnToggleTherapy" class="shrink-0 bg-[#E0F2F1] hover:bg-[#00796B] text-[#00796B] hover:text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center justify-center gap-1.5 no-print">
+                <i class="fa-solid fa-eye"></i> <span>Lihat Rekap Terapi</span>
+              </button>
+            </div>
+            <div id="wrapRecapTherapy" class="hidden overflow-x-auto border-t border-gray-100">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-gray-50 text-gray-600 border-b border-gray-100">
+                    <th class="py-3 px-4 font-semibold">Periode &amp; Tgl</th>
+                    <th class="py-3 px-4 font-semibold">Keluhan</th>
+                    <th class="py-3 px-4 font-semibold">Obat Kimia</th>
+                    <th class="py-3 px-4 font-semibold">Praktik Etnomedisin &amp; Herbal</th>
+                    <th class="py-3 px-4 font-semibold">Status Cek WA</th>
+                    <th class="py-3 px-4 font-semibold text-center no-print">Aksi Konsultasi</th>
+                  </tr>
+                </thead>
+                <tbody id="therapyTableBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- SUB-TAB 4: CATATAN SPESIFIKASI TEKNIS UNTUK PROGRAMMER IT       -->
+        <!-- =============================================================== -->
+        <div id="subtab-spek-it" class="hidden space-y-5">
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+            <div class="border-b border-gray-100 pb-3">
+              <h3 class="text-base font-bold text-[#00796B]"><i class="fa-solid fa-laptop-code mr-2"></i>Panduan Implementasi untuk Programmer IT E-Asfarm</h3>
+              <p class="text-xs text-gray-500 mt-1">Ringkasan aturan bisnis (business logic) dan struktur data yang dibutuhkan agar fitur ini terintegrasi mulus ke sistem E-Asfarm.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs leading-relaxed">
+              <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2">
+                <h4 class="font-bold text-gray-800">1. Aturan Akses &amp; Penguncian (Sequential Locking)</h4>
+                <ul class="list-disc pl-4 space-y-1.5 text-gray-600">
+                  <li>Hanya user dengan role <code class="bg-white px-1.5 py-0.5 rounded border">orang_tua</code> yang dapat mengakses konten di menu <strong>Kelas Orang Tua</strong>.</li>
+                  <li>Default saat akun dibuat: hanya <strong>Minggu 1</strong> yang berstatus <code class="bg-white px-1.5 py-0.5 rounded border">unlocked</code>. Minggu 2–12 berstatus <code class="bg-white px-1.5 py-0.5 rounded border">locked</code>.</li>
+                  <li><strong>Wajib Buka Konten:</strong> Tombol <em>Tandai Selesai</em> pada Artikel, Poster, dan Video <strong>terkunci (disabled)</strong> sampai sistem mencatat <code class="bg-white px-1 rounded">opened_at != null</code> (orang tua telah membuka/melihat kontennya).</li>
+                  <li>Syarat buka <strong>Mini Quiz Minggu ke-N</strong>: ketiga materi berstatus selesai (<code class="bg-white px-1 rounded">artikel_done &amp;&amp; poster_done &amp;&amp; video_done</code>).</li>
+                  <li>Syarat buka <strong>Minggu ke-(N+1)</strong>: Mini Quiz Minggu ke-N lulus (<code class="bg-white px-1.5 py-0.5 rounded border">score &gt;= 70</code>).</li>
+                </ul>
+              </div>
+
+              <div class="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2">
+                <h4 class="font-bold text-gray-800">2. Struktur Data &amp; Integrasi WA Manual (Hemat Biaya)</h4>
+                <ul class="list-disc pl-4 space-y-1.5 text-gray-600">
+                  <li><strong>parent_modules &amp; parent_progress:</strong> menyimpan relasi Artikel, Poster, Video per minggu (1–12), timestamp <code class="bg-white px-1 rounded">opened_at</code>, <code class="bg-white px-1 rounded">completed_at</code>, dan skor Mini Quiz untuk <strong>Rekap CSV</strong>.</li>
+                  <li><strong>child_monthly_logs:</strong> <code class="bg-white px-1 rounded">child_id, month, age_months, weight_kg, height_cm, head_circ_cm, sick_freq, appetite_status</code>.</li>
+                  <li><strong>child_therapy_logs:</strong> <code class="bg-white px-1 rounded">child_id, period_type (awal/bulanan/sakit), date, symptom, chem_drug, ethnomedicine_practices (JSON), herbal_uses (JSON), measuring_tool, antibiotic_no_rx, cek_klik, non_pharma, wa_sent_at</code>.</li>
+                  <li><strong>Cek Rasionalitas via WhatsApp (<code class="bg-white px-1 rounded">wa.me</code>):</strong> Tidak memerlukan biaya API AI/server tambahan. Sistem cukup men-generate link <code class="bg-white px-1 rounded">https://wa.me/6281902808231?text=...</code> berisi ringkasan form untuk dicek manual oleh Apoteker E-Asfarm.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION (PENGGANTI ALERT) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm no-print"></div>
+
+  <!-- MODAL KONFIRMASI RESET (PENGGANTI CONFIRM) -->
+  <div id="confirmResetModal" class="hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-rotate-left"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-gray-800">Reset Simulasi?</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Seluruh progres belajar 12 minggu dan catatan simulasi akan dikembalikan ke kondisi awal (Minggu 1).</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-lg transition">Batal</button>
+        <button onclick="confirmResetAction()" class="px-4 py-2 text-xs font-semibold bg-[#00796B] hover:bg-[#006358] text-white rounded-lg transition">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL BELAJAR MINGGUAN (ARTIKEL + POSTER + VIDEO + MINI QUIZ) -->
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-[#00796B] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <div id="modalStageBadge" class="text-[11px] font-semibold text-emerald-100 uppercase tracking-wider">Tahap 1</div>
+          <h3 id="modalTitle" class="text-base sm:text-lg font-bold">Minggu 1 — Pembelajaran</h3>
+        </div>
+        <button onclick="closeLessonModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modalBody" class="p-6 overflow-y-auto space-y-5 flex-1"></div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+        <div id="modalProgressHint" class="text-xs text-gray-500">Selesaikan 3 materi untuk membuka Mini Quiz.</div>
+        <button onclick="closeLessonModal()" class="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-200 rounded-lg transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER ASLI E-ASFARM (TIDAK DIUBAH DESAINNYA) -->
+  <footer class="bg-[#00796B] text-white mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="space-y-2 text-xs text-white/90 max-w-md">
+        <p class="flex items-start gap-2">
+          <i class="fa-solid fa-location-dot mt-0.5"></i>
+          <span>Jl. Brawijaya No.99, Jadan, Tamantirto, Kec. Kasihan, Kabupaten Bantul, Daerah Istimewa Yogyakarta 55183</span>
+        </p>
+        <p class="text-white/75">&copy; 2025 E-Asfarm</p>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold">Ikuti Kami</div>
+        <div class="flex items-center gap-3 text-base">
+          <a href="#" onclick="return false" class="hover:text-emerald-200 transition"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" onclick="return false" class="hover:text-emerald-200 transition"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="#" onclick="return false" class="hover:text-emerald-200 transition"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="#" onclick="return false" class="hover:text-emerald-200 transition"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DATA KURIKULUM 12 MINGGU (PERSIS SESUAI PDF ARTIKEL E-ASFARM.pdf)
+    // =========================================================================
+    const CURRICULUM = [
+      {
+        stage: 1,
+        stageTitle: "Tahap 1 — Prekontemplasi (Minggu 1–2)",
+        focus: "Menumbuhkan kesadaran bahwa batuk pilek umumnya ringan dan perlu ditangani dengan tepat.",
+        weeks: [
+          {
+            week: 1,
+            artikel: "Batuk Pilek pada Anak: Kenali Penyebab dan Perjalanannya",
+            poster: "Batuk Pilek Anak Umumnya Membaik dalam 7-10 Hari",
+            video: "Mengenal Batuk Pilek pada Anak",
+            highlight: false,
+            quiz: [
+              { q: "Sebagian besar batuk pilek (common cold) pada anak disebabkan oleh...", opts: ["Virus", "Bakteri berat", "Kurang vitamin saja"], ans: 0 },
+              { q: "Berapa lama umumnya batuk pilek ringan pada anak membaik dengan perawatan yang tepat?", opts: ["1 hari langsung sembuh", "7–10 hari", "Lebih dari 2 bulan"], ans: 1 },
+              { q: "Langkah awal paling bijak saat anak mulai batuk pilek ringan adalah...", opts: ["Langsung membeli antibiotik", "Memantau gejala, cukupi cairan, dan kenali tanda bahaya", "Menghentikan makan anak"], ans: 1 }
+            ]
+          },
+          {
+            week: 2,
+            artikel: "Obat Kimia dan Herbal untuk Batuk Pilek Anak: Apa Bedanya?",
+            poster: "Obat Konvensional dan Bahan Alam: Alami Belum Tentu Aman",
+            video: "Mengenal Obat Batuk Pilek yang Ada di Rumah",
+            highlight: false,
+            quiz: [
+              { q: "Pernyataan yang benar tentang obat bahan alam / herbal untuk anak adalah...", opts: ["Karena alami pasti 100% aman untuk semua usia", "Alami belum tentu aman, tetap ada aturan dosis dan usia", "Boleh dicampur sembarangan dengan semua obat kimia"], ans: 1 },
+              { q: "Mengapa orang tua perlu mengenali isi obat batuk pilek yang sudah ada di rumah?", opts: ["Agar tidak terjadi dosis ganda dari kandungan obat yang sama", "Supaya obat cepat habis", "Tidak perlu dicek jika masih tersegel"], ans: 0 },
+              { q: "Obat kimia konvensional untuk batuk pilek anak berfungsi terutama untuk...", opts: ["Meredakan gejala agar anak nyaman", "Membunuh semua virus dalam 1 jam", "Menggantikan makanan bergizi"], ans: 0 }
+            ]
+          }
+        ]
+      },
+      {
+        stage: 2,
+        stageTitle: "Tahap 2 — Kontemplasi (Minggu 3–4)",
+        focus: "Menimbang manfaat cara yang tepat dan meluruskan anggapan yang keliru.",
+        weeks: [
+          {
+            week: 3,
+            artikel: "Antibiotik Tidak Selalu Dibutuhkan untuk Batuk Pilek",
+            poster: "Batuk Pilek Umumnya karena Virus, Batuk Pilek karena Virus Tidak Perlu Antibiotik",
+            video: "Kapan Anak Memerlukan Antibiotik?",
+            highlight: true,
+            quiz: [
+              { q: "Apakah batuk pilek akibat virus memerlukan antibiotik?", opts: ["Ya, agar cepat sembuh", "Tidak, antibiotik hanya untuk infeksi bakteri atas resep dokter", "Ya, jika ingus berwarna"], ans: 1 },
+              { q: "Risiko memberikan antibiotik tanpa resep dokter pada anak adalah...", opts: ["Resistensi (kebal) antibiotik dan gangguan keseimbangan bakteri baik", "Anak langsung bertambah berat badan", "Tidak ada risiko sama sekali"], ans: 0 },
+              { q: "Siapa yang berwenang menentukan anak memerlukan antibiotik?", opts: ["Tetangga", "Dokter setelah pemeriksaan medis", "Iklan media sosial"], ans: 1 }
+            ]
+          },
+          {
+            week: 4,
+            artikel: "Herbal untuk Anak: Alami Tetap Ada Aturannya",
+            poster: "Memilih Produk Herbal Anak: Jamu, OHT, dan Fitofarmaka",
+            video: "Madu, Jahe, dan Jeruk Nipis: Cara Tepat Memberikannya untuk Anak",
+            highlight: false,
+            quiz: [
+              { q: "Tiga golongan obat bahan alam resmi di Indonesia adalah...", opts: ["Jamu, OHT, dan Fitofarmaka", "Sirup, Tablet, dan Kapsul", "Herbal, Vitamin, dan Susu"], ans: 0 },
+              { q: "Aturan keamanan pemberian madu untuk meredakan batuk anak adalah...", opts: ["Boleh untuk bayi baru lahir", "Hanya boleh diberikan untuk anak usia di atas 1 tahun", "Hanya untuk orang dewasa"], ans: 1 },
+              { q: "Saat memilih produk herbal kemasan untuk anak, hal utama yang harus dipastikan adalah...", opts: ["Memiliki Izin Edar BPOM yang valid", "Harganya paling mahal", "Warnanya paling cerah"], ans: 0 }
+            ]
+          }
+        ]
+      },
+      {
+        stage: 3,
+        stageTitle: "Tahap 3 — Persiapan (Minggu 5–6)",
+        focus: "Membekali ibu dengan keterampilan sebelum mempraktikkan.",
+        weeks: [
+          {
+            week: 5,
+            artikel: "Membaca Label dan Brosur Obat Anak dengan Benar",
+            poster: "Cek KLIK Sebelum Membeli Obat (Kemasan, Label, Izin Edar, Kedaluwarsa)",
+            video: "Cara Membaca Label Obat Anak",
+            highlight: true,
+            quiz: [
+              { q: "Kepanjangan dari Cek KLIK BPOM adalah...", opts: ["Kemasan, Label, Izin Edar, Kedaluwarsa", "Kualitas, Lokasi, Isi, Khasiat", "Kandungan, Lama, Indikasi, Klinik"], ans: 0 },
+              { q: "Informasi penting pada label obat anak yang wajib dibaca sebelum memberi obat adalah...", opts: ["Zat aktif, aturan pakai/dosis, peringatan, dan tanggal kedaluwarsa", "Hanya gambar di kotak", "Nama pabrik saja"], ans: 0 },
+              { q: "Jika kemasan obat sirup sudah rusak atau segel terbuka saat dibeli, sebaiknya...", opts: ["Tetap digunakan", "Tidak dibeli / tidak digunakan", "Dicuci botolnya lalu dipakai"], ans: 1 }
+            ]
+          },
+          {
+            week: 6,
+            artikel: "Menyiapkan Kotak Obat Keluarga",
+            poster: "Isi Kotak Obat Keluarga untuk Anak",
+            video: "Menyiapkan Kotak Obat dan Catatan Sakit Anak",
+            highlight: false,
+            quiz: [
+              { q: "Di mana lokasi terbaik menyimpan kotak obat keluarga?", opts: ["Di tempat kering, sejuk, terlindung cahaya, dan jauh dari jangkauan anak", "Di kamar mandi yang lembap", "Di atas kompor"], ans: 0 },
+              { q: "Mengapa penting memiliki catatan sakit anak di rumah?", opts: ["Memudahkan pemantauan gejala, obat yang sudah diminum, dan info saat ke dokter/apoteker", "Hanya untuk hiasan", "Agar bisa membeli antibiotik sendiri"], ans: 0 },
+              { q: "Alat penting yang sebaiknya ada di kotak obat anak adalah...", opts: ["Termometer dan sendok takar/pipet obat", "Sendok makan dapur", "Obat sisa tahun lalu yang tidak berlabel"], ans: 0 }
+            ]
+          }
+        ]
+      },
+      {
+        stage: 4,
+        stageTitle: "Tahap 4 — Aksi (Minggu 7–10)",
+        focus: "Praktik langsung, dengan penekanan pada video demonstrasi.",
+        weeks: [
+          {
+            week: 7,
+            artikel: "Takaran Obat Anak Berdasarkan Berat Badan",
+            poster: "★ Takar Obat Cair dengan Tepat: Gunakan Sendok Takar, Bukan Sendok Makan",
+            video: "Praktik Menakar Obat Sirup",
+            highlight: true,
+            quiz: [
+              { q: "Alat takar yang paling tepat untuk memberikan obat sirup anak adalah...", opts: ["Sendok takar bawaan obat atau pipet/spuit oral", "Sendok makan dapur", "Sendok teh biasa"], ans: 0 },
+              { q: "Penentuan dosis obat anak yang paling akurat didasarkan pada...", opts: ["Berat badan anak", "Tinggi badan orang tua", "Perkiraan saja"], ans: 0 },
+              { q: "Dampak menggunakan sendok dapur untuk menakar obat sirup adalah...", opts: ["Dosis bisa kurang (tidak efektif) atau berlebih (risiko efek samping)", "Obat terasa lebih manis", "Tidak ada perbedaan"], ans: 0 }
+            ]
+          },
+          {
+            week: 8,
+            artikel: "Merawat Demam yang Menyertai Batuk Pilek",
+            poster: "Langkah Merawat Anak Demam di Rumah",
+            video: "Cairan, Istirahat, dan Penurun Panas: Langkah yang Tepat",
+            highlight: false,
+            quiz: [
+              { q: "Cara kompres yang dianjurkan saat anak demam adalah...", opts: ["Kompres air hangat di lipatan tubuh / dahi", "Kompres air es atau alkohol", "Menyelimuti anak dengan selimut sangat tebal"], ans: 0 },
+              { q: "Hal utama yang harus dijaga saat anak demam disertai batuk pilek adalah...", opts: ["Kecukupan cairan (ASI/air putih) agar tidak dehidrasi", "Memaksa anak berlari", "Tidak boleh minum air"], ans: 0 },
+              { q: "Kapan penurun panas diberikan pada anak?", opts: ["Jika anak tampak tidak nyaman/rewel dengan suhu demam sesuai dosis anjuran", "Setiap jam sekali", "Saat suhu tubuh normal"], ans: 0 }
+            ]
+          },
+          {
+            week: 9,
+            artikel: "Perawatan Tanpa Obat: Cairan, Istirahat, dan Hidung Lega",
+            poster: "5 Cara Meringankan Batuk Pilek Anak di Rumah",
+            video: "Membersihkan Hidung Anak dengan Cairan Saline",
+            highlight: false,
+            quiz: [
+              { q: "Cairan yang aman digunakan untuk membantu melegakan hidung tersumbat anak adalah...", opts: ["Cairan saline (NaCl 0,9% steril)", "Air sabun", "Minyak kayu putih ditetes ke hidung"], ans: 0 },
+              { q: "Manfaat istirahat cukup dan cairan hangat saat anak batuk pilek adalah...", opts: ["Membantu mengencerkan lendir dan mempercepat pemulihan alami tubuh", "Membuat batuk makin parah", "Tidak berpengaruh"], ans: 0 },
+              { q: "Perawatan tanpa obat (non-farmakologi) sebaiknya dilakukan...", opts: ["Sebagai langkah utama pendamping perawatan di rumah", "Hanya jika obat habis", "Tidak perlu dilakukan"], ans: 0 }
+            ]
+          },
+          {
+            week: 10,
+            artikel: "Kapan Anak Perlu Dibawa ke Puskesmas?",
+            poster: "Kapan Anak Perlu Dibawa ke Puskesmas",
+            video: "Menghitung Napas Anak: Panduan Sederhana untuk Orang Tua",
+            highlight: true,
+            quiz: [
+              { q: "Salah satu tanda bahaya yang mengharuskan anak segera dibawa ke Puskesmas/RS adalah...", opts: ["Napas cepat, tarikan dinding dada ke dalam, atau anak tampak sangat lemas", "Bersin 2 kali pagi hari", "Anak masih aktif bermain"], ans: 0 },
+              { q: "Mengapa orang tua perlu belajar menghitung frekuensi napas anak dalam 1 menit?", opts: ["Untuk mendeteksi dini tanda pneumonia / sesak napas", "Untuk menghitung berat badan", "Hanya untuk tenaga medis"], ans: 0 },
+              { q: "Jika demam tinggi tidak membaik atau anak menolak minum sama sekali, tindakan terbaik adalah...", opts: ["Segera periksakan ke Puskesmas / tenaga kesehatan", "Menunggu 2 minggu lagi", "Menambah dosis obat sendiri"], ans: 0 }
+            ]
+          }
+        ]
+      },
+      {
+        stage: 5,
+        stageTitle: "Tahap 5 — Menuju Pemeliharaan (Minggu 11–12)",
+        focus: "Menjadikan perilaku tepat sebagai kebiasaan dan memperkuat dukungan sosial.",
+        weeks: [
+          {
+            week: 11,
+            artikel: "DAGUSIBU: Dapatkan, Gunakan, Simpan, Buang Obat dengan Benar",
+            poster: "DAGUSIBU Obat di Rumah",
+            video: "Mengelola Obat di Rumah",
+            highlight: true,
+            quiz: [
+              { q: "Apa arti singkatan DAGUSIBU?", opts: ["Dapatkan, Gunakan, Simpan, Buang obat dengan benar", "Daftar, Guna, Sisa, Buat obat", "Dosis, Aturan, Gizi, Suplemen Ibu"], ans: 0 },
+              { q: "Di mana tempat terbaik mendapatkan obat yang terjamin keasliannya?", opts: ["Apotek atau fasilitas pelayanan kesehatan resmi", "Lapak tidak berizin", "Membeli obat sisa teman"], ans: 0 },
+              { q: "Bagaimana cara membuang obat kedaluwarsa yang benar?", opts: ["Rusak label/kemasan dan buang sesuai panduan agar tidak disalahgunakan", "Buang utuh ke sungai", "Berikan ke orang lain"], ans: 0 }
+            ]
+          },
+          {
+            week: 12,
+            artikel: "Kebiasaan Sehat Keluarga untuk Mencegah Batuk Pilek Berulang",
+            poster: "Kebiasaan Sehat Keluarga untuk Mencegah Batuk Pilek Berulang",
+            video: "Cerita Ibu: Pengalaman Merawat Anak Batuk Pilek dengan Tepat",
+            highlight: false,
+            quiz: [
+              { q: "Mengapa mencegah batuk pilek berulang penting untuk pencegahan stunting?", opts: ["Infeksi berulang dapat menurunkan nafsu makan dan mengganggu penyerapan gizi tumbuh kembang anak", "Tidak ada hubungannya", "Hanya memengaruhi suara anak"], ans: 0 },
+              { q: "Kebiasaan sederhana keluarga yang efektif mencegah penularan batuk pilek adalah...", opts: ["Cuci tangan pakai sabun, ventilasi baik, bebas asap rokok, dan gizi seimbang", "Menutup semua jendela sepanjang hari", "Merokok di dalam rumah"], ans: 0 },
+              { q: "Jika ragu mengenai penggunaan obat kimia atau herbal untuk anak, orang tua sebaiknya...", opts: ["Berkonsultasi dengan Apoteker/Bidan/Dokter melalui E-Asfarm atau Puskesmas", "Mencoba-coba semua obat", "Mengikuti mitos tanpa bukti"], ans: 0 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Flatten helper
+    const ALL_WEEKS = CURRICULUM.flatMap(s => s.weeks.map(w => ({ ...w, stage: s.stage, stageTitle: s.stageTitle })));
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'easfarm_kelas_ortu_v2';
+
+    function getDefaultState() {
+      return {
+        isLoggedIn: true,
+        progress: {
+          // Contoh awal: Minggu 1 terbuka (belum dibuka/selesai agar alur wajib buka konten bisa langsung dites)
+        },
+        growthLogs: [
+          { month: '2026-10', age: 22, weight: 11.2, height: 84.5, head: 47.0, sickFreq: '1 kali bulan ini', appetite: 'Menurun sementara saat sakit' },
+          { month: '2026-11', age: 23, weight: 11.6, height: 85.4, head: 47.3, sickFreq: 'Tidak sakit (0x)', appetite: 'Baik (Makan lahap & beragam)' }
+        ],
+        therapyLogs: [
+          {
+            period: 'Pengisian Awal (Baseline)',
+            date: '2026-10-14',
+            symptom: 'Batuk pilek ringan (4 hari)',
+            chem: 'Parasetamol sirup 5 ml',
+            ethno: ['Balur bawang merah + minyak telon/kayu putih', 'Inhalasi uap hangat (air panas + minyak kayu putih)'],
+            herbal: ['Madu (untuk anak > 1 tahun)', 'Daun kelor (pendukung gizi / sayur)'],
+            measure: 'Sendok takar / Pipet obat',
+            antibiotic: 'Tidak',
+            cekKlik: true,
+            nonFarm: true,
+            waTarget: '6281902808231|apt. Nurul Kusumawardani, M.Farm (Apoteker Klinis)',
+            waSent: true,
+            waSentAt: '14 Okt 2026'
+          }
+        ]
+      };
+    }
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || getDefaultState();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getWeekProgress(weekNum) {
+      if (!state.progress[weekNum]) {
+        state.progress[weekNum] = {
+          viewed: { artikel: false, poster: false, video: false },
+          artikel: false,
+          poster: false,
+          video: false,
+          quizScore: null,
+          passed: false,
+          completedAt: null
+        };
+      }
+      if (!state.progress[weekNum].viewed) {
+        state.progress[weekNum].viewed = { artikel: false, poster: false, video: false };
+      }
+      return state.progress[weekNum];
+    }
+
+    function isWeekUnlocked(weekNum) {
+      if (weekNum === 1) return true;
+      const prev = state.progress[weekNum - 1];
+      return !!(prev && prev.passed);
+    }
+
+    // Toast Helper (menggantikan alert)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-[#00796B] text-white border-[#006358]',
+        warning: 'bg-amber-600 text-white border-amber-700',
+        info: 'bg-slate-800 text-white border-slate-900'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-start gap-2.5 transition-all duration-300`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 4000);
+    }
+
+    // =========================================================================
+    // 3. NAVIGASI & AUTH HEADER
+    // =========================================================================
+    let currentPage = 'kelas-orang-tua';
+    let currentSubTab = 'jadwal';
+    let activeModalWeek = null;
+    let activeContentViewer = null; // 'artikel' | 'poster' | 'video' | null
+
+    function renderAuthHeader() {
+      const container = document.getElementById('authHeaderArea');
+      if (state.isLoggedIn) {
+        container.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline-block text-xs font-medium text-emerald-100">Ibu Siti Aminah</span>
+            <button onclick="logoutParent()" class="bg-white text-[#00796B] hover:bg-emerald-50 text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Keluar</span>
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="switchPage('kelas-orang-tua')" class="bg-white text-[#00796B] hover:bg-emerald-50 text-xs font-bold px-3 py-1.5 rounded-md transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Login</span>
+          </button>
+        `;
+      }
+    }
+
+    function loginParent() {
+      state.isLoggedIn = true;
+      saveState();
+      renderAll();
+      showToast('Berhasil masuk sebagai Ibu Siti Aminah (Orang Tua).', 'success');
+    }
+
+    function logoutParent() {
+      state.isLoggedIn = false;
+      saveState();
+      renderAll();
+      showToast('Anda telah keluar dari akun Orang Tua.', 'info');
+    }
+
+    function switchPage(page) {
+      currentPage = page;
+      document.getElementById('page-beranda').classList.toggle('hidden', page !== 'beranda');
+      document.getElementById('page-kelas-orang-tua').classList.toggle('hidden', page !== 'kelas-orang-tua');
+
+      document.getElementById('nav-beranda').classList.toggle('nav-link-active', page === 'beranda');
+      document.getElementById('nav-kelas').classList.toggle('nav-link-active', page === 'kelas-orang-tua');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchSubTab(tab) {
+      currentSubTab = tab;
+      ['jadwal', 'rekap', 'pantau', 'spek-it'].forEach(t => {
+        document.getElementById('subtab-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition border bg-[#00796B] text-white border-[#00796B] shadow-xs' + (t === 'spek-it' ? ' ml-auto' : '');
+        } else {
+          btn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition border bg-white text-[#00796B] border-[#00796B]/40 hover:bg-[#E0F2F1]' + (t === 'spek-it' ? ' ml-auto' : '');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDER KURIKULUM 12 MINGGU & PROGRES BAR
+    // =========================================================================
+    function renderCurriculum() {
+      const container = document.getElementById('curriculumContainer');
+      let completedWeeksCount = 0;
+      let latestStageLabel = CURRICULUM[0].stageTitle;
+
+      ALL_WEEKS.forEach(w => {
+        const prog = getWeekProgress(w.week);
+        if (prog.passed) completedWeeksCount++;
+        if (isWeekUnlocked(w.week)) latestStageLabel = w.stageTitle;
+      });
+
+      const pct = Math.round((completedWeeksCount / 12) * 100);
+      document.getElementById('overallProgressText').textContent = `${completedWeeksCount} / 12 Minggu Selesai (${pct}%)`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+      document.getElementById('currentStageLabel').textContent = latestStageLabel;
+
+      container.innerHTML = CURRICULUM.map(stageObj => `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="bg-[#00796B]/5 border-b border-gray-100 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#00796B]">${stageObj.stageTitle}</h3>
+              <p class="text-xs text-gray-600 mt-0.5">${stageObj.focus}</p>
+            </div>
+            <span class="text-[11px] font-semibold bg-white border border-[#00796B]/25 text-[#00796B] px-3 py-1 rounded-full self-start sm:self-center">
+              ${stageObj.weeks.length} Minggu Pembelajaran
+            </span>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${stageObj.weeks.map(w => {
+              const unlocked = isWeekUnlocked(w.week);
+              const prog = getWeekProgress(w.week);
+              const matDoneCount = [prog.artikel, prog.poster, prog.video].filter(Boolean).length;
+
+              let statusBadge = '<span class="text-[11px] font-semibold bg-gray-100 text-gray-500 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-lock mr-1"></i>Terkunci</span>';
+              if (prog.passed) {
+                statusBadge = `<span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-circle-check mr-1"></i>Selesai (Skor ${prog.quizScore})</span>`;
+              } else if (unlocked) {
+                statusBadge = '<span class="text-[11px] font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-lock-open mr-1"></i>Terbuka</span>';
+              }
+
+              return `
+                <div class="rounded-xl border ${prog.passed ? 'border-emerald-200 bg-emerald-50/15' : unlocked ? 'border-[#00796B]/30 bg-white' : 'border-gray-200 bg-gray-50/70 opacity-75'} p-4 flex flex-col justify-between gap-4 transition">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${unlocked ? 'bg-[#00796B] text-white' : 'bg-gray-300 text-gray-600'}">Minggu ${w.week}</span>
+                        ${w.highlight ? '<span class="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">★ Materi Utama</span>' : ''}
+                      </div>
+                      ${statusBadge}
+                    </div>
+
+                    <ul class="space-y-2 text-xs text-gray-700">
+                      <li class="flex items-start gap-2">
+                        <i class="fa-regular fa-newspaper mt-0.5 ${prog.artikel ? 'text-emerald-600' : 'text-[#00796B]'}"></i>
+                        <span><strong class="text-gray-800">Artikel:</strong> ${w.artikel}</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <i class="fa-regular fa-image mt-0.5 ${prog.poster ? 'text-emerald-600' : 'text-[#00796B]'}"></i>
+                        <span><strong class="text-gray-800">Poster:</strong> ${w.poster}</span>
+                      </li>
+                      <li class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-play mt-0.5 ${prog.video ? 'text-emerald-600' : 'text-[#00796B]'}"></i>
+                        <span><strong class="text-gray-800">Video:</strong> ${w.video}</span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                    <span class="text-[11px] text-gray-500">Progres Materi: <strong>${matDoneCount}/3</strong></span>
+                    ${unlocked
+                      ? `<button onclick="openLessonModal(${w.week})" class="bg-[#00796B] hover:bg-[#006358] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                           <i class="fa-solid ${prog.passed ? 'fa-rotate-right' : 'fa-book-open-reader'}"></i>
+                           <span>${prog.passed ? 'Ulas Materi' : 'Mulai Belajar'}</span>
+                         </button>`
+                      : `<button disabled class="bg-gray-200 text-gray-500 text-xs font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed flex items-center gap-1.5">
+                           <i class="fa-solid fa-lock"></i>
+                           <span>Selesaikan Minggu ${w.week - 1}</span>
+                         </button>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. MODAL MATERI & MINI QUIZ INTERAKTIF (WAJIB BUKA KONTEN DULU)
+    // =========================================================================
+    function openLessonModal(weekNum) {
+      activeModalWeek = weekNum;
+      activeContentViewer = null;
+      renderLessonModalContent();
+      document.getElementById('lessonModal').classList.remove('hidden');
+    }
+
+    function closeLessonModal() {
+      document.getElementById('lessonModal').classList.add('hidden');
+      activeModalWeek = null;
+      activeContentViewer = null;
+    }
+
+    function openMaterialContent(weekNum, type) {
+      const prog = getWeekProgress(weekNum);
+      prog.viewed[type] = true;
+      activeContentViewer = (activeContentViewer === type) ? null : type;
+      saveState();
+      renderLessonModalContent();
+    }
+
+    function toggleMaterial(weekNum, type) {
+      const prog = getWeekProgress(weekNum);
+      if (!prog.viewed[type]) {
+        showToast('Silakan klik "Buka & Pelajari" dan lihat kontennya terlebih dahulu sebelum menandai selesai.', 'warning');
+        return;
+      }
+      prog[type] = true;
+      activeContentViewer = null;
+      saveState();
+      renderLessonModalContent();
+      renderCurriculum();
+      showToast(`Materi ${type.toUpperCase()} Minggu ${weekNum} berhasil ditandai selesai!`, 'success');
+    }
+
+    function renderLessonModalContent() {
+      const w = ALL_WEEKS.find(item => item.week === activeModalWeek);
+      const prog = getWeekProgress(w.week);
+      const allMaterialsDone = prog.artikel && prog.poster && prog.video;
+
+      document.getElementById('modalStageBadge').textContent = w.stageTitle;
+      document.getElementById('modalTitle').textContent = `Minggu ${w.week} — Materi & Mini Quiz`;
+      document.getElementById('modalProgressHint').textContent = allMaterialsDone
+        ? (prog.passed ? `Lulus Mini Quiz (Skor ${prog.quizScore}). Minggu berikutnya terbuka!` : 'Semua materi selesai! Silakan kerjakan Mini Quiz di bawah.')
+        : 'Buka dan pelajari Artikel, Poster, dan Video untuk mengaktifkan tombol Tandai Selesai.';
+
+      const renderMaterialBox = (type, num, label, icon, title, previewHtml) => {
+        const isViewed = prog.viewed[type];
+        const isDone = prog[type];
+        const isOpen = activeContentViewer === type;
+
+        return `
+          <div class="border ${isDone ? 'border-emerald-200 bg-emerald-50/20' : 'border-gray-200'} rounded-xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-[#E0F2F1] text-[#00796B]'} flex items-center justify-center shrink-0">
+                  <i class="${icon}"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold text-[#00796B] uppercase">${num}. ${label}</span>
+                    ${isViewed && !isDone ? '<span class="text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Sudah Dibuka</span>' : ''}
+                    ${isDone ? '<span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check mr-0.5"></i>Selesai</span>' : ''}
+                  </div>
+                  <div class="text-sm font-bold text-gray-800 mt-0.5">${title}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openMaterialContent(${w.week}, '${type}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#00796B] text-[#00796B] hover:bg-[#E0F2F1] transition flex items-center gap-1.5">
+                  <i class="fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-eye'}"></i>
+                  <span>${isOpen ? 'Tutup Konten' : 'Buka & Pelajari'}</span>
+                </button>
+                <button onclick="toggleMaterial(${w.week}, '${type}')" ${!isViewed && !isDone ? 'disabled' : ''} class="text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1 ${
+                  isDone
+                    ? 'bg-emerald-100 text-emerald-800 cursor-default'
+                    : isViewed
+                      ? 'bg-[#00796B] text-white hover:bg-[#006358]'
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                }" title="${!isViewed && !isDone ? 'Buka & lihat konten terlebih dahulu' : ''}">
+                  <i class="fa-solid ${isDone ? 'fa-check-double' : (isViewed ? 'fa-check' : 'fa-lock')}"></i>
+                  <span>${isDone ? 'Selesai' : 'Tandai Selesai'}</span>
+                </button>
+              </div>
+            </div>
+
+            ${isOpen ? `
+              <div class="mt-2 pt-3 border-t border-gray-200/80 space-y-3">
+                ${previewHtml}
+                ${!isDone ? `
+                  <div class="flex justify-end">
+                    <button onclick="toggleMaterial(${w.week}, '${type}')" class="bg-[#00796B] hover:bg-[#006358] text-white text-xs font-semibold px-4 py-2 rounded-lg transition flex items-center gap-1.5">
+                      <i class="fa-solid fa-circle-check"></i> Saya Sudah Mempelajari Konten Ini — Tandai Selesai
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      };
+
+      const artikelPreview = `
+        <div class="bg-white border border-gray-200 rounded-lg p-4 text-xs text-gray-700 leading-relaxed space-y-2">
+          <div class="text-[11px] font-bold text-[#00796B] uppercase"><i class="fa-solid fa-book-open mr-1"></i>Tampilan Konten Artikel E-Asfarm</div>
+          <p class="font-bold text-sm text-gray-900">${w.artikel}</p>
+          <p><strong>Ringkasan Materi Minggu ${w.week}:</strong> Materi ini disusun oleh tim Apoteker dan Tenaga Kesehatan Universitas Alma Ata untuk membantu orang tua memahami penanganan batuk pilek anak secara rasional, aman, dan mendukung pencegahan stunting.</p>
+          <p class="text-gray-500 italic">Catatan IT: Pada versi produksi, area ini memuat isi artikel lengkap dari CMS E-Asfarm (atau scroll-tracking hingga bagian bawah artikel).</p>
+        </div>
+      `;
+
+      const posterPreview = `
+        <div class="bg-gradient-to-br from-[#E0F2F1] to-white border border-[#00796B]/25 rounded-lg p-5 text-center space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-xl bg-[#00796B] text-white flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-regular fa-image"></i>
+          </div>
+          <div class="text-[11px] font-bold text-[#00796B] uppercase">Pratinjau Poster Kesehatan E-Asfarm</div>
+          <div class="text-sm font-extrabold text-gray-800 max-w-md mx-auto">${w.poster}</div>
+          <p class="text-[11px] text-gray-500">Infografis visual beresolusi tinggi ditampilkan di sini dan dapat diunduh orang tua sebagai pengingat di rumah.</p>
+        </div>
+      `;
+
+      const videoPreview = `
+        <div class="bg-slate-900 rounded-lg p-6 text-center text-white space-y-2.5">
+          <div class="w-12 h-12 mx-auto rounded-full bg-[#00796B] flex items-center justify-center text-lg shadow">
+            <i class="fa-solid fa-play ml-0.5"></i>
+          </div>
+          <div class="text-xs font-bold text-emerald-300 uppercase">Pemutar Video Edukasi Minggu ${w.week}</div>
+          <div class="text-sm font-bold">${w.video}</div>
+          <p class="text-[11px] text-slate-300">Durasi ±3–5 menit • Pada versi produksi, pemutar video (YouTube/MP4) dapat dikunci tombol selesainya sampai video selesai diputar.</p>
+        </div>
+      `;
+
+      const quizHtml = allMaterialsDone ? `
+        <div class="bg-[#F4F7F6] rounded-xl p-5 border border-[#00796B]/25 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-[#00796B]"><i class="fa-solid fa-clipboard-question mr-1.5"></i>Mini Quiz Minggu ${w.week}</h4>
+              <p class="text-[11px] text-gray-500">Jawab minimal 2 dari 3 pertanyaan dengan benar (skor ≥ 70%) untuk membuka Minggu ${w.week < 12 ? w.week + 1 : 'Sertifikat'}.</p>
+            </div>
+            ${prog.passed ? `<span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Skor Terakhir: ${prog.quizScore}</span>` : ''}
+          </div>
+          <form onsubmit="submitMiniQuiz(event, ${w.week})" class="space-y-4">
+            ${w.quiz.map((item, idx) => `
+              <div class="bg-white p-3.5 rounded-lg border border-gray-100 space-y-2">
+                <div class="text-xs font-semibold text-gray-800">${idx + 1}. ${item.q}</div>
+                <div class="space-y-1.5">
+                  ${item.opts.map((opt, oIdx) => `
+                    <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer hover:text-[#00796B]">
+                      <input type="radio" name="q_${idx}" value="${oIdx}" required class="accent-[#00796B]" />
+                      <span>${opt}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+            <button type="submit" class="w-full bg-[#00796B] hover:bg-[#006358] text-white text-xs font-bold py-2.5 rounded-lg transition">
+              Kirim Jawaban Mini Quiz
+            </button>
+          </form>
+        </div>
+      ` : `
+        <div class="bg-gray-50 rounded-xl p-4 border border-dashed border-gray-300 text-center space-y-1">
+          <i class="fa-solid fa-lock text-gray-400 text-lg"></i>
+          <div class="text-xs font-bold text-gray-600">Mini Quiz Minggu ${w.week} Masih Terkunci</div>
+          <p class="text-[11px] text-gray-500">Buka dan pelajari konten Artikel, Poster, serta Video di atas lalu klik "Tandai Selesai" untuk membuka Mini Quiz.</p>
+        </div>
+      `;
+
+      document.getElementById('modalBody').innerHTML = `
+        ${renderMaterialBox('artikel', 1, 'Artikel Edukasi', 'fa-regular fa-newspaper', w.artikel, artikelPreview)}
+        ${renderMaterialBox('poster', 2, 'Poster Visual', 'fa-regular fa-image', w.poster, posterPreview)}
+        ${renderMaterialBox('video', 3, 'Video Pendampingan', 'fa-solid fa-circle-play', w.video, videoPreview)}
+        ${quizHtml}
+      `;
+    }
+
+    function submitMiniQuiz(e, weekNum) {
+      e.preventDefault();
+      const w = ALL_WEEKS.find(item => item.week === weekNum);
+      const formData = new FormData(e.target);
+      let correct = 0;
+      w.quiz.forEach((item, idx) => {
+        if (Number(formData.get(`q_${idx}`)) === item.ans) correct++;
+      });
+      const score = Math.round((correct / w.quiz.length) * 100);
+      const passed = score >= 70;
+
+      const prog = getWeekProgress(weekNum);
+      prog.quizScore = score;
+      prog.passed = passed;
+      prog.completedAt = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      saveState();
+
+      renderAll();
+      if (passed) {
+        showToast(`Selamat! Skor Mini Quiz Minggu ${weekNum}: ${score} (Lulus). ${weekNum < 12 ? `Minggu ${weekNum + 1} sekarang sudah terbuka!` : 'Seluruh program 12 minggu selesai!'}`, 'success');
+        closeLessonModal();
+      } else {
+        showToast(`Skor Anda: ${score}. Nilai minimal kelulusan adalah 70. Silakan ulas materi dan coba lagi.`, 'warning');
+        renderLessonModalContent();
+      }
+    }
+
+    // =========================================================================
+    // 6. REKAP MINI QUIZ & EXPORT CSV
+    // =========================================================================
+    function renderQuizRecap() {
+      let doneCount = 0;
+      let totalScore = 0;
+      const tbody = document.getElementById('quizRecapTableBody');
+
+      tbody.innerHTML = ALL_WEEKS.map(w => {
+        const prog = getWeekProgress(w.week);
+        if (prog.passed) {
+          doneCount++;
+          totalScore += prog.quizScore || 0;
+        }
+        const statusHtml = prog.passed
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Lulus</span>'
+          : (prog.quizScore !== null
+              ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Perlu Ulang</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-500">Belum Dikerjakan</span>');
+
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="py-3 px-4 font-bold text-[#00796B] whitespace-nowrap">Minggu ${w.week}</td>
+            <td class="py-3 px-4 text-gray-600 text-xs">${w.stageTitle.split('(')[0].trim()}</td>
+            <td class="py-3 px-4 text-gray-800 font-medium">${w.artikel}</td>
+            <td class="py-3 px-4 text-center font-bold ${prog.passed ? 'text-emerald-700' : 'text-gray-500'}">${prog.quizScore !== null ? prog.quizScore : '-'}</td>
+            <td class="py-3 px-4 text-center">${statusHtml}</td>
+            <td class="py-3 px-4 text-gray-500 text-xs whitespace-nowrap">${prog.completedAt || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const avg = doneCount > 0 ? Math.round(totalScore / doneCount) : 0;
+      document.getElementById('statQuizDone').textContent = `${doneCount} / 12`;
+      document.getElementById('statQuizAvg').textContent = avg;
+
+      const statusEl = document.getElementById('statQuizStatus');
+      if (doneCount === 12) {
+        statusEl.textContent = 'Sangat Baik (Lulus Program)';
+        statusEl.className = 'text-base font-bold text-emerald-700 mt-2';
+      } else if (doneCount >= 6) {
+        statusEl.textContent = 'Berkembang Baik (Tahap Aksi)';
+        statusEl.className = 'text-base font-bold text-[#00796B] mt-2';
+      } else {
+        statusEl.textContent = 'Tahap Awal';
+        statusEl.className = 'text-base font-bold text-amber-600 mt-2';
+      }
+    }
+
+    function exportQuizCSV() {
+      let csv = 'Minggu,Tahap,Topik Utama,Skor Mini Quiz,Status,Tanggal Selesai\n';
+      ALL_WEEKS.forEach(w => {
+        const prog = getWeekProgress(w.week);
+        const status = prog.passed ? 'Lulus' : (prog.quizScore !== null ? 'Perlu Ulang' : 'Belum');
+        csv += `Minggu ${w.week},"${w.stageTitle}","${w.artikel}",${prog.quizScore !== null ? prog.quizScore : '-'},${status},${prog.completedAt || '-'}\n`;
+      });
+      downloadCSV(csv, 'Rekap-Mini-Quiz-Kelas-Orang-Tua-E-Asfarm.csv');
+      showToast('File CSV rekap Mini Quiz berhasil diunduh.', 'success');
+    }
+
+    // =========================================================================
+    // 7. PANTAU KONDISI ANAK & RASIONALITAS TERAPI (ETNOMEDISIN + WA MANUAL)
+    // =========================================================================
+    function addGrowthRecord(e) {
+      e.preventDefault();
+      state.growthLogs.push({
+        month: document.getElementById('gMonth').value,
+        age: Number(document.getElementById('gAge').value),
+        weight: Number(document.getElementById('gWeight').value),
+        height: Number(document.getElementById('gHeight').value),
+        head: document.getElementById('gHead').value || '-',
+        sickFreq: document.getElementById('gSickFreq').value,
+        appetite: document.getElementById('gAppetite').value
+      });
+      saveState();
+      e.target.reset();
+      renderChildTables();
+      showToast('Catatan tumbuh kembang bulanan anak berhasil disimpan.', 'success');
+    }
+
+    function collectTherapyFormData() {
+      const symptom = document.getElementById('tSymptom').value.trim();
+      const date = document.getElementById('tDate').value;
+      if (!symptom || !date) {
+        showToast('Mohon lengkapi Tanggal dan Keluhan Anak terlebih dahulu.', 'warning');
+        return null;
+      }
+
+      const ethnoChecked = Array.from(document.querySelectorAll('input[name="ethnoPractice"]:checked')).map(el => el.value);
+      const ethnoOther = document.getElementById('tEthnoOther').value.trim();
+      if (ethnoOther) ethnoChecked.push(`Lainnya: ${ethnoOther}`);
+
+      const herbalChecked = Array.from(document.querySelectorAll('input[name="herbalUse"]:checked')).map(el => el.value);
+      const herbalOther = document.getElementById('tHerbalOther').value.trim();
+      if (herbalOther) herbalChecked.push(`Lainnya: ${herbalOther}`);
+
+      return {
+        period: document.getElementById('tPeriod').value,
+        date,
+        symptom,
+        chem: document.getElementById('tChem').value.trim() || 'Tidak ada',
+        ethno: ethnoChecked.length ? ethnoChecked : ['Tidak ada'],
+        herbal: herbalChecked.length ? herbalChecked : ['Tidak ada'],
+        measure: document.getElementById('tMeasure').value,
+        antibiotic: document.getElementById('tAntibiotic').value,
+        cekKlik: document.getElementById('tCekKlik').checked,
+        nonFarm: document.getElementById('tNonFarm').checked,
+        waTarget: document.getElementById('tWaTarget').value,
+        waSent: false,
+        waSentAt: null
+      };
+    }
+
+    function resetTherapyForm() {
+      document.getElementById('therapyForm').reset();
+      document.getElementById('tCekKlik').checked = true;
+      document.getElementById('tNonFarm').checked = true;
+    }
+
+    function addTherapyRecord(e) {
+      e.preventDefault();
+      const record = collectTherapyFormData();
+      if (!record) return;
+      state.therapyLogs.unshift(record);
+      saveState();
+      resetTherapyForm();
+      renderChildTables();
+      showToast('Catatan tersimpan! Klik tombol "Cek via WA" di tabel riwayat untuk konsultasi ke Apoteker E-Asfarm.', 'success');
+    }
+
+    function saveAndSendWA() {
+      const record = collectTherapyFormData();
+      if (!record) return;
+      state.therapyLogs.unshift(record);
+      saveState();
+      resetTherapyForm();
+      sendTherapyToWA(0);
+    }
+
+    function sendTherapyToWA(index) {
+      const row = state.therapyLogs[index];
+      if (!row) return;
+
+      const [waNumber, expertName] = (row.waTarget || '6281902808231|apt. Nurul Kusumawardani, M.Farm (Apoteker Klinis)').split('|');
+      const msg = [
+        `Halo ${expertName}, saya *Ibu Siti Aminah* (Orang Tua dari Ananda Kenzie, 24 bulan — Peserta Kelas Orang Tua E-Asfarm).`,
+        `Saya ingin berkonsultasi & mengecek *rasionalitas terapi anak* saya:`,
+        ``,
+        `• *Periode:* ${row.period}`,
+        `• *Tanggal:* ${row.date}`,
+        `• *Keluhan/Kondisi:* ${row.symptom}`,
+        `• *Obat Kimia:* ${row.chem}`,
+        `• *Praktik Etnomedisin:* ${(row.ethno || []).join(', ')}`,
+        `• *Penggunaan Herbal:* ${(row.herbal || []).join(', ')}`,
+        `• *Alat Takar Obat Cair:* ${row.measure}`,
+        `• *Antibiotik Tanpa Resep:* ${row.antibiotic}`,
+        `• *Sudah Cek KLIK BPOM:* ${row.cekKlik ? 'Ya' : 'Belum'}`,
+        `• *Perawatan Non-Obat:* ${row.nonFarm ? 'Ya (Cairan, Istirahat, Saline)' : 'Belum'}`,
+        ``,
+        `Mohon arahan dan evaluasi rasionalitas terapi dari Apoteker E-Asfarm. Terima kasih.`
+      ].join('\n');
+
+      row.waSent = true;
+      row.waSentAt = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      saveState();
+      renderChildTables();
+
+      const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast(`Membuka WhatsApp ke ${expertName} dengan ringkasan data terapi anak.`, 'success');
+    }
+
+    function renderChildTables() {
+      const gCount = document.getElementById('growthCountBadge');
+      const tCount = document.getElementById('therapyCountBadge');
+      if (gCount) gCount.textContent = `${state.growthLogs.length} Data`;
+      if (tCount) tCount.textContent = `${state.therapyLogs.length} Data`;
+
+      const gBody = document.getElementById('growthTableBody');
+      gBody.innerHTML = state.growthLogs.map((row, idx) => {
+        const prev = idx > 0 ? state.growthLogs[idx - 1] : null;
+        let trend = '<span class="text-gray-400">Data Awal</span>';
+        if (prev) {
+          const diffW = (row.weight - prev.weight).toFixed(1);
+          const diffH = (row.height - prev.height).toFixed(1);
+          trend = `<span class="${diffW >= 0 ? 'text-emerald-700' : 'text-amber-700'} font-semibold">BB ${diffW >= 0 ? '+' : ''}${diffW} kg, TB ${diffH >= 0 ? '+' : ''}${diffH} cm</span>`;
+        }
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="py-3 px-4 font-semibold text-gray-800 whitespace-nowrap">${row.month}</td>
+            <td class="py-3 px-4 text-gray-600">${row.age} bln</td>
+            <td class="py-3 px-4 font-bold text-[#00796B]">${row.weight} kg</td>
+            <td class="py-3 px-4 font-bold text-[#00796B]">${row.height} cm</td>
+            <td class="py-3 px-4 text-gray-600">${row.head}</td>
+            <td class="py-3 px-4 text-gray-700">${row.sickFreq}</td>
+            <td class="py-3 px-4 text-gray-700">${row.appetite}</td>
+            <td class="py-3 px-4">${trend}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const tBody = document.getElementById('therapyTableBody');
+      tBody.innerHTML = state.therapyLogs.map((row, idx) => {
+        const ethnoText = (row.ethno || []).join(', ');
+        const herbalText = (row.herbal || []).join(', ');
+        const statusBadge = row.waSent
+          ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-brands fa-whatsapp mr-1"></i>Terkirim (${row.waSentAt || '-'})</span>`
+          : `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Belum Dicek WA</span>`;
+
+        return `
+          <tr class="hover:bg-gray-50 align-top">
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-bold text-[#00796B]">${row.period || 'Bulanan'}</div>
+              <div class="text-[11px] text-gray-500">${row.date}</div>
+            </td>
+            <td class="py-3 px-4 text-gray-800 font-medium">${row.symptom}</td>
+            <td class="py-3 px-4 text-gray-700">
+              <div>${row.chem}</div>
+              <div class="text-[10px] text-gray-500 mt-0.5">Takar: ${row.measure} • AB tanpa resep: ${row.antibiotic}</div>
+            </td>
+            <td class="py-3 px-4 text-gray-700 space-y-1 max-w-xs">
+              <div><strong class="text-[#00796B]">Etnomedisin:</strong> ${ethnoText}</div>
+              <div><strong class="text-[#00796B]">Herbal:</strong> ${herbalText}</div>
+            </td>
+            <td class="py-3 px-4">${statusBadge}</td>
+            <td class="py-3 px-4 text-center no-print">
+              <button onclick="sendTherapyToWA(${idx})" class="bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1 whitespace-nowrap">
+                <i class="fa-brands fa-whatsapp"></i> Cek via WA
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportChildReportCSV() {
+      let csv = '=== CATATAN TUMBUH KEMBANG BULANAN ANAK ===\n';
+      csv += 'Bulan,Usia (Bln),Berat Badan (kg),Tinggi/Panjang Badan (cm),Lingkar Kepala (cm),Frekuensi Sakit,Nafsu Makan\n';
+      state.growthLogs.forEach(r => {
+        csv += `${r.month},${r.age},${r.weight},${r.height},${r.head},"${r.sickFreq}","${r.appetite}"\n`;
+      });
+      csv += '\n=== CATATAN SWAMEDIKASI & ETNOMEDISIN ===\n';
+      csv += 'Periode,Tanggal,Keluhan,Obat Kimia,Praktik Etnomedisin,Penggunaan Herbal,Alat Takar,Antibiotik Tanpa Resep,Cek KLIK,Perawatan Non-Obat,Status Cek WA\n';
+      state.therapyLogs.forEach(r => {
+        csv += `"${r.period}","${r.date}","${r.symptom}","${r.chem}","${(r.ethno || []).join('; ')}","${(r.herbal || []).join('; ')}","${r.measure}",${r.antibiotic},${r.cekKlik ? 'Ya' : 'Belum'},${r.nonFarm ? 'Ya' : 'Belum'},"${r.waSent ? 'Terkirim (' + r.waSentAt + ')' : 'Belum'}"\n`;
+      });
+      downloadCSV(csv, 'Catatan-Anak-dan-Rasionalitas-Terapi-E-Asfarm.csv');
+      showToast('File CSV catatan kondisi anak & rasionalitas terapi berhasil diunduh.', 'success');
+    }
+
+    function downloadCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleRecapSection(section) {
+      const config = {
+        quiz: { wrap: 'wrapRecapQuiz', btn: 'btnToggleQuiz', openLabel: 'Lihat Rekap (12 Minggu)', closeLabel: 'Tutup Rekap' },
+        growth: { wrap: 'wrapRecapGrowth', btn: 'btnToggleGrowth', openLabel: 'Lihat Rekap Bulanan', closeLabel: 'Tutup Rekap' },
+        therapy: { wrap: 'wrapRecapTherapy', btn: 'btnToggleTherapy', openLabel: 'Lihat Rekap Terapi', closeLabel: 'Tutup Rekap' }
+      };
+      const item = config[section];
+      if (!item) return;
+
+      const wrapEl = document.getElementById(item.wrap);
+      const btnEl = document.getElementById(item.btn);
+      const isHidden = wrapEl.classList.toggle('hidden');
+
+      if (isHidden) {
+        btnEl.innerHTML = `<i class="fa-solid fa-eye"></i> <span>${item.openLabel}</span>`;
+      } else {
+        btnEl.innerHTML = `<i class="fa-solid fa-eye-slash"></i> <span>${item.closeLabel}</span>`;
+      }
+    }
+
+    function resetDemoProgress() {
+      document.getElementById('confirmResetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('confirmResetModal').classList.add('hidden');
+    }
+
+    function confirmResetAction() {
+      state = getDefaultState();
+      saveState();
+      closeResetModal();
+      renderAll();
+      showToast('Simulasi berhasil direset ke kondisi awal (Minggu 1).', 'info');
+    }
+
+    function renderAll() {
+      renderAuthHeader();
+      document.getElementById('parentLoginGate').classList.toggle('hidden', state.isLoggedIn);
+      document.getElementById('parentDashboardArea').classList.toggle('hidden', !state.isLoggedIn);
+      if (state.isLoggedIn) {
+        renderCurriculum();
+        renderQuizRecap();
+        renderChildTables();
+      }
+    }
+
+    window.onload = function () {
+      switchPage('kelas-orang-tua');
+      switchSubTab('jadwal');
+      renderAll();
+    };
+  </script>
+</body>
+</html>

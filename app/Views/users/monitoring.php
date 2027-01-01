@@ -86,7 +86,7 @@
 <div class="row">
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
                 <h3 class="card-title"><i class="fas fa-calendar-check"></i> Rencana Persalinan</h3>
             </div>
             <div class="card-body">
@@ -99,7 +99,7 @@
     </div>
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
                 <h3 class="card-title"><i class="fas fa-notes-medical"></i> Riwayat Penyakit</h3>
             </div>
             <div class="card-body">
@@ -118,7 +118,7 @@
 </div>
 
 <div class="card">
-    <div class="card-header" style="background:#047d78;color:#fff;">
+    <div class="card-header" style="background:#0E7AE6;color:#fff;">
         <h3 class="card-title"><i class="fas fa-chart-line"></i> Pemeriksaan Terakhir</h3>
         <div class="card-tools">
             <span class="badge badge-light"><?= $kunjunganTerakhir ? date('d M Y', strtotime($kunjunganTerakhir['kunjungan']['tanggal_kunjungan'])) : '-' ?></span>
@@ -173,7 +173,7 @@
 <div class="row">
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
                 <h3 class="card-title"><i class="fas fa-exclamation-circle"></i> Keluhan Terakhir</h3>
             </div>
             <div class="card-body">
@@ -191,7 +191,7 @@
     </div>
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
                 <h3 class="card-title"><i class="fas fa-pills"></i> Suplementasi Terakhir</h3>
             </div>
             <div class="card-body">
@@ -219,7 +219,7 @@
 
 
 <div class="card">
-    <div class="card-header" style="background:#047d78;color:#fff;">
+    <div class="card-header" style="background:#0E7AE6;color:#fff;">
         <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
     </div>
     <div class="card-body">

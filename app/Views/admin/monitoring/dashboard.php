@@ -49,7 +49,7 @@
 <div class="row mt-3">
     <div class="col-12">
         <div class="card">
-            <div class="card-header" style="background-color: #047d78; color: white;">
+            <div class="card-header" style="background-color: #0E7AE6; color: white;">
                 <h3 class="card-title">Panduan Export Data</h3>
             </div>
             <div class="card-body">
@@ -60,8 +60,8 @@
                 <div class="row">
                     <!-- Card 1: Export Data Pengguna -->
                     <div class="col-md-4">
-                        <div class="card" style="border: 2px solid #047d78;">
-                            <div class="card-header" style="background-color: #047d78; color: white;">
+                        <div class="card" style="border: 2px solid #0E7AE6;">
+                            <div class="card-header" style="background-color: #0E7AE6; color: white;">
                                 <h5 class="mb-0">1. Export Data Pengguna</h5>
                             </div>
                             <div class="card-body">
@@ -86,15 +86,15 @@
 
                     <!-- Card 2: Export Laporan Bulanan -->
                     <div class="col-md-4">
-                        <div class="card" style="border: 2px solid #047d78;">
-                            <div class="card-header" style="background-color: #047d78; color: white;">
+                        <div class="card" style="border: 2px solid #0E7AE6;">
+                            <div class="card-header" style="background-color: #0E7AE6; color: white;">
                                 <h5 class="mb-0">2. Export Laporan Bulanan</h5>
                             </div>
                             <div class="card-body">
                                 <p class="text-muted small mb-2"><strong>Fungsi:</strong> Cetak ringkasan semua pasien per periode</p>
                                 <p class="font-weight-bold mb-2">Cara Menggunakan:</p>
                                 <ol class="small mb-3">
-                                    <li>Buka menu <strong>Data Statistik & Laporan</strong></li>
+                                    <li>Buka menu <strong>Laporan Statistik</strong></li>
                                     <li>Pilih <strong>Bulan</strong> dan <strong>Tahun</strong></li>
                                     <li>Klik tombol <span class="badge badge-primary">Filter</span></li>
                                     <li>Klik <span class="badge badge-success">Export Excel</span> atau <span class="badge badge-danger">Export PDF</span></li>
@@ -112,15 +112,15 @@
 
                     <!-- Card 3: Export Detail Per Pasien -->
                     <div class="col-md-4">
-                        <div class="card" style="border: 2px solid #047d78;">
-                            <div class="card-header" style="background-color: #047d78; color: white;">
+                        <div class="card" style="border: 2px solid #0E7AE6;">
+                            <div class="card-header" style="background-color: #0E7AE6; color: white;">
                                 <h5 class="mb-0">3. Export Detail Pasien</h5>
                             </div>
                             <div class="card-body">
                                 <p class="text-muted small mb-2"><strong>Fungsi:</strong> Cetak riwayat lengkap 1 pasien dari tabel</p>
                                 <p class="font-weight-bold mb-2">Cara Menggunakan:</p>
                                 <ol class="small mb-3">
-                                    <li>Buka menu <strong>Data Statistik & Laporan</strong></li>
+                                    <li>Buka menu <strong>Laporan Statistik</strong></li>
                                     <li>Pilih tab: <strong>Ibu Hamil</strong>, <strong>Balita</strong>, atau <strong>Remaja</strong></li>
                                     <li>Cari nama pasien di tabel</li>
                                     <li>Klik ikon <span class="badge badge-success">Excel</span> atau <span class="badge badge-danger">PDF</span> di kolom Aksi</li>
@@ -145,17 +145,12 @@
 <div class="modal fade" id="contohModal1" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header" style="background-color: #047d78; color: white;">
-                <h5 class="modal-title">Contoh Format: Export Data Pengguna</h5>
+            <div class="modal-header" style="background-color: #13253A; color: white;">
+                <h5 class="modal-title">Contoh Format: Export Data Pasien</h5>
                 <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info">File berisi data identitas lengkap + riwayat kunjungan per kategori (Ibu Hamil, Balita, Remaja)</div>
-                <div class="text-center mb-3">
-                    <!-- UPDATE LINK INI DENGAN URL CONTOH FILE ANDA -->
-                    <a href="#" target="_blank" class="btn btn-lg" style="background-color: #047d78; color: white;">Buka Contoh File PDF</a>
-                    <p class="text-muted small mt-2">Link akan dibuka di tab baru</p>
-                </div>
+                <div class="alert alert-info">File berisi data identitas lengkap + riwayat kunjungan per kategori (Ibu Hamil, Balita, Remaja) dalam format cetak formal hitam-putih.</div>
                 <div class="mt-3">
                     <strong>Isi File:</strong>
                     <ul>
@@ -174,16 +169,14 @@
 <div class="modal fade" id="contohModal2" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header" style="background-color: #047d78; color: white;">
+            <div class="modal-header" style="background-color: #13253A; color: white;">
                 <h5 class="modal-title">Contoh Format: Export Laporan Bulanan</h5>
                 <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info">File berisi tabel ringkasan semua pasien dari 3 kategori sekaligus</div>
-                <div class="text-center mb-3">
-                    <!-- UPDATE LINK INI DENGAN URL CONTOH FILE ANDA -->
-                    <a href="#" target="_blank" class="btn btn-lg" style="background-color: #047d78; color: white;">Buka Contoh File PDF</a>
-                    <p class="text-muted small mt-2">Link akan dibuka di tab baru</p>
+                <div class="alert alert-info">File berisi tabel ringkasan semua pasien dari 3 kategori sekaligus. Dapat diunduh langsung melalui menu <strong>Laporan Statistik</strong>.</div>
+                <div class="mb-3">
+                    <a href="<?= base_url('admin/monitoring/laporan') ?>" class="btn btn-primary btn-sm"><i class="fas fa-chart-bar mr-1"></i> Buka Menu Laporan Statistik</a>
                 </div>
                 <div class="mt-3">
                     <strong>Isi File:</strong>
@@ -203,17 +196,12 @@
 <div class="modal fade" id="contohModal3" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header" style="background-color: #047d78; color: white;">
+            <div class="modal-header" style="background-color: #13253A; color: white;">
                 <h5 class="modal-title">Contoh Format: Export Detail Pasien</h5>
                 <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
             </div>
             <div class="modal-body">
-                <div class="alert alert-info">File berisi data lengkap 1 pasien dengan semua riwayat kunjungan</div>
-                <div class="text-center mb-3">
-                    <!-- UPDATE LINK INI DENGAN URL CONTOH FILE ANDA -->
-                    <a href="#" target="_blank" class="btn btn-lg" style="background-color: #047d78; color: white;">Buka Contoh File PDF</a>
-                    <p class="text-muted small mt-2">Link akan dibuka di tab baru</p>
-                </div>
+                <div class="alert alert-info">File berisi data lengkap 1 pasien dengan semua riwayat kunjungan dalam format cetak formal hitam-putih.</div>
                 <div class="mt-3">
                     <strong>Isi File:</strong>
                     <ul>

@@ -29,7 +29,7 @@ class MonitoringBalitaModel extends Model
             ->join('padukuhan', 'padukuhan.id = users.padukuhan_id', 'left')
             ->where('monitoring_balita.kategori', 'balita');
 
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $this->where('users.padukuhan_id', $padukuhanId);
         }
 

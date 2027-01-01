@@ -5,7 +5,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/remaja') ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 
@@ -33,7 +33,7 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Pilih Pasien *</label>
-                                    <select name="user_id" class="form-select" required>
+                                    <select name="user_id" class="form-control" required>
                                         <option value="">-- Pilih Pasien --</option>
                                         <?php foreach($users as $user): ?>
                                             <option value="<?= $user['id'] ?>" <?= $selectedUserId == $user['id'] ? 'selected' : '' ?>>
@@ -163,14 +163,14 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Sudah Menstruasi?</label>
-                                        <select name="sudah_menstruasi" id="sudah_menstruasi" class="form-select">
+                                        <select name="sudah_menstruasi" id="sudah_menstruasi" class="form-control">
                                             <option value="Ya">Ya</option>
                                             <option value="Tidak">Tidak</option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Keteraturan Haid</label>
-                                        <select name="keteraturan_haid" id="keteraturan_haid" class="form-select">
+                                        <select name="keteraturan_haid" id="keteraturan_haid" class="form-control">
                                             <option value="Teratur">Teratur</option>
                                             <option value="Tidak Teratur">Tidak Teratur</option>
                                             <option value="Belum Menstruasi">Belum Menstruasi</option>
@@ -181,7 +181,7 @@
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Nyeri Haid?</label>
-                                        <select name="nyeri_haid" id="nyeri_haid" class="form-select">
+                                        <select name="nyeri_haid" id="nyeri_haid" class="form-control">
                                             <option value="Ya">Ya</option>
                                             <option value="Tidak">Tidak</option>
                                         </select>
@@ -190,7 +190,7 @@
                             </div>
                             <div id="haidSkipMessage">
                                 <div class="alert alert-info">
-                                    <i class="fas fa-info-circle"></i> Tahap ini khusus untuk remaja perempuan. Silakan lanjut ke tahap berikutnya.
+                                    <i class="bi bi-info-circle"></i> Tahap ini khusus untuk remaja perempuan. Silakan lanjut ke tahap berikutnya.
                                 </div>
                             </div>
                         </div>
@@ -264,7 +264,7 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Kebiasaan Sarapan</label>
-                                    <select name="kebiasaan_sarapan" class="form-select">
+                                    <select name="kebiasaan_sarapan" class="form-control">
                                         <option value="Selalu">Selalu Sarapan</option>
                                         <option value="Sering">Sering Sarapan</option>
                                         <option value="Kadang-kadang">Kadang-kadang</option>
@@ -317,13 +317,13 @@
                         <!-- Navigation Buttons -->
                         <div class="wizard-navigation mt-4">
                             <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="display:none;">
-                                <i class="fas fa-arrow-left"></i> Kembali
+                                <i class="bi bi-arrow-left"></i> Kembali
                             </button>
                             <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeStep(1)">
-                                Lanjut <i class="fas fa-arrow-right"></i>
+                                Lanjut <i class="bi bi-arrow-right"></i>
                             </button>
                             <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">
-                                <i class="fas fa-check"></i> Simpan Data
+                                <i class="bi bi-check-lg"></i> Simpan Data
                             </button>
                         </div>
                     </form>
@@ -331,7 +331,7 @@
             </div>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>
 
@@ -443,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function() {
     form.addEventListener('submit', function(e) {
         console.log('Form submitting...');
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        submitBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Menyimpan...';
     });
     
     updateButtons();

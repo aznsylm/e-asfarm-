@@ -56,9 +56,10 @@ class MonitoringController extends BaseController
         $role = session()->get('role');
         $padukuhanId = null;
         
-        // Admin hanya lihat data padukuhan sendiri
+        // Admin hanya lihat data padukuhan sendiri (fail-closed)
         if ($role === 'admin') {
-            $padukuhanId = session()->get('padukuhan_id');
+            $padId       = (int) (session()->get('padukuhan_id') ?? 0);
+            $padukuhanId = $padId > 0 ? $padId : -1;
         }
         
         $perPage = 10;
@@ -108,7 +109,7 @@ class MonitoringController extends BaseController
             ->where("k.id IN ($subQuery)", null, false)
             ->orderBy('k.tanggal_kunjungan', 'DESC');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $builder->where('u.padukuhan_id', $padukuhanId);
         }
         
@@ -154,26 +155,6 @@ class MonitoringController extends BaseController
         return ['count' => $alertCount, 'data' => $alertData];
     }
 
-    public function balita()
-    {
-        $data = [
-            'title' => 'Monitoring Balita & Anak',
-            'alertCount' => 0,
-            'alertData' => []
-        ];
-        return view('admin/monitoring/balita', $data);
-    }
-
-    public function remaja()
-    {
-        $data = [
-            'title' => 'Monitoring Remaja',
-            'alertCount' => 0,
-            'alertData' => []
-        ];
-        return view('admin/monitoring/remaja', $data);
-    }
-
     private function canAccessMonitoring(?array $monitoring): bool
     {
         if (!$monitoring || empty($monitoring['user_id'])) {
@@ -182,8 +163,12 @@ class MonitoringController extends BaseController
         if (session()->get('role') === 'superadmin') {
             return true;
         }
+        $adminPadId = (int) session()->get('padukuhan_id');
+        if ($adminPadId <= 0) {
+            return false;
+        }
         $user = $this->userModel->find($monitoring['user_id']);
-        return $user && (int)$user['padukuhan_id'] === (int)session()->get('padukuhan_id');
+        return $user && (int) ($user['padukuhan_id'] ?? 0) === $adminPadId;
     }
 
     public function riwayat($monitoringId)
@@ -245,8 +230,12 @@ class MonitoringController extends BaseController
                     }
                 });
         
-        if ($role === 'admin' && $padukuhanId) {
-            $builder->where('users.padukuhan_id', $padukuhanId);
+        if ($role === 'admin') {
+            if ((int) $padukuhanId > 0) {
+                $builder->where('users.padukuhan_id', (int) $padukuhanId);
+            } else {
+                $builder->where('1 = 0', null, false);
+            }
         }
         
         $users = $builder->get()->getResultArray();
@@ -269,13 +258,28 @@ class MonitoringController extends BaseController
         $db->transStart();
 
         try {
-            $adminId = session()->get('user_id') ?? auth()->id();
-            $userId = $this->request->getPost('user_id');
+            $adminId = (int) (session()->get('user_id') ?? 0);
+            $userId = (int) $this->request->getPost('user_id');
+
+            // Validasi anti-IDOR wilayah untuk admin padukuhan
+            if (session()->get('role') !== 'superadmin') {
+                $adminPadId = (int) session()->get('padukuhan_id');
+                $targetPatient = $this->userModel->find($userId);
+                if ($adminPadId <= 0 || ! $targetPatient || ($targetPatient['role'] ?? '') !== 'pengguna' || (int) ($targetPatient['padukuhan_id'] ?? 0) !== $adminPadId) {
+                    $db->transRollback();
+                    if ($this->request->isAJAX()) {
+                        return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Akses ditolak: pasien di luar Padukuhan Anda']);
+                    }
+                    session()->setFlashdata('error', 'Akses ditolak: pasien di luar Padukuhan Anda');
+                    return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
+                }
+            }
 
             // Cek apakah sudah ada monitoring aktif
             $existingMonitoring = $this->monitoringModel->getByUserId($userId);
             
             if ($existingMonitoring) {
+                $db->transRollback();
                 if ($this->request->isAJAX()) {
                     return $this->response->setJSON([
                         'success' => false,
@@ -425,8 +429,8 @@ class MonitoringController extends BaseController
     {
         $monitoring = $this->monitoringModel->find($monitoringId);
         
-        if (!$monitoring) {
-            session()->setFlashdata('error', 'Data monitoring tidak ditemukan');
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
             return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
         }
 
@@ -476,17 +480,25 @@ class MonitoringController extends BaseController
 
     public function storeKunjungan($monitoringId)
     {
-        // Validasi maksimal kunjungan
-        $kunjunganKe = $this->kunjunganModel->getNextKunjunganKe($monitoringId);
-        if ($kunjunganKe > self::MAX_KUNJUNGAN) {
-            session()->setFlashdata('error', 'Maksimal ' . self::MAX_KUNJUNGAN . ' kunjungan telah tercapai');
-            return redirect()->back();
+        $monitoring = $this->monitoringModel->find($monitoringId);
+        if (!$this->canAccessMonitoring($monitoring)) {
+            session()->setFlashdata('error', 'Data monitoring tidak ditemukan atau akses ditolak');
+            return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
         }
-        
+
         $db = \Config\Database::connect();
         $db->transStart();
 
         try {
+            // Kunci baris induk agar kunjungan_ke atomik & batas MAX_KUNJUNGAN tidak tembus saat submit paralel
+            $db->query('SELECT id FROM monitoring_ibu_hamil WHERE id = ? FOR UPDATE', [$monitoringId]);
+            $kunjunganKe = $this->kunjunganModel->getNextKunjunganKe($monitoringId);
+            if ($kunjunganKe > self::MAX_KUNJUNGAN) {
+                $db->transRollback();
+                session()->setFlashdata('error', 'Maksimal ' . self::MAX_KUNJUNGAN . ' kunjungan telah tercapai');
+                return redirect()->back();
+            }
+
             $tanggalKunjungan = $this->request->getPost('tanggal_kunjungan') ?: date('Y-m-d');
 
             $kunjunganId = $this->kunjunganModel->insert([
@@ -752,81 +764,5 @@ class MonitoringController extends BaseController
         }
 
         return redirect()->to(base_url('admin/monitoring/ibu-hamil'));
-    }
-
-    public function laporan()
-    {
-        $role = session()->get('role');
-        $padukuhanId = null;
-        
-        // Admin hanya lihat data padukuhan sendiri, superadmin lihat semua
-        if ($role === 'admin') {
-            $padukuhanId = session()->get('padukuhan_id');
-        }
-        
-        $tab = $this->request->getGet('tab') ?? 'ibu-hamil';
-        $bulan = $this->request->getGet('bulan') ?? date('m');
-        $tahun = $this->request->getGet('tahun') ?? date('Y');
-        $search = $this->request->getGet('search');
-        $perPage = 10;
-        
-        // Statistik Ibu Hamil
-        $totalIbuHamil = $this->monitoringModel->select('monitoring_ibu_hamil.id');
-        if ($padukuhanId) {
-            $totalIbuHamil->join('users', 'users.id = monitoring_ibu_hamil.user_id')->where('users.padukuhan_id', $padukuhanId);
-        }
-        $totalIbuHamil = $totalIbuHamil->countAllResults();
-        
-        // Statistik Remaja
-        $remajaModel = new \App\Models\MonitoringRemaja\MonitoringRemajaModel();
-        $totalRemaja = $remajaModel->select('monitoring_remaja.id');
-        if ($padukuhanId) {
-            $totalRemaja->join('users', 'users.id = monitoring_remaja.user_id')->where('users.padukuhan_id', $padukuhanId);
-        }
-        $totalRemaja = $totalRemaja->countAllResults();
-        
-        // Statistik Balita
-        $balitaModel = new \App\Models\MonitoringBalita\MonitoringBalitaModel();
-        $totalBalita = $balitaModel->select('monitoring_balita.id');
-        if ($padukuhanId) {
-            $totalBalita->join('users', 'users.id = monitoring_balita.user_id')->where('users.padukuhan_id', $padukuhanId);
-        }
-        $totalBalita = $totalBalita->countAllResults();
-        
-        // Data per tab
-        $dataList = [];
-        $pager = null;
-        
-        if ($tab === 'ibu-hamil') {
-            $query = $this->monitoringModel->getAllWithUserInfo($padukuhanId);
-            if ($search) $query->groupStart()->like('monitoring_identitas.nama_ibu', $search)->orLike('users.username', $search)->groupEnd();
-            $dataList = $query->paginate($perPage);
-            $pager = $this->monitoringModel->pager;
-        } elseif ($tab === 'remaja') {
-            $query = $remajaModel->getAllWithIdentitas($padukuhanId);
-            if ($search) $query->groupStart()->like('monitoring_remaja_identitas.nama_lengkap', $search)->orLike('users.username', $search)->groupEnd();
-            $dataList = $query->paginate($perPage);
-            $pager = $remajaModel->pager;
-        } elseif ($tab === 'balita') {
-            $query = $balitaModel->getAllWithIdentitas($padukuhanId);
-            if ($search) $query->groupStart()->like('monitoring_balita_identitas.nama_anak', $search)->orLike('users.username', $search)->groupEnd();
-            $dataList = $query->paginate($perPage);
-            $pager = $balitaModel->pager;
-        }
-        
-        $data = [
-            'title' => 'Data Statistik & Laporan',
-            'tab' => $tab,
-            'bulan' => $bulan,
-            'tahun' => $tahun,
-            'search' => $search,
-            'totalIbuHamil' => $totalIbuHamil,
-            'totalRemaja' => $totalRemaja,
-            'totalBalita' => $totalBalita,
-            'dataList' => $dataList,
-            'pager' => $pager
-        ];
-        
-        return view('admin/monitoring/laporan', $data);
     }
 }

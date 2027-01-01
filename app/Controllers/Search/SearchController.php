@@ -12,16 +12,36 @@ class SearchController extends BaseController
 {
     public function index()
     {
-        $keyword = $this->request->getGet('q');
+        $keyword = trim((string) ($this->request->getGet('q') ?? $this->request->getPost('q') ?? ''));
         $results = [];
         
-        if ($keyword) {
+        if ($keyword !== '') {
             $results = $this->search($keyword);
         }
         
         return view('search/results', [
             'keyword' => $keyword,
             'results' => $results
+        ]);
+    }
+
+    public function handlePost()
+    {
+        $keyword = trim((string) $this->request->getPost('q'));
+        return redirect()->to('/cari' . ($keyword !== '' ? '?q=' . urlencode($keyword) : ''));
+    }
+
+    public function live()
+    {
+        $keyword = trim((string) $this->request->getGet('q'));
+        if (mb_strlen($keyword) < 2) {
+            return $this->response->setJSON(['total' => 0, 'results' => []]);
+        }
+
+        $all = $this->search($keyword);
+        return $this->response->setJSON([
+            'total'   => count($all),
+            'results' => array_slice($all, 0, 8),
         ]);
     }
     

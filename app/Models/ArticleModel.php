@@ -78,18 +78,23 @@ class ArticleModel extends Model
             return true;
         }
 
-        $article = $this->getArticleWithPadukuhan($articleId);
-        if (!$article) {
+        $adminPadId = (int) $adminPadukuhanId;
+        if ($adminPadId <= 0) {
             return false;
         }
 
-        // Jika artikel dibuat oleh admin/superadmin (padukuhan_id NULL), semua admin bisa manage
-        if ($article['padukuhan_id'] === null) {
-            return true;
+        $article = $this->getArticleWithPadukuhan($articleId);
+        if (! $article) {
+            return false;
         }
 
-        // Jika artikel dari pengguna, cek padukuhan
-        return $article['author_padukuhan_id'] == $adminPadukuhanId;
+        // Admin padukuhan hanya boleh mengelola artikel milik padukuhannya sendiri (prioritaskan padukuhan terkini author)
+        $artikelPadId = (int) ($article['author_padukuhan_id'] ?? $article['padukuhan_id'] ?? 0);
+        if ($artikelPadId <= 0) {
+            return false;
+        }
+
+        return $artikelPadId === $adminPadId;
     }
 
     public function getAllWithPadukuhan()
@@ -112,10 +117,13 @@ class ArticleModel extends Model
 
     public function syncCategories($articleId, $categoryIds)
     {
+        $uniqueIds = array_values(array_unique(array_filter(array_map('intval', (array) $categoryIds), static fn($v) => $v > 0)));
+        $this->db->transStart();
         $this->db->table('article_categories')->where('article_id', $articleId)->delete();
-        if (!empty($categoryIds)) {
-            $data = array_map(fn($catId) => ['article_id' => $articleId, 'category_id' => $catId], $categoryIds);
+        if (! empty($uniqueIds)) {
+            $data = array_map(static fn($catId) => ['article_id' => (int) $articleId, 'category_id' => $catId], $uniqueIds);
             $this->db->table('article_categories')->insertBatch($data);
         }
+        $this->db->transComplete();
     }
 }

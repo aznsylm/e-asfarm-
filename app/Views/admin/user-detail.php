@@ -1,93 +1,120 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 <?= $this->section('content') ?>
 
-<div class="container-fluid">
 <div class="mb-3">
-    <a href="<?= base_url('admin/kelola-pengguna') ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
-    </a>
+    <a href="<?= base_url('admin/kelola-pengguna') ?>" class="btn btn-light btn-sm border">Kembali</a>
 </div>
 
 <div class="card mb-3">
     <div class="card-header">
-        <h3 class="card-title"><i class="fas fa-user-circle"></i> Profil Pengguna</h3>
-        <div class="card-tools">
+        <h2 class="card-title">Profil Pasien</h2>
+        <div class="d-flex flex-wrap gap-2">
             <div class="btn-group">
-                <button type="button" class="btn btn-danger btn-sm dropdown-toggle" data-toggle="dropdown">
-                    <i class="fas fa-file-pdf"></i> Export PDF
+                <button type="button" class="btn btn-outline-danger btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Ekspor PDF
                 </button>
-                <div class="dropdown-menu dropdown-menu-right">
-                    <a class="dropdown-item" href="<?= base_url('admin/user-export-pdf/' . $user['id']) ?>" target="_blank">
-                        <i class="fas fa-file-pdf"></i> Kunjungan Terakhir Saja
-                    </a>
-                    <a class="dropdown-item" href="<?= base_url('admin/user-export-all-pdf/' . $user['id']) ?>" target="_blank">
-                        <i class="fas fa-file-pdf"></i> Semua Kategori (Lengkap)
-                    </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item small" href="<?= base_url('admin/user-export-pdf/' . $user['id']) ?>" target="_blank">Kunjungan Terakhir Saja</a>
+                    <a class="dropdown-item small" href="<?= base_url('admin/user-export-all-pdf/' . $user['id']) ?>" target="_blank">Semua Kategori (Lengkap)</a>
                 </div>
             </div>
-            <div class="btn-group ml-1">
-                <button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown">
-                    <i class="fas fa-file-excel"></i> Export Excel
+            <div class="btn-group">
+                <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    Ekspor Excel
                 </button>
-                <div class="dropdown-menu dropdown-menu-right">
-                    <a class="dropdown-item" href="<?= base_url('admin/user-export-excel/' . $user['id']) ?>">
-                        <i class="fas fa-file-excel"></i> Kunjungan Terakhir Saja
-                    </a>
-                    <a class="dropdown-item" href="<?= base_url('admin/user-export-all-excel/' . $user['id']) ?>">
-                        <i class="fas fa-file-excel"></i> Semua Kategori (Lengkap)
-                    </a>
+                <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item small" href="<?= base_url('admin/user-export-excel/' . $user['id']) ?>">Kunjungan Terakhir Saja</a>
+                    <a class="dropdown-item small" href="<?= base_url('admin/user-export-all-excel/' . $user['id']) ?>">Semua Kategori (Lengkap)</a>
                 </div>
             </div>
         </div>
     </div>
         <div class="card-body">
+            <?php
+            $displayName = trim((string) ($user['full_name'] ?? '')) ?: $user['username'];
+            $isGoogle    = ($user['auth_provider'] ?? 'manual') === 'google';
+            $isActive    = ! isset($user['active']) || (int) $user['active'] === 1;
+            ?>
             <div class="row">
                 <div class="col-md-6">
-                    <table class="table table-sm table-borderless">
+                    <table class="table table-sm table-borderless mb-0">
                         <tr>
-                            <th width="150">Username</th>
-                            <td>: <?= esc($user['username']) ?></td>
+                            <th width="150">Nama Lengkap</th>
+                            <td>: <strong><?= esc($displayName) ?></strong></td>
                         </tr>
                         <tr>
                             <th>Email</th>
-                            <td>: <?= esc($user['email']) ?></td>
+                            <td>: <?= esc($user['email'] ?? '-') ?>
+                                <?php if ($isGoogle): ?>
+                                    <span class="badge badge-light border text-primary ml-1"><i class="bi bi-google mr-1"></i>Google</span>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                         <tr>
                             <th>No. WhatsApp</th>
-                            <td>: <?= esc($user['phone_number'] ?? '-') ?></td>
+                            <td>: <?= ! empty($user['phone_number']) ? esc($user['phone_number']) : '<span class="text-muted">Belum diisi</span>' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Jenis Kelamin</th>
+                            <td>: <?= ! empty($user['gender']) ? esc($user['gender']) : '-' ?></td>
                         </tr>
                     </table>
                 </div>
                 <div class="col-md-6">
-                    <table class="table table-sm table-borderless">
+                    <table class="table table-sm table-borderless mb-0">
                         <tr>
                             <th width="150">Padukuhan</th>
-                            <td>: <?= $padukuhan ? esc($padukuhan['nama_padukuhan']) : '-' ?></td>
+                            <td>: <?= $padukuhan ? esc($padukuhan['nama_padukuhan']) : '<span class="badge badge-warning">Belum Memilih</span>' ?></td>
                         </tr>
                         <tr>
-                            <th>Role</th>
-                            <td>: <span class="badge badge-<?= $user['role'] === 'admin' ? 'warning' : 'info' ?>"><?= ucfirst($user['role']) ?></span></td>
+                            <th>Tanggal Lahir</th>
+                            <td>: <?= ! empty($user['birth_date']) ? date('d-m-Y', strtotime($user['birth_date'])) : '-' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Alamat</th>
+                            <td>: <?= ! empty($user['address']) ? esc($user['address']) : '-' ?></td>
+                        </tr>
+                        <tr>
+                            <th>Status Akun</th>
+                            <td>: <span class="badge badge-<?= $isActive ? 'success' : 'danger' ?>"><?= $isActive ? 'Aktif' : 'Nonaktif' ?></span></td>
                         </tr>
                     </table>
                 </div>
             </div>
+            <?php if (! empty($kotRingkasan)): ?>
+            <hr class="my-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center" style="gap: 0.5rem;">
+                <div>
+                    <strong><i class="bi bi-mortarboard text-primary mr-1"></i> Kelas Orang Tua:</strong>
+                    <span class="badge badge-<?= $kotRingkasan['status_aktif'] ? 'success' : 'secondary' ?> mr-2"><?= $kotRingkasan['status_aktif'] ? 'Aktif' : 'Nonaktif' ?></span>
+                    <span class="text-muted small">
+                        Anak: <strong><?= esc($kotRingkasan['nama_anak']) ?></strong> &middot;
+                        Progres: <strong><?= (int) $kotRingkasan['modul_lulus'] ?>/<?= (int) $kotRingkasan['total_modul'] ?> Modul</strong>
+                        <?php if (! empty($kotRingkasan['nomor_sertifikat'])): ?>
+                            &middot; Sertifikat: <span class="badge badge-primary"><?= esc($kotRingkasan['nomor_sertifikat']) ?></span>
+                        <?php endif; ?>
+                    </span>
+                </div>
+                <a href="<?= base_url('admin/kelola-kelas') ?>" class="btn btn-outline-primary btn-xs">Lihat Monitoring Kelas</a>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 
 <ul class="nav nav-tabs" role="tablist">
     <?php if ($monitoring): ?>
     <li class="nav-item" role="presentation">
-        <a class="nav-link active" data-toggle="tab" href="#ibu-hamil">Data Ibu Hamil</a>
+        <a class="nav-link active" data-bs-toggle="tab" href="#ibu-hamil">Data Ibu Hamil</a>
     </li>
     <?php endif; ?>
     <?php if ($monitoringBalita): ?>
     <li class="nav-item" role="presentation">
-        <a class="nav-link<?= !$monitoring ? ' active' : '' ?>" data-toggle="tab" href="#balita">Data Balita & Anak</a>
+        <a class="nav-link<?= !$monitoring ? ' active' : '' ?>" data-bs-toggle="tab" href="#balita">Data Balita & Anak</a>
     </li>
     <?php endif; ?>
     <?php if ($monitoringRemaja): ?>
     <li class="nav-item" role="presentation">
-        <a class="nav-link<?= !$monitoring && !$monitoringBalita ? ' active' : '' ?>" data-toggle="tab" href="#remaja">Data Remaja</a>
+        <a class="nav-link<?= !$monitoring && !$monitoringBalita ? ' active' : '' ?>" data-bs-toggle="tab" href="#remaja">Data Remaja</a>
     </li>
     <?php endif; ?>
 </ul>
@@ -155,7 +182,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h4 class="card-title">
-                            <a data-toggle="collapse" href="#kunjungan-<?= $k['id'] ?>" class="<?= $k['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
+                            <a data-bs-toggle="collapse" href="#kunjungan-<?= $k['id'] ?>" class="<?= $k['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
                                 Kunjungan ke-<?= $k['kunjungan_ke'] ?> <small class="text-muted">(<?= date('d-m-Y', strtotime($k['tanggal_kunjungan'])) ?>)</small>
                             </a>
                         </h4>
@@ -282,7 +309,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h4 class="card-title">
-                                    <a data-toggle="collapse" href="#kunjungan-balita-<?= $kb['id'] ?>" class="<?= $kb['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
+                                    <a data-bs-toggle="collapse" href="#kunjungan-balita-<?= $kb['id'] ?>" class="<?= $kb['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
                                         Kunjungan ke-<?= $kb['kunjungan_ke'] ?> <small class="text-muted">(<?= date('d-m-Y', strtotime($kb['tanggal_kunjungan'])) ?>)</small>
                                     </a>
                                 </h4>
@@ -439,7 +466,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h4 class="card-title">
-                                    <a data-toggle="collapse" href="#kunjungan-remaja-<?= $kr['id'] ?>" class="<?= $kr['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
+                                    <a data-bs-toggle="collapse" href="#kunjungan-remaja-<?= $kr['id'] ?>" class="<?= $kr['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
                                         Kunjungan ke-<?= $kr['kunjungan_ke'] ?> <small class="text-muted">(<?= date('d-m-Y', strtotime($kr['tanggal_kunjungan'])) ?>)</small>
                                     </a>
                                 </h4>
@@ -494,12 +521,14 @@
                                     <div class="mb-2"><strong>Gejala Anemia:</strong> Tidak ada data</div>
                                     <?php endif; ?>
                                     
-                                    <?php if ($kr['haid']): ?>
+                                    <?php if ($kr['haid']):
+                                        $sudahHaid = in_array(strtolower(trim((string) ($kr['haid']['sudah_menstruasi'] ?? ''))), ['ya', '1', 'true'], true);
+                                    ?>
                                     <div class="mt-2">
                                         <strong>Data Menstruasi:</strong>
                                         <ul class="mb-1">
-                                            <li>Sudah Menstruasi: <?= $kr['haid']['sudah_menstruasi'] ? 'Ya' : 'Tidak' ?></li>
-                                            <?php if ($kr['haid']['sudah_menstruasi']): ?>
+                                            <li>Sudah Menstruasi: <?= $sudahHaid ? 'Ya' : 'Tidak' ?></li>
+                                            <?php if ($sudahHaid): ?>
                                             <li>Keteraturan Haid: <?= $kr['haid']['keteraturan_haid'] ? esc($kr['haid']['keteraturan_haid']) : 'Tidak ada data' ?></li>
                                             <li>Nyeri Haid: <?= $kr['haid']['nyeri_haid'] ? esc($kr['haid']['nyeri_haid']) : 'Tidak ada data' ?></li>
                                             <?php endif; ?>
@@ -584,10 +613,9 @@
     </div>
 
     <?php if (!$monitoring && !$monitoringBalita && !$monitoringRemaja): ?>
-    <div class="alert alert-info mt-3">
-        Pengguna ini belum memiliki data monitoring kesehatan.
+    <div class="mz-notice mt-3">
+        <div>Pasien ini belum memiliki data monitoring kesehatan.</div>
     </div>
     <?php endif; ?>
-</div>
 
 <?= $this->endSection() ?>

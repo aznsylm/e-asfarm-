@@ -28,6 +28,7 @@ class Filters extends BaseConfig
         'auth'          => \App\Filters\AuthFilter::class,
         'admin'         => \App\Filters\AdminFilter::class,
         'superadmin'    => \App\Filters\SuperAdminFilter::class,
+        'kelas_ortu'    => \App\Filters\KelasOrangTuaFilter::class,
         'session_timeout' => \App\Filters\SessionTimeout::class,
     ];
 

@@ -1,16 +1,9 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 <?= $this->section('content') ?>
 
-<?php if(session()->getFlashdata('success')): ?>
-<div class="alert alert-success alert-dismissible">
-    <?= session()->getFlashdata('success') ?>
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-</div>
-<?php endif; ?>
-
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/remaja') ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 
@@ -21,16 +14,16 @@
     </div>
     <div class="col-md-6 text-right">
         <a href="<?= base_url('admin/monitoring/laporan/export-detail-excel/remaja/'.$monitoring['id']) ?>" class="btn btn-success btn-sm">
-            <i class="fas fa-file-excel"></i> Export Excel
+            <i class="bi bi-file-earmark-excel"></i> Export Excel
         </a>
         <a href="<?= base_url('admin/monitoring/laporan/export-detail-pdf/remaja/'.$monitoring['id']) ?>" class="btn btn-danger btn-sm">
-            <i class="fas fa-file-pdf"></i> Export PDF
+            <i class="bi bi-file-earmark-pdf"></i> Export PDF
         </a>
         <a href="<?= base_url('admin/monitoring/remaja/edit-master/'.$monitoring['id']) ?>" class="btn btn-warning btn-sm">
-            <i class="fas fa-edit"></i> Edit Data Identitas
+            <i class="bi bi-pencil"></i> Edit Data Identitas
         </a>
         <a href="<?= base_url('admin/monitoring/remaja/input-kunjungan/'.$monitoring['id']) ?>" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus"></i> Tambah Kunjungan
+            <i class="bi bi-plus-lg"></i> Tambah Kunjungan
         </a>
     </div>
 </div>
@@ -51,7 +44,7 @@
                 </div>
                 <div class="col-md-6">
                     <table class="table table-sm table-borderless">
-                        <tr><th width="200">Jenis Kelamin</th><td>: <?= $identitas['jenis_kelamin'] ? ucfirst(strtolower($identitas['jenis_kelamin'])) : '-' ?></td></tr>
+                        <tr><th width="200">Jenis Kelamin</th><td>: <?= ($identitas['jenis_kelamin'] ?? '') === 'L' ? 'Laki-laki' : (($identitas['jenis_kelamin'] ?? '') === 'P' ? 'Perempuan' : '-') ?></td></tr>
                         <tr><th>Nama Wali</th><td>: <?= esc($identitas['nama_wali']) ?></td></tr>
                         <tr><th>No. HP Wali</th><td>: <?= esc($identitas['no_hp_wali']) ?></td></tr>
                     </table>
@@ -74,7 +67,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h4 class="card-title">
-                            <a data-toggle="collapse" href="#kunjungan<?= $kunjungan['id'] ?>" class="<?= $kunjungan['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
+                            <a data-bs-toggle="collapse" href="#kunjungan<?= $kunjungan['id'] ?>" class="<?= $kunjungan['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
                                 Kunjungan ke-<?= $kunjungan['kunjungan_ke'] ?> <small class="text-muted">(<?= date('d-m-Y', strtotime($kunjungan['tanggal_kunjungan'])) ?>)</small>
                             </a>
                         </h4>
@@ -111,13 +104,13 @@
                             <?php if($kunjungan['anemia']): ?>
                             <div class="mb-2">
                                 <strong>Gejala Anemia:</strong>
-                                <?php if($kunjungan['anemia']['gejala_anemia']): ?>
+                                <?php
+                                $gejalaArray = json_decode((string) ($kunjungan['anemia']['gejala_anemia'] ?? '[]'), true);
+                                $gejalaArray = is_array($gejalaArray) ? array_values(array_filter(array_map('trim', $gejalaArray))) : [];
+                                ?>
+                                <?php if(!empty($gejalaArray)): ?>
                                 <ul class="mb-1">
-                                    <?php 
-                                    $gejala = str_replace(['[', ']', '"'], '', $kunjungan['anemia']['gejala_anemia']);
-                                    $gejalaArray = array_filter(array_map('trim', explode(',', $gejala)));
-                                    foreach($gejalaArray as $item): 
-                                    ?>
+                                    <?php foreach($gejalaArray as $item): ?>
                                     <li><?= esc($item) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -130,13 +123,17 @@
                             <?php endif; ?>
                             
                             <?php if($kunjungan['haid']): ?>
+                            <?php
+                            $sudahHaid = strtolower(trim((string) ($kunjungan['haid']['sudah_menstruasi'] ?? ''))) === 'ya';
+                            $nyeriHaid = strtolower(trim((string) ($kunjungan['haid']['nyeri_haid'] ?? ''))) === 'ya';
+                            ?>
                             <div class="mt-2">
                                 <strong>Data Menstruasi:</strong>
                                 <ul class="mb-1">
-                                    <li>Sudah Menstruasi: <?= $kunjungan['haid']['sudah_menstruasi'] ? 'Ya' : 'Tidak' ?></li>
-                                    <?php if($kunjungan['haid']['sudah_menstruasi']): ?>
-                                    <li>Keteraturan Haid: <?= $kunjungan['haid']['keteraturan_haid'] ? esc($kunjungan['haid']['keteraturan_haid']) : 'Tidak ada data' ?></li>
-                                    <li>Nyeri Haid: <?= $kunjungan['haid']['nyeri_haid'] ? esc($kunjungan['haid']['nyeri_haid']) : 'Tidak ada data' ?></li>
+                                    <li>Sudah Menstruasi: <?= $sudahHaid ? 'Ya' : 'Tidak' ?></li>
+                                    <?php if($sudahHaid): ?>
+                                    <li>Keteraturan Haid: <?= !empty($kunjungan['haid']['keteraturan_haid']) ? esc($kunjungan['haid']['keteraturan_haid']) : 'Tidak ada data' ?></li>
+                                    <li>Nyeri Haid: <?= $nyeriHaid ? 'Ya' : 'Tidak' ?></li>
                                     <?php endif; ?>
                                 </ul>
                             </div>
@@ -162,13 +159,13 @@
                             <?php if($kunjungan['gaya_hidup']): ?>
                             <div class="mt-2">
                                 <strong>Gaya Hidup & Risiko PTM:</strong>
-                                <?php if($kunjungan['gaya_hidup']['risiko_ptm']): ?>
+                                <?php
+                                $risikoArray = json_decode((string) ($kunjungan['gaya_hidup']['risiko_ptm'] ?? '[]'), true);
+                                $risikoArray = is_array($risikoArray) ? array_values(array_filter(array_map('trim', $risikoArray))) : [];
+                                ?>
+                                <?php if(!empty($risikoArray)): ?>
                                 <ul class="mb-1">
-                                    <?php 
-                                    $risiko = str_replace(['[', ']', '"'], '', $kunjungan['gaya_hidup']['risiko_ptm']);
-                                    $risikoArray = array_filter(array_map('trim', explode(',', $risiko)));
-                                    foreach($risikoArray as $item): 
-                                    ?>
+                                    <?php foreach($risikoArray as $item): ?>
                                     <li><?= esc($item) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -183,13 +180,13 @@
                             <?php if($kunjungan['swamedikasi']): ?>
                             <div class="mt-2">
                                 <strong>Perilaku Swamedikasi:</strong>
-                                <?php if($kunjungan['swamedikasi']['perilaku_swamedikasi']): ?>
+                                <?php
+                                $swamedArray = json_decode((string) ($kunjungan['swamedikasi']['perilaku_swamedikasi'] ?? '[]'), true);
+                                $swamedArray = is_array($swamedArray) ? array_values(array_filter(array_map('trim', $swamedArray))) : [];
+                                ?>
+                                <?php if(!empty($swamedArray)): ?>
                                 <ul class="mb-1">
-                                    <?php 
-                                    $swamed = str_replace(['[', ']', '"'], '', $kunjungan['swamedikasi']['perilaku_swamedikasi']);
-                                    $swamedArray = array_filter(array_map('trim', explode(',', $swamed)));
-                                    foreach($swamedArray as $item): 
-                                    ?>
+                                    <?php foreach($swamedArray as $item): ?>
                                     <li><?= esc($item) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -209,11 +206,12 @@
 
                             <div class="text-right mt-3">
                                 <a href="<?= base_url('admin/monitoring/remaja/edit-kunjungan/'.$monitoring['id'].'/'.$kunjungan['id']) ?>" class="btn btn-sm btn-warning">
-                                    <i class="fas fa-edit"></i> Edit
+                                    <i class="bi bi-pencil"></i> Edit
                                 </a>
-                                <a href="<?= base_url('admin/monitoring/remaja/delete-kunjungan/'.$kunjungan['id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus?')">
-                                    <i class="fas fa-trash"></i> Hapus
-                                </a>
+                                <form action="<?= base_url('admin/monitoring/remaja/delete-kunjungan/'.$kunjungan['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kunjungan ini?')">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Hapus</button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -223,6 +221,6 @@
             <?php endif; ?>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>

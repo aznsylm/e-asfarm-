@@ -28,7 +28,7 @@ class MonitoringIbuHamilModel extends Model
             ->join('padukuhan', 'padukuhan.id = users.padukuhan_id', 'left')
             ->where('monitoring_ibu_hamil.status', 'active');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $this->where('users.padukuhan_id', $padukuhanId);
         }
         
@@ -41,7 +41,7 @@ class MonitoringIbuHamilModel extends Model
                         ->join('users', 'users.id = monitoring_ibu_hamil.user_id')
                         ->where('monitoring_ibu_hamil.status', 'active');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $builder->where('users.padukuhan_id', $padukuhanId);
         }
         

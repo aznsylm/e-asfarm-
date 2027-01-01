@@ -5,212 +5,224 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-name" content="<?= csrf_token() ?>">
     <meta name="csrf-token" content="<?= csrf_hash() ?>">
-    <title><?= $title ?? 'Dashboard' ?> - E-Asfarm</title>
-    <link rel="shortcut icon" type="image/png" href="<?= base_url('assets/images/logos/E-Asfarm-Logo.png'); ?>" />
-    
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
-    <style>
-    .navbar-dark{background:#047d78!important;}
-    .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active{background:#047d78!important;}
-    .btn-primary{background:#047d78!important;border-color:#047d78!important;}
-    .btn-primary:hover{background:#036663!important;border-color:#036663!important;}
-    .small-box.bg-info{background:#047d78!important;}
-    
-    /* Mobile Responsive Styles */
-    @media (max-width: 768px) {
-        .content-header h1 { font-size: 1.5rem; }
-        .card-title { font-size: 1rem; }
-        .small-box h3 { font-size: 1.5rem; }
-        .small-box p { font-size: 0.875rem; }
-        .table-responsive { font-size: 0.875rem; }
-        .btn { font-size: 0.875rem; padding: 0.375rem 0.75rem; }
-        .alert { font-size: 0.875rem; }
-        .breadcrumb { font-size: 0.75rem; }
-        .card-body { padding: 1rem; }
-        .modal-dialog { margin: 0.5rem; }
-        .text-md-right { text-align: left !important; }
-    }
-    
-    @media (max-width: 576px) {
-        .content-header h1 { font-size: 1.25rem; }
-        .card-header h3 { font-size: 0.95rem; }
-        .small-box { margin-bottom: 1rem; }
-        .btn-block { width: 100%; }
-        img.rounded-circle { width: 120px !important; height: 120px !important; }
-    }
-    </style>
+    <title><?= esc($title ?? 'Beranda') ?> — E-Asfarm</title>
+    <?= view('layouts/partials/pwa_head') ?>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Red+Hat+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 + Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Mazer E-Asfarm Design System + Bridge BS4 -->
+    <link rel="stylesheet" href="<?= base_url('assets/css/dashboard/mazer-easfarm.css') ?>?v=20270103">
+    <link rel="stylesheet" href="<?= base_url('assets/css/dashboard/mazer-compat.css') ?>?v=20270102">
     <?= $this->renderSection('styles') ?>
 </head>
-<body class="hold-transition sidebar-mini layout-fixed">
-<div class="wrapper">
+<body>
+<?php
+$currentUri  = uri_string();
+$sessionName = (string) (session()->get('username') ?? 'Pasien');
+$initials    = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $sessionName) ?: 'PS', 0, 2));
+$isKotOpen   = strpos($currentUri, 'pengguna/kelas-orang-tua') !== false;
+$isMonOpen   = strpos($currentUri, 'pengguna/monitoring') !== false;
+?>
 
-    <nav class="main-header navbar navbar-expand navbar-dark">
-        <ul class="navbar-nav">
-            <li class="nav-item">
-                <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
-            </li>
-            <li class="nav-item d-none d-sm-inline-block">
-                <a href="<?= base_url('/') ?>" class="nav-link">Beranda</a>
-            </li>
-        </ul>
-        <ul class="navbar-nav ml-auto">
-            <li class="nav-item dropdown">
-                <a class="nav-link" data-toggle="dropdown" href="#">
-                    <i class="far fa-user"></i> <?= session()->get('username') ?>
-                </a>
-                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <span class="dropdown-item dropdown-header">Pengguna</span>
-                    <div class="dropdown-divider"></div>
-                    <a href="<?= base_url('pengguna/dashboard') ?>" class="dropdown-item">
-                        <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <a href="<?= base_url('logout') ?>" class="dropdown-item dropdown-footer text-danger">
-                        <i class="fas fa-sign-out-alt mr-2"></i> Keluar
-                    </a>
-                </div>
-            </li>
-        </ul>
-    </nav>
+<div class="mz-backdrop" id="mzBackdrop"></div>
 
-    <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="<?= base_url('pengguna/dashboard') ?>" class="brand-link text-center" style="padding: 0.5rem; background-color: #fff;">
-            <img src="<?= base_url('assets/images/logos/E-Asfarm-Logo.png') ?>" alt="E-Asfarm" style="width: 200px; height: 120px; object-fit: contain; margin: 0 auto; display: block;">
-        </a>
-
-        <div class="sidebar">
-            <nav class="mt-2">
-                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-                    <li class="nav-item">
-                        <a href="<?= base_url('pengguna/dashboard') ?>" class="nav-link <?= uri_string() == 'pengguna/dashboard' ? 'active' : '' ?>">
-                            <i class="nav-icon fas fa-tachometer-alt"></i>
-                            <p>Dashboard</p>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item <?= strpos(uri_string(), 'pengguna/monitoring') !== false ? 'menu-open' : '' ?>">
-                        <a href="#" class="nav-link <?= strpos(uri_string(), 'pengguna/monitoring') !== false ? 'active' : '' ?>">
-                            <i class="nav-icon fas fa-heartbeat"></i>
-                            <p>
-                                Monitoring Kesehatan
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-                        <ul class="nav nav-treeview">
-                            <li class="nav-item">
-                                <a href="<?= base_url('pengguna/monitoring') ?>" class="nav-link <?= uri_string() == 'pengguna/monitoring' ? 'active' : '' ?>">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Ibu Hamil & Menyusui</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?= base_url('pengguna/monitoring-balita') ?>" class="nav-link <?= uri_string() == 'pengguna/monitoring-balita' ? 'active' : '' ?>">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Balita & Anak</p>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?= base_url('pengguna/monitoring-remaja') ?>" class="nav-link <?= uri_string() == 'pengguna/monitoring-remaja' ? 'active' : '' ?>">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Remaja</p>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item">
-                        <a href="<?= base_url('pengguna/artikel-saya') ?>" class="nav-link <?= uri_string() == 'pengguna/artikel-saya' ? 'active' : '' ?>">
-                            <i class="nav-icon fas fa-newspaper"></i>
-                            <p>Artikel Saya</p>
-                        </a>
-                    </li>
-                    
-                    <li class="nav-item">
-                        <a href="<?= base_url('pengguna/hubungi-kami') ?>" class="nav-link <?= uri_string() == 'pengguna/hubungi-kami' ? 'active' : '' ?>">
-                            <i class="nav-icon fas fa-phone-alt"></i>
-                            <p>Hubungi Kami</p>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+<div class="mz-app">
+    <!-- Sidebar Putih Bersih (Pasien / Pengguna) -->
+    <aside class="mz-sidebar mz-sidebar-light" id="mzSidebar">
+        <div class="mz-brand">
+            <a href="<?= base_url('pengguna/dashboard') ?>">
+                <img src="<?= base_url('assets/images/logos/E-Asfarm-Logo.png') ?>" alt="E-Asfarm">
+            </a>
+            <button type="button" class="mz-sidebar-close" id="mzSidebarClose" aria-label="Tutup menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
         </div>
+
+        <nav class="mz-sidebar-menu" aria-label="Navigasi Pasien">
+            <div class="mz-menu-label">Menu Utama</div>
+            <a href="<?= base_url('pengguna/dashboard') ?>" class="mz-nav-link <?= $currentUri === 'pengguna/dashboard' ? 'active' : '' ?>">
+                <i class="bi bi-house"></i>
+                <span>Beranda</span>
+            </a>
+            <div class="mz-nav-group <?= $isKotOpen ? 'open' : '' ?>">
+                <a href="#" class="mz-nav-link mz-nav-toggle <?= $isKotOpen ? 'active' : '' ?>">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>Kelas Orang Tua</span>
+                    <span class="mz-badge-new">Baru</span>
+                    <i class="bi bi-chevron-right mz-nav-caret"></i>
+                </a>
+                <div class="mz-submenu">
+                    <a href="<?= base_url('pengguna/kelas-orang-tua') ?>" class="<?= $currentUri === 'pengguna/kelas-orang-tua' ? 'active' : '' ?>">Jadwal Belajar</a>
+                    <a href="<?= base_url('pengguna/kelas-orang-tua/rekap-kuis') ?>" class="<?= $currentUri === 'pengguna/kelas-orang-tua/rekap-kuis' ? 'active' : '' ?>">Rekap Kuis</a>
+                    <a href="<?= base_url('pengguna/kelas-orang-tua/pantau-anak') ?>" class="<?= $currentUri === 'pengguna/kelas-orang-tua/pantau-anak' ? 'active' : '' ?>">Pantau Anak &amp; Obat</a>
+                </div>
+            </div>
+
+            <div class="mz-nav-group <?= $isMonOpen ? 'open' : '' ?>">
+                <a href="#" class="mz-nav-link mz-nav-toggle <?= $isMonOpen ? 'active' : '' ?>">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                    <span>Riwayat Monitoring</span>
+                    <i class="bi bi-chevron-right mz-nav-caret"></i>
+                </a>
+                <div class="mz-submenu">
+                    <a href="<?= base_url('pengguna/monitoring') ?>" class="<?= $currentUri === 'pengguna/monitoring' ? 'active' : '' ?>">Ibu Hamil &amp; Menyusui</a>
+                    <a href="<?= base_url('pengguna/monitoring-balita') ?>" class="<?= $currentUri === 'pengguna/monitoring-balita' ? 'active' : '' ?>">Balita &amp; Anak</a>
+                    <a href="<?= base_url('pengguna/monitoring-remaja') ?>" class="<?= $currentUri === 'pengguna/monitoring-remaja' ? 'active' : '' ?>">Remaja</a>
+                </div>
+            </div>
+
+            <a href="<?= base_url('pengguna/artikel-saya') ?>" class="mz-nav-link <?= $currentUri === 'pengguna/artikel-saya' ? 'active' : '' ?>">
+                <i class="bi bi-journal-text"></i>
+                <span>Artikel Saya</span>
+            </a>
+
+            <div class="mz-menu-label">Akun &amp; Bantuan</div>
+            <a href="<?= base_url('pengguna/profil') ?>" class="mz-nav-link <?= $currentUri === 'pengguna/profil' ? 'active' : '' ?>">
+                <i class="bi bi-person"></i>
+                <span>Profil Saya</span>
+            </a>
+            <a href="<?= base_url('pengguna/hubungi-kami') ?>" class="mz-nav-link <?= $currentUri === 'pengguna/hubungi-kami' ? 'active' : '' ?>">
+                <i class="bi bi-chat-dots"></i>
+                <span>Hubungi Kami</span>
+            </a>
+        </nav>
     </aside>
 
-    <div class="content-wrapper">
-        <div class="content-header">
-            <div class="container-fluid">
-                <div class="row mb-2">
-                    <div class="col-sm-6">
-                        <h1 class="m-0"><?= $title ?? 'Dashboard' ?></h1>
-                    </div>
-                    <div class="col-sm-6">
-                        <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="<?= base_url('pengguna/dashboard') ?>">Dashboard</a></li>
-                            <?php if(isset($breadcrumb)): ?>
-                                <li class="breadcrumb-item active"><?= $breadcrumb ?></li>
-                            <?php endif; ?>
-                        </ol>
-                    </div>
-                </div>
+    <!-- Main Column -->
+    <div class="mz-main">
+        <header class="mz-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <a href="<?= base_url('pengguna/dashboard') ?>" class="mz-mobile-brand" aria-label="Beranda E-Asfarm">
+                    <img src="<?= base_url('assets/images/logos/E-Asfarm-Logo.png') ?>" alt="E-Asfarm">
+                </a>
+                <a href="<?= base_url('/') ?>" class="btn btn-light btn-sm border d-none d-lg-inline-flex align-items-center gap-1">
+                    <i class="bi bi-globe2"></i>
+                    <span>Beranda Publik</span>
+                </a>
             </div>
-        </div>
 
-        <section class="content">
-            <div class="container-fluid">
-                <?= $this->renderSection('content') ?>
+            <div class="dropdown">
+                <button type="button" class="mz-user-trigger dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="mz-avatar"><?= esc($initials) ?></span>
+                    <span class="d-none d-sm-inline"><?= esc($sessionName) ?></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                    <li class="px-3 py-2 border-bottom">
+                        <div class="fw-bold small"><?= esc($sessionName) ?></div>
+                        <div class="text-muted" style="font-size:0.75rem;">Akun Pasien</div>
+                    </li>
+                    <li><a class="dropdown-item small py-2" href="<?= base_url('pengguna/dashboard') ?>">Beranda</a></li>
+                    <li><a class="dropdown-item small py-2" href="<?= base_url('pengguna/profil') ?>">Profil Saya</a></li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li><a class="dropdown-item small py-2 text-danger" href="<?= base_url('logout') ?>">Keluar</a></li>
+                </ul>
             </div>
-        </section>
+        </header>
+
+        <main class="mz-content-wrap">
+            <?php
+            $pageTitle = trim((string) ($title ?? ''));
+            $crumbText = trim((string) ($breadcrumb ?? ''));
+            if ($pageTitle !== '' && strtolower($pageTitle) !== 'beranda'):
+            ?>
+            <div class="mz-page-header">
+                <h1 class="mz-page-title"><?= esc($pageTitle) ?></h1>
+                <?php if ($crumbText !== '' && strtolower($crumbText) !== 'beranda' && strtolower($crumbText) !== 'dashboard'): ?>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mz-breadcrumb">
+                        <li class="breadcrumb-item"><a href="<?= base_url('pengguna/dashboard') ?>">Beranda</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><?= esc($crumbText) ?></li>
+                    </ol>
+                </nav>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
+
+            <?= $this->renderSection('content') ?>
+        </main>
+
+        <footer class="mz-footer">
+            <span>&copy; <?= date('Y') ?> <a href="<?= base_url('/') ?>">E-Asfarm</a></span>
+            <span class="d-none d-sm-inline">Pendampingan Kesehatan Ibu, Balita &amp; Remaja</span>
+        </footer>
     </div>
-
-    <footer class="main-footer">
-        <div class="float-right d-none d-sm-inline">
-            Developed by <strong>Aizan</strong> 
-            <a href="https://github.com/aznsylm" target="_blank" class="ml-2"><i class="fab fa-github"></i></a>
-            <a href="https://www.instagram.com/zansylm/" target="_blank" class="ml-1"><i class="fab fa-instagram"></i></a>
-            <a href="https://wa.me/6282255693035" target="_blank" class="ml-1"><i class="fab fa-whatsapp"></i></a>
-        </div>
-        <strong>Copyright &copy; <?= date('Y') ?> <a href="<?= base_url('/') ?>">E-Asfarm</a>.</strong> All rights reserved.
-    </footer>
 </div>
 
+<?php
+$pActBeranda = ($currentUri === 'pengguna/dashboard');
+$pActBelajar = ($currentUri === 'pengguna/kelas-orang-tua');
+$pActKuis    = ($currentUri === 'pengguna/kelas-orang-tua/rekap-kuis');
+$pActPantau  = ($currentUri === 'pengguna/kelas-orang-tua/pantau-anak');
+$pActLainnya = ! ($pActBeranda || $pActBelajar || $pActKuis || $pActPantau);
+?>
+
+<!-- Mobile Bottom Navigation (Pasien) -->
+<nav class="mz-bottom-nav" aria-label="Navigasi Bawah Pasien">
+    <a href="<?= base_url('pengguna/dashboard') ?>" class="mz-bnav-item <?= $pActBeranda ? 'active' : '' ?>">
+        <span class="mz-bnav-pill"><i class="bi <?= $pActBeranda ? 'bi-house-fill' : 'bi-house' ?>"></i></span>
+        <span class="mz-bnav-label">Beranda</span>
+    </a>
+    <a href="<?= base_url('pengguna/kelas-orang-tua') ?>" class="mz-bnav-item <?= $pActBelajar ? 'active' : '' ?>">
+        <span class="mz-bnav-pill position-relative">
+            <i class="bi <?= $pActBelajar ? 'bi-mortarboard-fill' : 'bi-mortarboard' ?>"></i>
+            <span class="mz-bnav-new">Baru</span>
+        </span>
+        <span class="mz-bnav-label">Belajar</span>
+    </a>
+    <a href="<?= base_url('pengguna/kelas-orang-tua/rekap-kuis') ?>" class="mz-bnav-item <?= $pActKuis ? 'active' : '' ?>">
+        <span class="mz-bnav-pill"><i class="bi <?= $pActKuis ? 'bi-patch-check-fill' : 'bi-patch-check' ?>"></i></span>
+        <span class="mz-bnav-label">Rekap Kuis</span>
+    </a>
+    <a href="<?= base_url('pengguna/kelas-orang-tua/pantau-anak') ?>" class="mz-bnav-item <?= $pActPantau ? 'active' : '' ?>">
+        <span class="mz-bnav-pill"><i class="bi <?= $pActPantau ? 'bi-clipboard2-heart-fill' : 'bi-clipboard2-heart' ?>"></i></span>
+        <span class="mz-bnav-label">Pantau</span>
+    </a>
+    <button type="button" class="mz-bnav-item <?= $pActLainnya ? 'active' : '' ?>" id="mzMoreBtn" aria-expanded="false" aria-controls="mzBottomSheet">
+        <span class="mz-bnav-pill"><i class="bi <?= $pActLainnya ? 'bi-grid-fill' : 'bi-grid' ?>"></i></span>
+        <span class="mz-bnav-label">Lainnya</span>
+    </button>
+</nav>
+
+<!-- Bottom Sheet "Lainnya" (Pasien) -->
+<div class="mz-sheet-backdrop" id="mzSheetBackdrop"></div>
+<div class="mz-bottom-sheet" id="mzBottomSheet" role="dialog" aria-modal="true" aria-labelledby="mzSheetTitle" aria-hidden="true">
+    <div class="mz-sheet-handle-wrap"><span class="mz-sheet-handle"></span></div>
+    <div class="mz-sheet-header">
+        <h2 class="mz-sheet-title" id="mzSheetTitle">Menu Lainnya</h2>
+        <button type="button" class="mz-sheet-close" id="mzSheetClose" aria-label="Tutup menu"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="mz-sheet-body">
+        <div class="mz-sheet-group-title">Riwayat Monitoring</div>
+        <div class="mz-sheet-grid">
+            <a href="<?= base_url('pengguna/monitoring') ?>" class="mz-sheet-link <?= $currentUri === 'pengguna/monitoring' ? 'active' : '' ?>"><i class="bi bi-heart-pulse"></i><span>Ibu Hamil</span></a>
+            <a href="<?= base_url('pengguna/monitoring-balita') ?>" class="mz-sheet-link <?= $currentUri === 'pengguna/monitoring-balita' ? 'active' : '' ?>"><i class="bi bi-emoji-smile"></i><span>Balita &amp; Anak</span></a>
+            <a href="<?= base_url('pengguna/monitoring-remaja') ?>" class="mz-sheet-link <?= $currentUri === 'pengguna/monitoring-remaja' ? 'active' : '' ?>"><i class="bi bi-activity"></i><span>Remaja</span></a>
+            <a href="<?= base_url('pengguna/artikel-saya') ?>" class="mz-sheet-link <?= $currentUri === 'pengguna/artikel-saya' ? 'active' : '' ?>"><i class="bi bi-journal-text"></i><span>Artikel Saya</span></a>
+        </div>
+        <div class="mz-sheet-group-title">Akun &amp; Bantuan</div>
+        <div class="mz-sheet-grid">
+            <a href="<?= base_url('pengguna/profil') ?>" class="mz-sheet-link <?= $currentUri === 'pengguna/profil' ? 'active' : '' ?>"><i class="bi bi-person"></i><span>Profil Saya</span></a>
+            <a href="<?= base_url('pengguna/hubungi-kami') ?>" class="mz-sheet-link <?= $currentUri === 'pengguna/hubungi-kami' ? 'active' : '' ?>"><i class="bi bi-chat-dots"></i><span>Hubungi Kami</span></a>
+            <a href="<?= base_url('/') ?>" class="mz-sheet-link"><i class="bi bi-globe2"></i><span>Beranda Publik</span></a>
+            <button type="button" class="mz-sheet-link d-none" data-pwa-install><i class="bi bi-phone"></i><span>Pasang Aplikasi</span></button>
+            <a href="<?= base_url('logout') ?>" class="mz-sheet-link text-danger"><i class="bi bi-box-arrow-right text-danger"></i><span>Keluar</span></a>
+        </div>
+    </div>
+</div>
+
+<?= view('layouts/partials/toast') ?>
+<?= view('layouts/partials/confirm_modal') ?>
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
-<script>
-(function() {
-    var csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
-    var csrfName = document.querySelector('meta[name="csrf-name"]')?.content || '';
-    if (window.jQuery && csrfToken) {
-        $.ajaxSetup({ headers: { 'X-CSRF-TOKEN': csrfToken } });
-    }
-    if (window.fetch && csrfToken) {
-        var origFetch = window.fetch;
-        window.fetch = function(input, init) {
-            init = init || {};
-            var method = (init.method || 'GET').toUpperCase();
-            if (method !== 'GET' && method !== 'HEAD') {
-                init.headers = new Headers(init.headers || {});
-                if (!init.headers.has('X-CSRF-TOKEN')) {
-                    init.headers.set('X-CSRF-TOKEN', csrfToken);
-                }
-            }
-            return origFetch(input, init);
-        };
-    }
-    document.addEventListener('submit', function(e) {
-        var form = e.target;
-        if (form && form.method && form.method.toLowerCase() === 'post' && csrfName && !form.querySelector('input[name="' + csrfName + '"]')) {
-            var input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = csrfName;
-            input.value = csrfToken;
-            form.appendChild(input);
-        }
-    }, true);
-})();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= base_url('assets/js/dashboard-core.js') ?>?v=20270104"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

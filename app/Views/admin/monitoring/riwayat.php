@@ -1,16 +1,9 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 <?= $this->section('content') ?>
 
-<?php if(session()->getFlashdata('success')): ?>
-<div class="alert alert-success alert-dismissible">
-    <?= session()->getFlashdata('success') ?>
-    <button type="button" class="close" data-dismiss="alert">&times;</button>
-</div>
-<?php endif; ?>
-
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/ibu-hamil') ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 
@@ -23,21 +16,21 @@
     </div>
     <div class="col-md-6 text-right">
         <a href="<?= base_url('admin/monitoring/laporan/export-detail-excel/ibu-hamil/'.$monitoring['id']) ?>" class="btn btn-success btn-sm">
-            <i class="fas fa-file-excel"></i> Export Excel
+            <i class="bi bi-file-earmark-excel"></i> Export Excel
         </a>
         <a href="<?= base_url('admin/monitoring/laporan/export-detail-pdf/ibu-hamil/'.$monitoring['id']) ?>" class="btn btn-danger btn-sm">
-            <i class="fas fa-file-pdf"></i> Export PDF
+            <i class="bi bi-file-earmark-pdf"></i> Export PDF
         </a>
         <a href="<?= base_url('admin/monitoring/edit-master/'.$monitoring['id']) ?>" class="btn btn-warning btn-sm">
-            <i class="fas fa-edit"></i> Edit Data Master
+            <i class="bi bi-pencil"></i> Edit Data Master
         </a>
         <?php if($canAddKunjungan): ?>
             <a href="<?= base_url('admin/monitoring/input-kunjungan/'.$monitoring['id']) ?>" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Tambah Kunjungan
+                <i class="bi bi-plus-lg"></i> Tambah Kunjungan
             </a>
         <?php else: ?>
             <button class="btn btn-secondary btn-sm" disabled title="Maksimal kunjungan tercapai">
-                <i class="fas fa-lock"></i> Maksimal Tercapai
+                <i class="bi bi-lock"></i> Maksimal Tercapai
             </button>
         <?php endif; ?>
     </div>
@@ -103,7 +96,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h4 class="card-title">
-                            <a data-toggle="collapse" href="#kunjungan<?= $kunjungan['id'] ?>" class="<?= $kunjungan['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
+                            <a data-bs-toggle="collapse" href="#kunjungan<?= $kunjungan['id'] ?>" class="<?= $kunjungan['kunjungan_ke'] > 1 ? 'collapsed' : '' ?>">
                                 Kunjungan ke-<?= $kunjungan['kunjungan_ke'] ?> <small class="text-muted">(<?= date('d-m-Y', strtotime($kunjungan['tanggal_kunjungan'])) ?>)</small>
                             </a>
                         </h4>
@@ -125,15 +118,19 @@
                             <?php if($kunjungan['keluhan']): ?>
                             <div class="mt-2">
                                 <strong>Keluhan:</strong>
+                                <?php
+                                $decodedKeluhan = json_decode((string) ($kunjungan['keluhan']['keluhan'] ?? '[]'), true);
+                                $keluhanArray   = is_array($decodedKeluhan) ? array_values(array_filter(array_map('trim', $decodedKeluhan))) : [];
+                                ?>
+                                <?php if (! empty($keluhanArray)): ?>
                                 <ul class="mb-1">
-                                    <?php 
-                                    $keluhan = str_replace(['[', ']', '"'], '', $kunjungan['keluhan']['keluhan']);
-                                    $keluhanArray = array_filter(array_map('trim', explode(',', $keluhan)));
-                                    foreach($keluhanArray as $item): 
-                                    ?>
+                                    <?php foreach($keluhanArray as $item): ?>
                                     <li><?= esc($item) ?></li>
                                     <?php endforeach; ?>
                                 </ul>
+                                <?php else: ?>
+                                <span class="text-muted">Tidak ada keluhan</span>
+                                <?php endif; ?>
                             </div>
                             <?php endif; ?>
 
@@ -152,25 +149,24 @@
                             <?php if($kunjungan['etnomedisin']): ?>
                             <div class="mt-2">
                                 <strong>Etnomedisin:</strong>
-                                <?php 
-                                $etnoList = [];
-                                if($kunjungan['etnomedisin']['jenis_obat']) {
-                                    $jenis = str_replace(['[', ']', '"'], '', $kunjungan['etnomedisin']['jenis_obat']);
-                                    $etnoList[] = 'Jenis: ' . esc($jenis);
-                                }
-                                if($kunjungan['etnomedisin']['tujuan_penggunaan']) {
-                                    $tujuan = str_replace(['[', ']', '"'], '', $kunjungan['etnomedisin']['tujuan_penggunaan']);
-                                    $etnoList[] = 'Tujuan: ' . esc($tujuan);
-                                }
-                                if($kunjungan['etnomedisin']['edukasi_diberikan']) {
-                                    $edukasi = str_replace(['[', ']', '"'], '', $kunjungan['etnomedisin']['edukasi_diberikan']);
-                                    $etnoList[] = 'Edukasi: ' . esc($edukasi);
-                                }
-                                
-                                if(!empty($etnoList)) {
-                                    echo implode(', ', $etnoList);
+                                <?php
+                                $pakaiEtno = in_array(strtolower(trim((string) ($kunjungan['etnomedisin']['menggunakan_obat_tradisional'] ?? ''))), ['ya', '1'], true);
+                                if ($pakaiEtno) {
+                                    $etnoList = [];
+                                    $jDec = json_decode((string) ($kunjungan['etnomedisin']['jenis_obat'] ?? '[]'), true);
+                                    if (is_array($jDec) && ! empty($jDec)) {
+                                        $etnoList[] = 'Jenis: ' . esc(implode(', ', $jDec));
+                                    }
+                                    $tDec = json_decode((string) ($kunjungan['etnomedisin']['tujuan_penggunaan'] ?? '[]'), true);
+                                    if (is_array($tDec) && ! empty($tDec)) {
+                                        $etnoList[] = 'Tujuan: ' . esc(implode(', ', $tDec));
+                                    }
+                                    if (! empty($kunjungan['etnomedisin']['edukasi_diberikan'])) {
+                                        $etnoList[] = 'Edukasi: ' . esc($kunjungan['etnomedisin']['edukasi_diberikan']);
+                                    }
+                                    echo ! empty($etnoList) ? implode(', ', $etnoList) : 'Menggunakan obat tradisional';
                                 } else {
-                                    echo $kunjungan['etnomedisin']['menggunakan_obat_tradisional'] == '1' ? 'Menggunakan obat tradisional' : 'Tidak menggunakan obat tradisional';
+                                    echo 'Tidak menggunakan obat tradisional';
                                 }
                                 ?>
                             </div>
@@ -178,11 +174,12 @@
 
                             <div class="text-right mt-3">
                                 <a href="<?= base_url('admin/monitoring/edit-kunjungan/'.$monitoring['id'].'/'.$kunjungan['id']) ?>" class="btn btn-sm btn-warning">
-                                    <i class="fas fa-edit"></i> Edit
+                                    <i class="bi bi-pencil"></i> Edit
                                 </a>
-                                <a href="<?= base_url('admin/monitoring/delete-kunjungan/'.$kunjungan['id']) ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus?')">
-                                    <i class="fas fa-trash"></i> Hapus
-                                </a>
+                                <form action="<?= base_url('admin/monitoring/delete-kunjungan/'.$kunjungan['id']) ?>" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kunjungan ini?')">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Hapus</button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -192,6 +189,6 @@
             <?php endif; ?>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>

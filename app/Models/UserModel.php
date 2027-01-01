@@ -8,7 +8,7 @@ class UserModel extends Model
 {
     protected $table = 'users';
     protected $primaryKey = 'id';
-    protected $allowedFields = ['username', 'email', 'password', 'role', 'full_name', 'nik', 'phone_number', 'address', 'gender', 'birth_date', 'active', 'padukuhan_id', 'created_at', 'updated_at'];
+    protected $allowedFields = ['username', 'email', 'google_id', 'avatar_url', 'password', 'role', 'auth_provider', 'full_name', 'nik', 'phone_number', 'address', 'gender', 'birth_date', 'active', 'padukuhan_id', 'last_active', 'created_at', 'updated_at'];
     protected $useTimestamps = true;
     protected $createdField = 'created_at';
     protected $updatedField = 'updated_at';
@@ -40,10 +40,6 @@ class UserModel extends Model
             'numeric' => 'Nomor WA hanya boleh angka',
             'min_length' => 'Nomor WA minimal 10 digit',
             'max_length' => 'Nomor WA maksimal 15 digit'
-        ],
-        'village' => [
-            'required' => 'Padukuhan/Desa harus dipilih',
-            'in_list' => 'Padukuhan/Desa tidak valid'
         ],
         'gender' => [
             'required' => 'Jenis kelamin harus dipilih',

@@ -1,234 +1,222 @@
-<?= $this->extend('layouts/app') ?>
-<?= $this->section('title') ?>Login<?= $this->endSection() ?>
-<?= $this->section('content') ?>
+<?php
+$valErrors  = session()->getFlashdata('validation_errors') ?? [];
+$googleUrl  = base_url('auth/google') . (! empty($redirect) ? '?redirect=' . urlencode($redirect) : '');
+$isGoogleOk = $googleConfigured ?? false;
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-name" content="<?= csrf_token() ?>">
+  <meta name="csrf-token" content="<?= csrf_hash() ?>">
+  <title>Masuk — E-Asfarm</title>
+  <meta name="description" content="Masuk ke E-Asfarm untuk memantau kesehatan keluarga dan mengikuti Kelas Orang Tua.">
 
-<style>
-.login-wrapper {
-    min-height: 80vh;
-    display: flex;
-    align-items: center;
-    background: #f5f5f5;
-    padding: 40px 15px;
-    overflow-x: hidden;
-}
-.login-card {
-    border: none;
-    border-radius: 0;
-    overflow: hidden;
-}
-.login-header {
-    background: #047d78;
-    padding: 40px 30px;
-    text-align: center;
-    border-bottom: 4px solid #036663;
-}
-.login-body {
-    padding: 40px 30px;
-    background: #fff;
-}
-.form-control {
-    border-radius: 0;
-    padding: 12px 15px;
-    border: 1px solid #e0e0e0;
-    transition: all 0.3s;
-}
-.form-control:focus {
-    border-color: #047d78;
-    box-shadow: none;
-    border-width: 2px;
-}
-.form-control.is-invalid {
-    border-color: #dc3545;
-}
-.btn-login {
-    padding: 12px;
-    border-radius: 0;
-    font-weight: 600;
-    background: #047d78;
-    border: none;
-    transition: all 0.3s;
-}
-.btn-login:hover {
-    background: #036663;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(4, 125, 120, 0.3);
-}
-.input-group-text {
-    border-radius: 0;
-    border-left: 0;
-    background: white;
-    cursor: pointer;
-    border: 1px solid #e0e0e0;
-    transition: all 0.3s;
-}
-.input-group:focus-within .input-group-text {
-    border-color: #047d78;
-    border-width: 2px;
-}
-.login-link {
-    color: #047d78;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s;
-}
-.login-link:hover {
-    color: #036663;
-}
-</style>
+  <?= view('layouts/partials/pwa_head') ?>
 
-<div class="login-wrapper">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-12 col-sm-10 col-md-8 col-lg-5">
-                <div class="card login-card shadow">
-                    <div class="login-header">
-                        <img src="<?= base_url('assets/images/logos/E-Asfarm-Logo.png'); ?>" alt="E-Asfarm" style="height: 50px; margin-bottom: 20px;">
-                        <h3 class="text-white mb-2 fw-bold">Selamat Datang</h3>
-                        <p class="text-white mb-0" style="opacity: 0.9;">Silakan login ke E-Asfarm</p>
-                    </div>
-                    
-                    <div class="login-body">
-                        <?php if (session()->getFlashdata('error')): ?>
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <?= session()->getFlashdata('error') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <?php if (session()->getFlashdata('success')): ?>
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <?= session()->getFlashdata('success') ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                            </div>
-                        <?php endif; ?>
-
-                        <form action="/auth/login" method="post" id="loginForm" novalidate>
-                            <?= csrf_field() ?>
-                            
-                            <div class="mb-4">
-                                <label for="email" class="form-label fw-semibold">Email / Nomor HP</label>
-                                <input type="text" class="form-control" id="email" name="email" 
-                                       placeholder="nama@email.com atau 08xxxxxxxxxx" required>
-                                <small class="text-muted"><i class="fas fa-info-circle"></i> Anda dapat login menggunakan email atau nomor HP</small>
-                                <div class="invalid-feedback">Email atau nomor HP harus diisi</div>
-                            </div>
-                            
-                            <div class="mb-4">
-                                <label for="password" class="form-label fw-semibold">Password</label>
-                                <div class="input-group">
-                                    <input type="password" class="form-control" id="password" name="password" 
-                                           placeholder="Masukkan password" required minlength="6">
-                                    <span class="input-group-text" id="togglePassword">
-                                        <i class="fas fa-eye" id="eyeIcon"></i>
-                                    </span>
-                                </div>
-                                <div class="invalid-feedback">Password harus diisi minimal 6 karakter</div>
-                            </div>
-                            
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-primary btn-login">Masuk</button>
-                            </div>
-                        </form>
-                        
-                        <div class="d-flex justify-content-between align-items-center mt-3">
-                            <a href="/" class="login-link"><i class="fas fa-arrow-left me-2"></i>Kembali ke Beranda</a>
-                            <a href="#" class="login-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
-                                <i class="fas fa-key me-1"></i>Lupa Password?
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="text-center mt-4">
-                    <p class="text-muted small"><i class="fas fa-shield-alt me-2"></i>Login Anda dilindungi dengan enkripsi</p>
-                </div>
-            </div>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Red+Hat+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="<?= base_url('assets/css/auth-login.css') ?>?v=20270108">
+</head>
+<body>
+  <main class="auth-viewport">
+    <div class="auth-shell">
+      <!-- Left Editorial Visual Panel (Desktop & Tablet) -->
+      <section class="auth-visual" aria-hidden="true">
+        <picture class="auth-visual-picture">
+          <source srcset="<?= base_url('assets/images/auth/login-visual.webp') ?>" type="image/webp">
+          <img src="<?= base_url('assets/images/auth/login-visual.jpg') ?>" alt="" width="720" height="960">
+        </picture>
+        <div class="auth-visual-copy">
+          <div class="auth-visual-kicker">E-Asfarm · Pendampingan Kesehatan Keluarga</div>
+          <h2 class="auth-visual-headline">Pantau kesehatan<br>keluarga Anda</h2>
         </div>
-    </div>
-</div>
+      </section>
 
-<script>
-// Toggle password visibility
-document.getElementById('togglePassword').addEventListener('click', function() {
-    const passwordInput = document.getElementById('password');
-    const eyeIcon = document.getElementById('eyeIcon');
-    
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        eyeIcon.classList.remove('fa-eye');
-        eyeIcon.classList.add('fa-eye-slash');
-    } else {
-        passwordInput.type = 'password';
-        eyeIcon.classList.remove('fa-eye-slash');
-        eyeIcon.classList.add('fa-eye');
-    }
-});
+      <!-- Right Minimalist Auth Panel -->
+      <section class="auth-panel">
+        <header class="auth-topbar">
+          <a href="<?= base_url('/') ?>" class="auth-brand" aria-label="Beranda E-Asfarm">
+            <img src="<?= base_url('assets/images/logos/logo-full.png') ?>" alt="E-Asfarm — FKIK Universitas Alma Ata">
+          </a>
+          <a href="<?= base_url('/') ?>" class="auth-top-link">
+            <i class="bi bi-arrow-left"></i>
+            <span>Beranda</span>
+          </a>
+        </header>
 
-// Form validation
-document.getElementById('loginForm').addEventListener('submit', function(e) {
-    const form = this;
-    const email = document.getElementById('email');
-    const password = document.getElementById('password');
-    let isValid = true;
-    
-    // Reset validation
-    email.classList.remove('is-invalid');
-    password.classList.remove('is-invalid');
-    
-    // Validate email or phone
-    if (!email.value.trim()) {
-        email.classList.add('is-invalid');
-        isValid = false;
-    }
-    
-    // Validate password
-    if (!password.value.trim() || password.value.length < 6) {
-        password.classList.add('is-invalid');
-        isValid = false;
-    }
-    
-    if (!isValid) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-    
-    form.classList.add('was-validated');
-});
+        <div class="auth-form-wrap">
+          <h1 class="auth-title">Masuk</h1>
 
-// Real-time validation
-document.getElementById('email').addEventListener('input', function() {
-    if (this.value.trim()) {
-        this.classList.remove('is-invalid');
-    }
-});
-
-document.getElementById('password').addEventListener('input', function() {
-    if (this.value.length >= 6) {
-        this.classList.remove('is-invalid');
-    }
-});
-</script>
-
-<!-- Modal Lupa Password -->
-<div class="modal fade" id="forgotPasswordModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content" style="border-radius: 0;">
-            <div class="modal-header" style="background: #047d78; border: none;">
-                <h5 class="modal-title text-white">Lupa Password</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+              <?= esc(session()->getFlashdata('error')) ?>
+              <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
-            <div class="modal-body text-center p-4">
-                <i class="fas fa-user-cog" style="font-size: 3rem; color: #047d78; margin-bottom: 20px;"></i>
-                <p class="mb-3">Untuk reset password, silakan hubungi:</p>
-                <h6 class="fw-bold" style="color: #047d78;">Teknisi Website</h6>
-                <p class="mb-2">Aizan Syalim</p>
-                <a href="https://wa.me/6282255693035" target="_blank" class="btn btn-login w-100 mt-3">
-                    Hubungi via WhatsApp
-                </a>
-                <p class="text-muted small mt-3 mb-0">082255693035</p>
+          <?php endif; ?>
+
+          <?php if (session()->getFlashdata('success')): ?>
+            <div class="alert alert-success alert-dismissible fade show py-2 px-3 small mb-3" role="alert">
+              <?= esc(session()->getFlashdata('success')) ?>
+              <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup"></button>
             </div>
+          <?php endif; ?>
+
+          <!-- Pasien & Peserta: Google OAuth -->
+          <a href="<?= esc($googleUrl) ?>" class="auth-google-btn <?= ! $isGoogleOk ? 'opacity-75' : '' ?>">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+            <span>Masuk dengan Google</span>
+          </a>
+
+          <div class="auth-divider">atau masuk Admin</div>
+
+          <!-- Admin & SuperAdmin: Email & Password -->
+          <form action="<?= base_url('auth/login') ?>" method="post" id="loginForm" novalidate>
+            <?= csrf_field() ?>
+            <?php if (! empty($redirect)): ?>
+              <input type="hidden" name="redirect" value="<?= esc($redirect) ?>">
+            <?php endif; ?>
+
+            <div class="auth-field">
+              <div class="auth-input-wrap">
+                <input type="email"
+                       class="auth-input <?= isset($valErrors['email']) ? 'is-invalid' : '' ?>"
+                       id="email"
+                       name="email"
+                       value="<?= esc(old('email')) ?>"
+                       autocomplete="username"
+                       maxlength="100"
+                       placeholder="Email Admin"
+                       aria-label="Email Admin"
+                       required>
+                <div class="auth-error" id="emailFeedback">
+                  <?= esc($valErrors['email'] ?? 'Masukkan alamat email yang valid.') ?>
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-field">
+              <div class="auth-input-wrap">
+                <input type="password"
+                       class="auth-input auth-input-pass <?= isset($valErrors['password']) ? 'is-invalid' : '' ?>"
+                       id="password"
+                       name="password"
+                       autocomplete="current-password"
+                       minlength="8"
+                       maxlength="128"
+                       placeholder="Password"
+                       aria-label="Password"
+                       required>
+                <button type="button" class="auth-eye-btn" id="togglePassword" aria-label="Tampilkan atau sembunyikan password">
+                  <i class="bi bi-eye" id="eyeIcon"></i>
+                </button>
+                <div class="auth-error" id="passwordFeedback">
+                  <?= esc($valErrors['password'] ?? 'Password minimal 8 karakter.') ?>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="auth-submit-btn" id="loginSubmitBtn">
+              <i class="bi bi-box-arrow-in-right"></i>
+              <span>Masuk</span>
+            </button>
+          </form>
         </div>
-    </div>
-</div>
 
-<?= $this->endSection() ?>
+        <footer class="auth-footer">
+          <span>&copy; <?= date('Y') ?> E-Asfarm</span>
+          <a href="<?= base_url('kontak') ?>">Kontak</a>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script>
+  (function () {
+    const form       = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passInput  = document.getElementById('password');
+    const emailFb    = document.getElementById('emailFeedback');
+    const passFb     = document.getElementById('passwordFeedback');
+    const toggleBtn  = document.getElementById('togglePassword');
+    const eyeIcon    = document.getElementById('eyeIcon');
+    const submitBtn  = document.getElementById('loginSubmitBtn');
+
+    if (toggleBtn && passInput && eyeIcon) {
+      toggleBtn.addEventListener('click', function () {
+        const show = passInput.type === 'password';
+        passInput.type = show ? 'text' : 'password';
+        eyeIcon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+      });
+    }
+
+    function validateEmail() {
+      const val = emailInput.value.trim();
+      if (!val) {
+        emailInput.classList.add('is-invalid');
+        emailFb.textContent = 'Email wajib diisi.';
+        return false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        emailInput.classList.add('is-invalid');
+        emailFb.textContent = 'Format email tidak valid.';
+        return false;
+      }
+      emailInput.classList.remove('is-invalid');
+      return true;
+    }
+
+    function validatePassword() {
+      const val = passInput.value;
+      if (!val) {
+        passInput.classList.add('is-invalid');
+        passFb.textContent = 'Password wajib diisi.';
+        return false;
+      }
+      if (val.length < 8) {
+        passInput.classList.add('is-invalid');
+        passFb.textContent = 'Password minimal 8 karakter.';
+        return false;
+      }
+      passInput.classList.remove('is-invalid');
+      return true;
+    }
+
+    if (emailInput) emailInput.addEventListener('input', function () { emailInput.classList.remove('is-invalid'); });
+    if (passInput) passInput.addEventListener('input', function () { passInput.classList.remove('is-invalid'); });
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        const okEmail = validateEmail();
+        const okPass  = validatePassword();
+        if (!okEmail || !okPass) {
+          e.preventDefault();
+          (!okEmail ? emailInput : passInput).focus();
+          return;
+        }
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Memproses...';
+        }
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

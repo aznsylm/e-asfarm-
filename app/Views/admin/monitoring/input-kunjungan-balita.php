@@ -3,7 +3,7 @@
 
 <div class="mb-3">
     <a href="<?= base_url('admin/monitoring/balita/riwayat/'.$monitoring['id']) ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
+        <i class="bi bi-arrow-left"></i> Kembali
     </a>
 </div>
 <p class="mb-3">Pasien: <strong><?= esc($identitas['nama_anak']) ?></strong> | Kunjungan ke-<strong><?= $nextKunjungan ?></strong></p>
@@ -62,7 +62,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Status Imunisasi <span class="text-danger">*</span></label>
-                    <select name="status_imunisasi" class="form-select" required>
+                    <select name="status_imunisasi" class="form-control" required>
                         <option value="Lengkap">Lengkap</option>
                         <option value="Terlewat">Terlewat</option>
                         <option value="Belum">Belum</option>
@@ -70,7 +70,7 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Jenis Imunisasi Wajib (0-18 Tahun)</label>
+                    <label class="form-label font-weight-bold">Jenis Imunisasi Wajib (0-18 Tahun)</label>
                     <p class="text-muted small">Centang vaksin yang sudah diberikan beserta waktu pemberiannya</p>
 
                     <!-- 1. Hepatitis B -->
@@ -246,7 +246,7 @@
                 <h6 class="mb-3">KPSP</h6>
                 <div class="mb-3">
                     <label class="form-label">Hasil Skrining <span class="text-danger">*</span></label>
-                    <select name="hasil_skrining" class="form-select" required>
+                    <select name="hasil_skrining" class="form-control" required>
                         <option value="Sesuai">Sesuai (S)</option>
                         <option value="Meragukan">Meragukan (M)</option>
                         <option value="Penyimpangan">Penyimpangan (P)</option>
@@ -259,7 +259,7 @@
                     <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="vitamin_a" value="1" id="vitamin_a"><label class="form-check-label" for="vitamin_a">Vitamin A</label></div></div>
                     <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="obat_cacing" value="1" id="obat_cacing"><label class="form-check-label" for="obat_cacing">Obat Cacing</label></div></div>
                     <div class="col-md-4">
-                        <select name="pola_makan" class="form-select">
+                        <select name="pola_makan" class="form-control">
                             <option value="">Pola Makan</option>
                             <option value="ASI Eksklusif">ASI Eksklusif</option>
                             <option value="ASI+MPASI">ASI+MPASI</option>
@@ -278,7 +278,7 @@
                 </div>
 
                 <div class="mt-4">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Simpan Kunjungan</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Simpan Kunjungan</button>
                     <a href="<?= base_url('admin/monitoring/balita/riwayat/' . $monitoring['id']) ?>" class="btn btn-secondary">Batal</a>
                 </div>
             </form>
@@ -286,6 +286,6 @@
             </div>
         </div>
     </div>
-</div>
+
 
 <?= $this->endSection() ?>

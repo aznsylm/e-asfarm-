@@ -4,20 +4,25 @@
     <meta charset="UTF-8">
     <title>Laporan Monitoring Semua Kategori</title>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 11px; margin: 20px; }
-        h2 { color: #047d78; border-bottom: 2px solid #047d78; padding-bottom: 5px; margin-top: 20px; margin-bottom: 10px; font-size: 14px; }
-        h3 { color: #047d78; font-size: 12px; margin-top: 15px; margin-bottom: 8px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; }
-        th { background-color: #047d78; color: white; padding: 8px; text-align: left; font-size: 10px; }
-        td { padding: 6px 8px; border-bottom: 1px solid #ddd; font-size: 10px; }
-        tr:nth-child(even) { background-color: #f9f9f9; }
-        .footer { margin-top: 20px; font-size: 9px; color: #666; border-top: 1px solid #ddd; padding-top: 8px; text-align: center; }
+        @page { margin: 18mm 15mm; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; color: #000000; margin: 0; line-height: 1.35; }
+        h2 { color: #000000; border-bottom: 1.5px solid #000000; padding-bottom: 4px; margin-top: 18px; margin-bottom: 8px; font-size: 11.5pt; font-weight: bold; }
+        h3 { color: #000000; font-size: 10.5pt; margin-top: 12px; margin-bottom: 6px; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 14px; }
+        th { background-color: #f2f2f2; color: #000000; border: 1px solid #000000; padding: 6px 7px; text-align: left; font-size: 9.5pt; font-weight: bold; }
+        td { padding: 5px 7px; border: 1px solid #000000; font-size: 9.5pt; color: #000000; }
+        .footer { margin-top: 20px; font-size: 9pt; color: #000000; border-top: 1px solid #000000; padding-top: 8px; text-align: center; }
     </style>
 </head>
 <body>
     <?php 
     $title = 'LAPORAN MONITORING KESEHATAN - SEMUA KATEGORI';
-    $subtitle = 'Periode: ' . date('F', mktime(0,0,0,$bulan,1)) . ' ' . $tahun;
+    $bulanMapId = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+    $bulanLabel = $bulanNama ?? ($bulanMapId[(int) $bulan] ?? $bulan);
+    $subtitle = 'Periode: ' . $bulanLabel . ' ' . $tahun;
+    if (! empty($search)) {
+        $subtitle .= ' | Pencarian: "' . $search . '"';
+    }
     echo view('admin/monitoring/export_header', compact('title', 'subtitle', 'adminPadukuhan', 'adminName', 'adminPhone'));
     ?>
     
@@ -164,7 +169,7 @@
     <?php endif; ?>
     
     <div class="footer">
-        <p>Dokumen ini dicetak secara otomatis dari Sistem Monitoring Kesehatan e-Asfarm.<br>
+        <p>Dokumen ini dicetak secara otomatis dari Sistem Monitoring Kesehatan E-Asfarm.<br>
         Untuk informasi lebih lanjut, hubungi admin yang tertera di atas.</p>
     </div>
 </body>

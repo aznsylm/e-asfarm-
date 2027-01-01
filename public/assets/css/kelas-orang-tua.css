@@ -1,0 +1,251 @@
+/* Kelas Orang Tua — Dashboard Peserta (Mazer Bootstrap 5.3, Mobile-First 360px+) */
+:root {
+    --kot-navy: #13253A;
+    --kot-blue: #0E7AE6;
+    --kot-blue-dark: #0A63BD;
+    --kot-blue-soft: #EAF3FE;
+    --kot-border: #E2E8F0;
+    --kot-surface-soft: #F8FAFC;
+    --kot-muted: #64748B;
+}
+
+.kot-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--kot-blue-soft);
+    color: var(--kot-blue);
+    font-weight: 700;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kot-week-card {
+    border: 1px solid var(--kot-border);
+    border-radius: 0.65rem;
+    padding: 1rem;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.2s ease;
+}
+
+.kot-week-card.is-active {
+    border-left: 4px solid var(--kot-blue);
+}
+
+.kot-week-card.is-done {
+    border-left: 4px solid #16A34A;
+    background: #F8FCF9;
+}
+
+.kot-week-card.is-locked {
+    background: var(--kot-surface-soft);
+    opacity: 0.82;
+}
+
+.kot-materi-list li {
+    margin-bottom: 0.35rem;
+    line-height: 1.5;
+}
+
+/* Panduan Cek BPOM — Solid Flat Standar Mazer (Zero Gradient) */
+.kot-bpom-card {
+    background: #FFFFFF;
+    border: 1px solid var(--kot-border);
+    border-left: 4px solid var(--kot-blue);
+    color: var(--kot-navy);
+}
+
+.kot-klik-tile {
+    background: var(--kot-surface-soft);
+    border: 1px solid var(--kot-border);
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.7rem;
+    line-height: 1.3;
+    height: 100%;
+}
+
+.kot-klik-tile strong {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--kot-navy);
+}
+
+.kot-klik-tile small {
+    font-size: 0.75rem;
+    color: var(--kot-muted);
+}
+
+.kot-bpom-code-box {
+    background: var(--kot-surface-soft);
+    border: 1px solid var(--kot-border);
+    border-radius: 0.55rem;
+    padding: 0.85rem;
+}
+
+/* Sub-Tab Segmented 2 Panel untuk Pantau Anak & Obat */
+.kot-subtabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 0.35rem;
+    background: #EEF2F7;
+    border-radius: 0.65rem;
+    border: 1px solid var(--kot-border);
+}
+
+.kot-subtabs .nav-link {
+    border: 0;
+    border-radius: 0.48rem;
+    background: transparent;
+    color: var(--kot-muted);
+    font-weight: 600;
+    font-size: 0.88rem;
+    min-height: 42px;
+    padding: 0.45rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.kot-subtabs .nav-link.active {
+    background: #FFFFFF;
+    color: var(--kot-blue);
+    box-shadow: 0 1px 4px rgba(19, 37, 58, 0.08);
+    font-weight: 700;
+}
+
+/* Strip Identitas Anak Ringkas (Rekap Kuis & Pantau Anak) */
+.kot-child-strip {
+    background: #FFFFFF;
+    border: 1px solid var(--kot-border);
+    border-radius: 0.65rem;
+    padding: 0.7rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.kot-materi-box {
+    border: 1px solid var(--kot-border);
+    border-radius: 0.55rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #FFFFFF;
+}
+
+.kot-materi-box.is-done {
+    border-color: #16A34A;
+    background: #F8FFF9;
+}
+
+.kot-artikel-body {
+    padding: 0.9rem;
+    background: #F9FBFD;
+    border: 1px solid var(--kot-border);
+    border-radius: 0.45rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.kot-artikel-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.35rem;
+}
+
+.kot-artikel-body table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+}
+
+.kot-quiz-card {
+    border: 1px solid var(--kot-border);
+    border-radius: 0.55rem;
+    padding: 1rem;
+    margin-bottom: 0.9rem;
+    background: #FFFFFF;
+}
+
+/* Checkbox & Radio Touch-Friendly (Bootstrap 5, jarak rapi, min 44px) */
+.kot-choice-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0;
+    border: 1px solid var(--kot-border);
+    border-radius: 0.45rem;
+    background: #FFFFFF;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kot-choice-item:has(input:checked) {
+    border-color: rgba(14, 122, 230, 0.45);
+    background: var(--kot-blue-soft);
+}
+
+.kot-choice-item .form-check-input {
+    margin: 0.2rem 0 0 0;
+    float: none;
+    flex-shrink: 0;
+    width: 1.05rem;
+    height: 1.05rem;
+    cursor: pointer;
+}
+
+.kot-choice-item .form-check-label {
+    flex: 1;
+    cursor: pointer;
+    line-height: 1.4;
+    font-size: 0.88rem;
+    color: var(--kot-navy);
+}
+
+/* Mobile-First Refinements (<= 767.98px) */
+@media (max-width: 767.98px) {
+    .kot-page-wrap input.form-control,
+    .kot-page-wrap select.form-select,
+    .kot-page-wrap textarea.form-control,
+    #modalBelajar input.form-control,
+    #modalBelajar select.form-select,
+    #modalBelajar textarea.form-control {
+        font-size: 16px;
+        min-height: 44px;
+    }
+
+    .kot-page-wrap .btn,
+    #modalBelajar .btn {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .kot-materi-box {
+        padding: 0.85rem;
+    }
+
+    #modalBelajar .modal-dialog {
+        margin: 0.35rem;
+        max-width: calc(100% - 0.7rem);
+    }
+
+    #modalBelajar .modal-body {
+        padding: 0.85rem;
+    }
+}

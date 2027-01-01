@@ -115,4 +115,15 @@ class Toolbar extends BaseConfig
     public array $watchedExtensions = [
         'php', 'css', 'js', 'html', 'svg', 'json', 'env',
     ];
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Nonaktifkan Shield Auth Collector yang auto-register via composer agar tidak memanggil Shield/Settings
+        $this->collectors = array_values(array_filter(
+            $this->collectors,
+            static fn (string $collector): bool => $collector !== 'CodeIgniter\Shield\Collectors\Auth'
+        ));
+    }
 }

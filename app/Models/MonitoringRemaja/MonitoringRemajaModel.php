@@ -28,7 +28,7 @@ class MonitoringRemajaModel extends Model
             ->where('monitoring_remaja.status', 'active')
             ->where('monitoring_remaja.category', 'remaja');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $this->where('users.padukuhan_id', $padukuhanId);
         }
         
@@ -43,7 +43,7 @@ class MonitoringRemajaModel extends Model
             ->where('monitoring_remaja.status', 'active')
             ->where('monitoring_remaja.category', 'remaja');
         
-        if ($padukuhanId) {
+        if ($padukuhanId !== null) {
             $this->where('users.padukuhan_id', $padukuhanId);
         }
         

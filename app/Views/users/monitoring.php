@@ -3,7 +3,7 @@
 
 <?php if (!$hasMonitoring): ?>
 <div class="alert alert-warning">
-    <h5><i class="fas fa-exclamation-triangle"></i> Belum Ada Data Monitoring</h5>
+    <h5><i class="bi bi-exclamation-triangle"></i> Belum Ada Data Monitoring</h5>
     <p class="mb-0">Data monitoring kesehatan Anda belum diinput oleh tenaga kesehatan. Silakan hubungi bidan atau petugas kesehatan di padukuhan Anda.</p>
 </div>
 <?php else: ?>
@@ -12,11 +12,11 @@
     <div class="col-md-12">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-user-nurse"></i> Data Identitas Ibu Hamil & Menyusui</h3>
+                <h3 class="card-title"><i class="bi bi-person-badge"></i> Data Identitas Ibu Hamil & Menyusui</h3>
                 <div class="card-tools">
                     <div class="btn-group">
-                        <button type="button" class="btn btn-sm btn-danger" onclick="window.location.href='<?= base_url('pengguna/monitoring/export-pdf/' . $monitoring['id']) ?>'"><i class="fas fa-file-pdf"></i> PDF</button>
-                        <button type="button" class="btn btn-sm btn-success" onclick="window.location.href='<?= base_url('pengguna/monitoring/export-excel/' . $monitoring['id']) ?>'"><i class="fas fa-file-excel"></i> Excel</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="window.location.href='<?= base_url('pengguna/monitoring/export-pdf/' . $monitoring['id']) ?>'"><i class="bi bi-file-earmark-pdf"></i> PDF</button>
+                        <button type="button" class="btn btn-sm btn-success" onclick="window.location.href='<?= base_url('pengguna/monitoring/export-excel/' . $monitoring['id']) ?>'"><i class="bi bi-file-earmark-excel"></i> Excel</button>
                     </div>
                 </div>
             </div>
@@ -51,7 +51,7 @@
                 <h3><?= esc($identitas['usia_kehamilan'] ?? '-') ?></h3>
                 <p>Usia Kehamilan (minggu)</p>
             </div>
-            <div class="icon"><i class="fas fa-baby"></i></div>
+            <div class="icon"><i class="bi bi-emoji-smile"></i></div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6 col-12 mb-3">
@@ -60,7 +60,7 @@
                 <h3><?= esc($kunjunganTerakhir['antropometri']['berat_badan'] ?? '-') ?></h3>
                 <p>Berat Badan (kg)</p>
             </div>
-            <div class="icon"><i class="fas fa-weight"></i></div>
+            <div class="icon"><i class="bi bi-speedometer2"></i></div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6 col-12 mb-3">
@@ -69,7 +69,7 @@
                 <h3><?= esc($kunjunganTerakhir['antropometri']['tekanan_darah'] ?? '-') ?></h3>
                 <p>Tekanan Darah (mmHg)</p>
             </div>
-            <div class="icon"><i class="fas fa-heartbeat"></i></div>
+            <div class="icon"><i class="bi bi-heart-pulse"></i></div>
         </div>
     </div>
     <div class="col-lg-3 col-md-6 col-12 mb-3">
@@ -78,7 +78,7 @@
                 <h3><?= esc($kunjunganTerakhir['antropometri']['lila'] ?? '-') ?></h3>
                 <p>LILA (cm)</p>
             </div>
-            <div class="icon"><i class="fas fa-ruler"></i></div>
+            <div class="icon"><i class="bi bi-rulers"></i></div>
         </div>
     </div>
 </div>
@@ -86,8 +86,8 @@
 <div class="row">
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
-                <h3 class="card-title"><i class="fas fa-calendar-check"></i> Rencana Persalinan</h3>
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
+                <h3 class="card-title"><i class="bi bi-calendar-check"></i> Rencana Persalinan</h3>
             </div>
             <div class="card-body">
                 <table class="table table-sm table-borderless">
@@ -99,8 +99,8 @@
     </div>
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
-                <h3 class="card-title"><i class="fas fa-notes-medical"></i> Riwayat Penyakit</h3>
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
+                <h3 class="card-title"><i class="bi bi-clipboard2-pulse"></i> Riwayat Penyakit</h3>
             </div>
             <div class="card-body">
                 <?php if ($riwayatPenyakit && !empty($riwayatPenyakit['riwayat_penyakit_array'])): ?>
@@ -110,7 +110,7 @@
                         <?php endforeach; ?>
                     </ul>
                 <?php else: ?>
-                    <p class="text-success mb-0"><i class="fas fa-check-circle"></i> Tidak ada riwayat penyakit</p>
+                    <p class="text-success mb-0"><i class="bi bi-check-circle-fill"></i> Tidak ada riwayat penyakit</p>
                 <?php endif; ?>
             </div>
         </div>
@@ -118,8 +118,8 @@
 </div>
 
 <div class="card">
-    <div class="card-header" style="background:#047d78;color:#fff;">
-        <h3 class="card-title"><i class="fas fa-chart-line"></i> Pemeriksaan Terakhir</h3>
+    <div class="card-header" style="background:#0E7AE6;color:#fff;">
+        <h3 class="card-title"><i class="bi bi-graph-up"></i> Pemeriksaan Terakhir</h3>
         <div class="card-tools">
             <span class="badge badge-light"><?= $kunjunganTerakhir ? date('d M Y', strtotime($kunjunganTerakhir['kunjungan']['tanggal_kunjungan'])) : '-' ?></span>
         </div>
@@ -129,7 +129,7 @@
         <div class="row">
             <div class="col-lg-3 col-md-6 col-12 mb-3">
                 <div class="info-box">
-                    <span class="info-box-icon bg-info"><i class="fas fa-heartbeat"></i></span>
+                    <span class="info-box-icon bg-info"><i class="bi bi-heart-pulse"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Tekanan Darah</span>
                         <span class="info-box-number"><?= esc($kunjunganTerakhir['antropometri']['tekanan_darah'] ?? '-') ?></span>
@@ -138,7 +138,7 @@
             </div>
             <div class="col-lg-3 col-md-6 col-12 mb-3">
                 <div class="info-box">
-                    <span class="info-box-icon bg-success"><i class="fas fa-weight"></i></span>
+                    <span class="info-box-icon bg-success"><i class="bi bi-speedometer2"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Berat Badan</span>
                         <span class="info-box-number"><?= esc($kunjunganTerakhir['antropometri']['berat_badan'] ?? '-') ?> kg</span>
@@ -147,7 +147,7 @@
             </div>
             <div class="col-lg-3 col-md-6 col-12 mb-3">
                 <div class="info-box">
-                    <span class="info-box-icon bg-warning"><i class="fas fa-ruler-vertical"></i></span>
+                    <span class="info-box-icon bg-warning"><i class="bi bi-rulers"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">Tinggi Badan</span>
                         <span class="info-box-number"><?= esc($kunjunganTerakhir['antropometri']['tinggi_badan'] ?? '-') ?> cm</span>
@@ -156,7 +156,7 @@
             </div>
             <div class="col-lg-3 col-md-6 col-12 mb-3">
                 <div class="info-box">
-                    <span class="info-box-icon bg-danger"><i class="fas fa-ruler"></i></span>
+                    <span class="info-box-icon bg-danger"><i class="bi bi-rulers"></i></span>
                     <div class="info-box-content">
                         <span class="info-box-text">LILA</span>
                         <span class="info-box-number"><?= esc($kunjunganTerakhir['antropometri']['lila'] ?? '-') ?> cm</span>
@@ -173,8 +173,8 @@
 <div class="row">
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
-                <h3 class="card-title"><i class="fas fa-exclamation-circle"></i> Keluhan Terakhir</h3>
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
+                <h3 class="card-title"><i class="bi bi-exclamation-circle"></i> Keluhan Terakhir</h3>
             </div>
             <div class="card-body">
                 <?php if ($kunjunganTerakhir && !empty($kunjunganTerakhir['keluhan']['keluhan_array'])): ?>
@@ -184,15 +184,15 @@
                         <?php endforeach; ?>
                     </ul>
                 <?php else: ?>
-                    <p class="text-success mb-0"><i class="fas fa-check-circle"></i> Tidak ada keluhan</p>
+                    <p class="text-success mb-0"><i class="bi bi-check-circle-fill"></i> Tidak ada keluhan</p>
                 <?php endif; ?>
             </div>
         </div>
     </div>
     <div class="col-lg-6 col-12 mb-3">
         <div class="card">
-            <div class="card-header" style="background:#047d78;color:#fff;">
-                <h3 class="card-title"><i class="fas fa-pills"></i> Suplementasi Terakhir</h3>
+            <div class="card-header" style="background:#0E7AE6;color:#fff;">
+                <h3 class="card-title"><i class="bi bi-capsule"></i> Suplementasi Terakhir</h3>
             </div>
             <div class="card-body">
                 <?php if ($kunjunganTerakhir && $kunjunganTerakhir['suplementasi']): ?>
@@ -219,8 +219,8 @@
 
 
 <div class="card">
-    <div class="card-header" style="background:#047d78;color:#fff;">
-        <h3 class="card-title"><i class="fas fa-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
+    <div class="card-header" style="background:#0E7AE6;color:#fff;">
+        <h3 class="card-title"><i class="bi bi-clock-history"></i> Riwayat Kunjungan (<?= $totalKunjungan ?> Kunjungan)</h3>
     </div>
     <div class="card-body">
         <?php if (!empty($allKunjungan)): ?>
@@ -228,18 +228,18 @@
                 <?php foreach ($allKunjungan as $index => $kunjungan): ?>
                 <div class="accordion-item mb-3 border rounded">
                     <h2 class="accordion-header" id="heading<?= $index ?>">
-                        <button class="btn btn-link btn-block text-left" type="button" data-toggle="collapse" data-target="#collapse<?= $index ?>">
+                        <button class="btn btn-link btn-block text-left" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<?= $index ?>">
                             <strong>Kunjungan Ke-<?= $kunjungan['kunjungan']['kunjungan_ke'] ?></strong> - <?= date('d M Y', strtotime($kunjungan['kunjungan']['tanggal_kunjungan'])) ?>
                             <?php if ($index === 0): ?><span class="badge badge-success">Terbaru</span><?php endif; ?>
                         </button>
                     </h2>
-                    <div id="collapse<?= $index ?>" class="collapse <?= $index === 0 ? 'show' : '' ?>" data-parent="#accordionKunjungan">
+                    <div id="collapse<?= $index ?>" class="collapse <?= $index === 0 ? 'show' : '' ?>" data-bs-parent="#accordionKunjungan">
                         <div class="accordion-body">
                             <div class="row">
                                 <div class="col-lg-6 col-12 mb-3">
                                     <div class="card">
                                         <div class="card-header">
-                                            <h3 class="card-title"><i class="fas fa-ruler"></i> Antropometri</h3>
+                                            <h3 class="card-title"><i class="bi bi-rulers"></i> Antropometri</h3>
                                         </div>
                                         <div class="card-body">
                                             <?php if ($kunjungan['antropometri']): ?>
@@ -278,17 +278,17 @@
                                 <div class="col-md-6">
                                     <div class="card">
                                         <div class="card-header">
-                                            <h3 class="card-title"><i class="fas fa-exclamation-circle"></i> Keluhan</h3>
+                                            <h3 class="card-title"><i class="bi bi-exclamation-circle"></i> Keluhan</h3>
                                         </div>
                                         <div class="card-body">
                                             <?php if ($kunjungan['keluhan'] && !empty($kunjungan['keluhan']['keluhan_array'])): ?>
                                                 <ul class="list-unstyled mb-0">
                                                     <?php foreach ($kunjungan['keluhan']['keluhan_array'] as $keluhan): ?>
-                                                        <li><i class="fas fa-circle text-warning" style="font-size:8px;"></i> <?= esc($keluhan) ?></li>
+                                                        <li><i class="bi bi-circle-fill text-warning" style="font-size:8px;"></i> <?= esc($keluhan) ?></li>
                                                     <?php endforeach; ?>
                                                 </ul>
                                             <?php else: ?>
-                                                <p class="text-success mb-0"><i class="fas fa-check-circle"></i> Tidak ada keluhan</p>
+                                                <p class="text-success mb-0"><i class="bi bi-check-circle-fill"></i> Tidak ada keluhan</p>
                                             <?php endif; ?>
                                         </div>
                                     </div>
@@ -297,7 +297,7 @@
                                 <div class="col-md-6">
                                     <div class="card">
                                         <div class="card-header">
-                                            <h3 class="card-title"><i class="fas fa-pills"></i> Suplementasi</h3>
+                                            <h3 class="card-title"><i class="bi bi-capsule"></i> Suplementasi</h3>
                                         </div>
                                         <div class="card-body">
                                             <?php if ($kunjungan['suplementasi']): ?>
@@ -328,7 +328,7 @@
                                                         <td><strong>Efek Samping</strong></td>
                                                         <td>: 
                                                             <?php if (!empty($kunjungan['suplementasi']['efek_samping_array'])): ?>
-                                                                <?= implode(', ', $kunjungan['suplementasi']['efek_samping_array']) ?>
+                                                                <?= esc(implode(', ', $kunjungan['suplementasi']['efek_samping_array'])) ?>
                                                             <?php else: ?>
                                                                 <span class="text-success">Tidak ada</span>
                                                             <?php endif; ?>
@@ -345,7 +345,7 @@
                                 <div class="col-md-6">
                                     <div class="card">
                                         <div class="card-header">
-                                            <h3 class="card-title"><i class="fas fa-leaf"></i> Etnomedisin</h3>
+                                            <h3 class="card-title"><i class="bi bi-flower1"></i> Etnomedisin</h3>
                                         </div>
                                         <div class="card-body">
                                             <?php if ($kunjungan['etnomedisin']): ?>
@@ -359,7 +359,7 @@
                                                             <td><strong>Jenis Obat</strong></td>
                                                             <td>: 
                                                                 <?php if (!empty($kunjungan['etnomedisin']['jenis_obat_array'])): ?>
-                                                                    <?= implode(', ', $kunjungan['etnomedisin']['jenis_obat_array']) ?>
+                                                                    <?= esc(implode(', ', $kunjungan['etnomedisin']['jenis_obat_array'])) ?>
                                                                 <?php else: ?>
                                                                     -
                                                                 <?php endif; ?>
@@ -369,7 +369,7 @@
                                                             <td><strong>Tujuan</strong></td>
                                                             <td>: 
                                                                 <?php if (!empty($kunjungan['etnomedisin']['tujuan_penggunaan_array'])): ?>
-                                                                    <?= implode(', ', $kunjungan['etnomedisin']['tujuan_penggunaan_array']) ?>
+                                                                    <?= esc(implode(', ', $kunjungan['etnomedisin']['tujuan_penggunaan_array'])) ?>
                                                                 <?php else: ?>
                                                                     -
                                                                 <?php endif; ?>
@@ -387,7 +387,7 @@
                                                         </tr>
                                                     </table>
                                                 <?php else: ?>
-                                                    <p class="text-muted mb-0"><i class="fas fa-times-circle"></i> Tidak menggunakan obat tradisional</p>
+                                                    <p class="text-muted mb-0"><i class="bi bi-x-circle-fill"></i> Tidak menggunakan obat tradisional</p>
                                                 <?php endif; ?>
                                             <?php else: ?>
                                                 <p class="text-muted mb-0">Data tidak tersedia</p>
@@ -410,7 +410,7 @@
 <div class="row">
     <div class="col-md-12">
         <div class="alert alert-info">
-            <h5><i class="fas fa-info-circle"></i> Catatan Penting</h5>
+            <h5><i class="bi bi-info-circle"></i> Catatan Penting</h5>
             <ul class="mb-0">
                 <li>Pemeriksaan rutin setiap bulan sangat dianjurkan</li>
                 <li>Konsumsi suplemen sesuai anjuran tenaga kesehatan</li>

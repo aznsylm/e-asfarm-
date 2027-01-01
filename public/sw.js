@@ -1,147 +1,89 @@
-const CACHE_NAME = 'e-asfarm-v3';
-const BASE_URL = self.location.origin;
+const CACHE_NAME = 'e-asfarm-v14';
+const OFFLINE_URL = '/offline.html';
 
-// Halaman dan assets yang akan di-cache
-const urlsToCache = [
-  '/',
-  '/home',
-  '/assets/css/style.css',
-  '/assets/js/main.js',
-  '/assets/images/logos/E-Asfarm-Logo.png',
-  '/assets/images/logos/icon-192x192.png',
-  '/assets/images/logos/icon-512x512.png',
-  // Swiper.js untuk slider banner (offline support)
-  'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js',
-  'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css'
+const PRECACHE_ASSETS = [
+  OFFLINE_URL,
+  '/favicon.svg',
+  '/manifest.json',
+  '/assets/images/icons/icon-192x192.png'
 ];
 
-// Install Service Worker
-self.addEventListener('install', event => {
-  console.log('[SW] Installing...');
+// Install: pre-cache minimal app shell (offline page & brand icons)
+self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => {
-        console.log('[SW] Caching app shell');
-        return cache.addAll(urlsToCache);
-      })
-      .catch(err => console.log('[SW] Cache failed:', err))
+      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// Activate Service Worker
-self.addEventListener('activate', event => {
-  console.log('[SW] Activating...');
+// Activate: remove obsolete cache versions automatically
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('[SW] Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
   );
-  return self.clients.claim();
 });
 
-// Fetch Strategy: Cache First, then Network
-self.addEventListener('fetch', event => {
+// Fetch strategy (Session & CSRF Safe for CodeIgniter 4)
+self.addEventListener('fetch', (event) => {
   const { request } = event;
-  const url = new URL(request.url);
-  
-  // Skip non-GET requests
+
+  // 1. Never intercept non-GET (POST/PUT/DELETE) — protects CSRF & form mutations
   if (request.method !== 'GET') return;
-  
-  // Skip admin pages and API calls
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // 2. Never intercept auth callbacks, logout, API JSON, exports, or uploaded user media
   if (
-    url.pathname.startsWith('/admin') ||
+    url.pathname.startsWith('/logout') ||
+    url.pathname.startsWith('/auth') ||
     url.pathname.startsWith('/api') ||
-    url.pathname.includes('/auth/')
+    url.pathname.startsWith('/uploads') ||
+    url.pathname.includes('/ekspor') ||
+    url.pathname.includes('/export-') ||
+    url.pathname.includes('/sertifikat/unduh')
   ) {
     return;
   }
-  
-  // Cache CDN resources (Swiper.js)
-  if (request.url.includes('cdn.jsdelivr.net/npm/swiper')) {
+
+  // 3. HTML navigation (including /pengguna/*, /admin/*, /login, public):
+  //    STRICT Network-Only with friendly /offline.html fallback.
+  //    NEVER caches authenticated HTML or CSRF tokens!
+  if (request.mode === 'navigate' || (request.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      caches.match(request).then(response => {
-        if (response) {
-          console.log('[SW] Serving CDN from cache:', request.url);
-          return response;
-        }
-        return fetch(request).then(response => {
-          if (response && response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(request, responseClone);
-            });
-          }
-          return response;
-        });
-      })
+      fetch(request).catch(() => caches.match(OFFLINE_URL))
     );
     return;
   }
-  
-  // Skip other external resources
-  if (url.origin !== BASE_URL) {
+
+  // 4. Never cache dynamic JSON/AJAX under /admin or /pengguna
+  if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/pengguna') || url.pathname.startsWith('/login')) {
     return;
   }
-  
-  // Cache strategy for static assets (CSS, JS, Images)
-  if (
-    request.url.includes('/assets/css/') ||
-    request.url.includes('/assets/js/') ||
-    request.url.includes('/assets/images/') ||
-    request.url.includes('/assets/fonts/') ||
-    request.url.match(/\.(css|js|png|jpg|jpeg|gif|svg|webp|woff|woff2|ttf)$/)
-  ) {
+
+  // 5. Same-origin static UI assets: Stale-While-Revalidate
+  if (/\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname)) {
     event.respondWith(
-      caches.match(request).then(response => {
-        if (response) {
-          console.log('[SW] Serving from cache:', request.url);
-          return response;
-        }
-        return fetch(request).then(response => {
-          // Cache the fetched resource
-          if (response && response.status === 200) {
-            const responseClone = response.clone();
-            caches.open(CACHE_NAME).then(cache => {
-              cache.put(request, responseClone);
-            });
-          }
-          return response;
-        });
+      caches.match(request).then((cached) => {
+        const networkFetch = fetch(request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
       })
     );
-    return;
   }
-  
-  // Cache strategy for home page
-  if (url.pathname === '/' || url.pathname === '/home') {
-    event.respondWith(
-      caches.match(request).then(response => {
-        return response || fetch(request).then(fetchResponse => {
-          return caches.open(CACHE_NAME).then(cache => {
-            cache.put(request, fetchResponse.clone());
-            return fetchResponse;
-          });
-        }).catch(() => {
-          // Offline fallback
-          return caches.match('/');
-        });
-      })
-    );
-    return;
-  }
-  
-  // Network first for other pages
-  event.respondWith(
-    fetch(request).catch(() => {
-      return caches.match(request);
-    })
-  );
 });

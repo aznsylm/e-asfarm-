@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Base Typography, Layout Rhythm, Accessibility & CKEditor Prose
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto !important;
+}
+
+body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  color: var(--default-color);
+  background-color: var(--background-color);
+  font-family: var(--default-font);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--heading-color);
+  font-family: var(--heading-font);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* Sections */
+.section {
+  color: var(--default-color);
+  background-color: var(--background-color);
+  padding: 80px 0;
+  scroll-margin-top: 84px;
+  overflow: clip;
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 56px 0;
+  }
+}
+
+/* Enamel Section Title */
+.section-title {
+  margin-bottom: 44px;
+}
+
+.section-title.text-center {
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section-title .kicker-label {
+  display: inline-block;
+  font-family: var(--nav-font);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+  margin-bottom: 10px;
+}
+
+.section-title h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  margin-bottom: 12px;
+}
+
+.section-title p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--default-color);
+}
+
+/* Page Header (Sub-pages) */
+.page-title {
+  background-color: var(--soft-bg);
+  border-bottom: 1px solid var(--border-color);
+  padding: 48px 0 32px;
+}
+
+.page-title .subtitle {
+  display: inline-block;
+  font-family: var(--nav-font);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-color);
+  margin-bottom: 10px;
+}
+
+.page-title h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin-bottom: 12px;
+}
+
+.page-title p {
+  max-width: 640px;
+  margin-bottom: 20px;
+  color: var(--default-color);
+}
+
+.page-title .breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 14px;
+}
+
+.page-title .breadcrumbs li:not(:last-child)::after {
+  content: "/";
+  margin-left: 8px;
+  color: rgba(79, 70, 80, 0.45);
+}
+
+.page-title .breadcrumbs li.current {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+/* CKEditor Article Prose (Mobile-safe) */
+.article-prose {
+  font-size: 16.5px;
+  line-height: 1.8;
+  color: var(--default-color);
+  word-wrap: break-word;
+}
+
+.article-prose h2,
+.article-prose h3,
+.article-prose h4 {
+  margin-top: 1.8em;
+  margin-bottom: 0.6em;
+}
+
+.article-prose p {
+  margin-bottom: 1.15em;
+}
+
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.4em;
+  margin-bottom: 1.2em;
+}
+
+.article-prose li {
+  margin-bottom: 0.4em;
+}
+
+.article-prose img {
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 14px;
+  margin: 16px 0;
+  display: block;
+}
+
+.article-prose blockquote {
+  border-left: 3px solid var(--accent-color);
+  background: var(--accent-soft);
+  padding: 16px 20px;
+  border-radius: 0 12px 12px 0;
+  margin: 20px 0;
+  color: var(--heading-color);
+}
+
+.article-prose table {
+  width: 100%;
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+.article-prose pre {
+  background: var(--dark-bg);
+  color: var(--background-color);
+  padding: 16px;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+/* Native Cross-Document View Transitions (0 KB JS) */
+@view-transition {
+  navigation: auto;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

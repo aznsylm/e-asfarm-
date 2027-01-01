@@ -1,0 +1,71 @@
+/* ==========================================================================
+   E-Asfarm Public Design Tokens — Warm Porcelain + Bright Cerulean Blue
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --default-font: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --heading-font: "Red Hat Display", system-ui, sans-serif;
+  --nav-font: "Red Hat Display", system-ui, sans-serif;
+
+  /* Core Palette (Warm Porcelain Canvas + Crisp Cerulean Action + Terracotta Warmth) */
+  --background-color: #faf9f6;
+  --soft-bg: #f2efe9;
+  --surface-color: #ffffff;
+  --default-color: #4a4642;
+  --heading-color: #1c1917;
+  --muted-color: #6b655e;
+
+  --accent-color: #0e7ae6;
+  --accent-hover: #0a62bc;
+  --accent-soft: #e8f2fc;
+  --contrast-color: #ffffff;
+
+  --warm-accent: #d95d39;
+  --warm-soft: #fdf0eb;
+  --warm-ink: #7c2d12;
+
+  /* Deep Editorial Band (Footer, Announcement, Primary Anchor) */
+  --dark-bg: #13253a;
+  --dark-surface: #1b3350;
+  --dark-ink: #dce6f2;
+  --dark-accent: #7cc0ff;
+  --dark-border: rgba(255, 255, 255, 0.14);
+
+  /* Hairlines & Borders */
+  --border-color: rgba(28, 25, 23, 0.11);
+  --border-strong: rgba(28, 25, 23, 0.22);
+
+  /* WhatsApp Brand */
+  --wa-green: #1d7a4c;
+  --wa-green-hover: #16603b;
+
+  /* Navigation */
+  --nav-color: #4a4642;
+  --nav-hover-color: #0e7ae6;
+  --nav-mobile-background-color: #faf9f6;
+
+  /* Geometry & Restrained Elevation */
+  --radius-button: 10px;
+  --radius-pill: 999px;
+  --radius-input: 10px;
+  --radius-card: 16px;
+  --radius-image: 16px;
+  --shadow-card: 0 10px 28px rgba(28, 25, 23, 0.06);
+  --shadow-soft: 0 4px 14px rgba(28, 25, 23, 0.04);
+}
+
+.light-background {
+  --background-color: var(--soft-bg);
+  --surface-color: #ffffff;
+}
+
+.dark-background {
+  --background-color: var(--dark-bg);
+  --default-color: var(--dark-ink);
+  --heading-color: #ffffff;
+  --accent-color: var(--dark-accent);
+  --surface-color: var(--dark-surface);
+  --contrast-color: var(--dark-bg);
+  --border-color: var(--dark-border);
+}

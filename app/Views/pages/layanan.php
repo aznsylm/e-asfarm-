@@ -1,169 +1,154 @@
 <?= $this->extend('layouts/app') ?>
+
 <?= $this->section('title') ?>Layanan<?= $this->endSection() ?>
+
 <?= $this->section('content') ?>
 
-<style>
-    .layanan-link {
-        text-decoration: none;
-        display: block;
-        height: 100%;
-    }
-    
-    .layanan-card {
-        border: none;
-        border-radius: 20px;
-        overflow: hidden;
-        transition: all 0.3s ease;
-        background: white;
-        box-shadow: 0 5px 20px rgba(4, 125, 120, 0.1);
-        height: 100%;
-    }
-    
-    .layanan-card:hover {
-        transform: translateY(-10px);
-        box-shadow: 0 15px 40px rgba(4, 125, 120, 0.2);
-    }
-    
-    .layanan-icon {
-        width: 80px;
-        height: 80px;
-        background: linear-gradient(135deg, #047d78 0%, #06a39e 100%);
-        border-radius: 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2.5rem;
-        color: white;
-        margin: 0 auto 20px;
-    }
-    
-    .btn-layanan {
-        background: #047d78;
-        color: white;
-        padding: 12px 35px;
-        border-radius: 50px;
-        border: none;
-        font-weight: 600;
-        transition: all 0.3s;
-    }
-    
-    .btn-layanan:hover {
-        background: #035d59;
-        transform: scale(1.05);
-        color: white;
-    }
-    
-    .faq-item {
-        background: white;
-        border-radius: 10px;
-        padding: 20px;
-        margin-bottom: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    }
-    @media (max-width: 991px) {
-        .row.g-4 > div[style*="width: 20%"] {
-            width: 50% !important;
-        }
-    }
-</style>
+<?= view('layouts/partials/page_header', [
+  'headerVariant' => 'split-action',
+  'headerIcon'    => 'bi-heart-pulse',
+  'pageKicker'    => 'Rincian Program',
+  'pageHeading'   => 'Parameter Monitoring & Layanan Warga',
+  'pageDesc'      => 'Detail catatan kesehatan yang dipantau kader di padukuhan serta fasilitas yang dapat diakses warga secara mandiri.',
+  'headerChips'   => ['Ibu Hamil', 'Balita & Anak', 'Remaja'],
+  'headerAction'  => ['label' => 'Masuk Akun', 'url' => base_url('login'), 'icon' => 'bi-box-arrow-in-right'],
+  'breadcrumbs'   => [['label' => 'Layanan']]
+]) ?>
 
-<!-- Layanan Overview -->
-<section class="py-4">
-    <div class="container-fluid">
-        <div class="row mb-4">
-            <div class="col-12 text-center">
-                <h3 class="fw-bold text-teal">Layanan E-Asfarm</h3>
-            </div>
+<!-- Rincian Parameter Monitoring per Sasaran (Berbeda dari Beranda!) -->
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <span class="kicker-label">Pencatatan Kader</span>
+        <h2 class="h3 mb-3">Apa saja yang dipantau di E-Asfarm?</h2>
+        <p class="text-muted">
+          Setiap kunjungan dicatat oleh kader padukuhan dan otomatis tersusun menjadi riwayat kesehatan yang dapat diunduh dalam format PDF atau Excel.
+        </p>
+        <a href="<?= base_url('login') ?>" class="btn-enamel btn-enamel-sm mt-2">Masuk untuk Cek Riwayat</a>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="table-responsive">
+          <table class="table align-middle" style="border-color: var(--border-color);">
+            <thead>
+              <tr class="small text-uppercase text-muted">
+                <th scope="col" class="py-3">Sasaran</th>
+                <th scope="col" class="py-3">Parameter Pemeriksaan</th>
+                <th scope="col" class="py-3">Output Warga</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="py-3 fw-bold">Ibu Hamil</td>
+                <td class="py-3 small text-muted">Identitas &amp; HPL, riwayat penyakit, skrining persalinan, antropometri (TD, BB, TB, LILA), keluhan, suplementasi TTD, dan catatan etnomedisin.</td>
+                <td class="py-3 small">Riwayat kunjungan &amp; ekspor PDF/Excel</td>
+              </tr>
+              <tr>
+                <td class="py-3 fw-bold">Balita &amp; Anak</td>
+                <td class="py-3 small text-muted">Antropometri (BB, TB, lingkar kepala), status gizi, Vitamin A &amp; obat cacing, riwayat imunisasi, skrining tumbuh kembang KPSP, keluhan, dan swamedikasi.</td>
+                <td class="py-3 small">Grafik kunjungan &amp; ekspor PDF/Excel</td>
+              </tr>
+              <tr>
+                <td class="py-3 fw-bold">Remaja</td>
+                <td class="py-3 small text-muted">Antropometri (BB, TB, TD, lingkar perut), gejala anemia, kesehatan menstruasi, konsumsi TTD, kebiasaan sarapan, risiko PTM, dan swamedikasi.</td>
+                <td class="py-3 small">Catatan berkala &amp; ekspor PDF/Excel</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="row g-4">
-            <div class="col-6 col-md-4" style="flex: 0 0 auto; width: 20%;">
-                <a href="<?= base_url('tentang-kami#team'); ?>" class="layanan-link">
-                    <div class="layanan-card p-4 text-center">
-                        <div class="layanan-icon">
-                            <i class="fas fa-user-md"></i>
-                        </div>
-                        <h4 class="fw-bold mb-3" style="color: #047d78;">Konsultasi Pakar</h4>
-                        <p class="text-muted">Konsultasi langsung dengan farmasis, bidan, dan ahli gizi profesional</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-md-4" style="flex: 0 0 auto; width: 20%;">
-                <a href="<?= base_url($artikelLink); ?>" class="layanan-link">
-                    <div class="layanan-card p-4 text-center">
-                        <div class="layanan-icon">
-                            <i class="fas fa-newspaper"></i>
-                        </div>
-                        <h4 class="fw-bold mb-3" style="color: #047d78;">Artikel Kesehatan</h4>
-                        <p class="text-muted">Artikel terpercaya seputar kesehatan ibu dan anak</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-md-4" style="flex: 0 0 auto; width: 20%;">
-                <a href="<?= base_url($tanyaJawabLink); ?>" class="layanan-link">
-                    <div class="layanan-card p-4 text-center">
-                        <div class="layanan-icon">
-                            <i class="fas fa-comments"></i>
-                        </div>
-                        <h4 class="fw-bold mb-3" style="color: #047d78;">Tanya Jawab</h4>
-                        <p class="text-muted">Forum diskusi untuk berbagi pengalaman dan bertanya</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-md-4" style="flex: 0 0 auto; width: 20%;">
-                <a href="<?= base_url('poster'); ?>" class="layanan-link">
-                    <div class="layanan-card p-4 text-center">
-                        <div class="layanan-icon">
-                            <i class="fas fa-image"></i>
-                        </div>
-                        <h4 class="fw-bold mb-3" style="color: #047d78;">Poster Kesehatan</h4>
-                        <p class="text-muted">Materi edukasi visual yang mudah dipahami</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-6 col-md-4" style="flex: 0 0 auto; width: 20%;">
-                <a href="<?= base_url('modul'); ?>" class="layanan-link">
-                    <div class="layanan-card p-4 text-center">
-                        <div class="layanan-icon">
-                            <i class="fas fa-book"></i>
-                        </div>
-                        <h4 class="fw-bold mb-3" style="color: #047d78;">Modul Edukasi</h4>
-                        <p class="text-muted">Modul pembelajaran kesehatan lengkap dan terstruktur</p>
-                    </div>
-                </a>
-            </div>
-        </div>
+      </div>
     </div>
+  </div>
 </section>
 
-<!-- FAQ Section -->
-<section class="py-4">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12 text-center">
-                <h3 class="fw-bold text-teal">Pertanyaan Umum</h3>
+<!-- Alur Pendampingan (Ruled Editorial List) -->
+<section class="section light-background">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <span class="kicker-label">Cara Mengikuti</span>
+        <h2 class="h3 mb-3">Alur Pendampingan di Padukuhan</h2>
+        <p class="text-muted mb-0">Empat langkah sederhana dari pendataan awal hingga laporan kesehatan.</p>
+      </div>
+      <div class="col-lg-8">
+        <div class="ruled-list">
+          <div class="ruled-row">
+            <span class="ruled-num">01</span>
+            <div>
+              <h3>Pendataan oleh Kader</h3>
+              <p>Kader padukuhan mendaftarkan akun warga menggunakan nomor HP atau email aktif.</p>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-8 mx-auto">
-                <div class="faq-item">
-                    <h5 class="fw-bold mb-2" style="color: #047d78;">Apakah layanan E-Asfarm gratis?</h5>
-                    <p class="mb-0 text-muted" style="text-align: justify;">Ya, semua layanan E-Asfarm dapat diakses secara gratis oleh seluruh pengguna.</p>
-                </div>
-                <div class="faq-item">
-                    <h5 class="fw-bold mb-2" style="color: #047d78;">Berapa lama waktu respons konsultasi?</h5>
-                    <p class="mb-0 text-muted" style="text-align: justify;">Pakar kami akan merespons pertanyaan Anda dalam waktu maksimal 1x24 jam.</p>
-                </div>
-                <div class="faq-item">
-                    <h5 class="fw-bold mb-2" style="color: #047d78;">Apakah informasi saya aman?</h5>
-                    <p class="mb-0 text-muted" style="text-align: justify;">Ya, kami menjaga kerahasiaan data pribadi dan konsultasi Anda dengan sistem keamanan terbaik.</p>
-                </div>
-                <div class="faq-item">
-                    <h5 class="fw-bold mb-2" style="color: #047d78;">Siapa yang bisa menggunakan E-Asfarm?</h5>
-                    <p class="mb-0 text-muted" style="text-align: justify;">E-Asfarm dapat digunakan oleh siapa saja, terutama ibu hamil, ibu menyusui, dan keluarga yang peduli kesehatan, namun saat ini untuk fitur khusus hanya dapat diakses dan dikelola oleh Kalurahan Guwosari, Bantul.</p>
-                </div>
+          </div>
+          <div class="ruled-row">
+            <span class="ruled-num">02</span>
+            <div>
+              <h3>Pencatatan Kunjungan Rutin</h3>
+              <p>Hasil pemeriksaan bulanan ibu hamil, balita, atau remaja diinput kader ke sistem.</p>
             </div>
+          </div>
+          <div class="ruled-row">
+            <span class="ruled-num">03</span>
+            <div>
+              <h3>Edukasi &amp; Konsultasi Mandiri</h3>
+              <p>Warga dapat mengakses artikel, poster, modul, kalkulator HPL/IMT, panduan etnomedisin, serta konsultasi WhatsApp.</p>
+            </div>
+          </div>
+          <div class="ruled-row">
+            <span class="ruled-num">04</span>
+            <div>
+              <h3>Pantau &amp; Unduh Laporan</h3>
+              <p>Warga dapat melihat riwayat lengkapnya kapan saja dan mengunduh ringkasan PDF/Excel untuk dibawa saat kontrol ke puskesmas.</p>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
+</section>
+
+<!-- Layanan Terbuka Tanpa Login -->
+<section class="section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <span class="kicker-label">Akses Terbuka</span>
+        <h2 class="h3 mb-0">Alat &amp; Materi yang Bisa Langsung Dipakai</h2>
+      </div>
+    </div>
+    <div class="ruled-list">
+      <div class="ruled-row">
+        <span class="ruled-num"><i class="bi bi-calculator"></i></span>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+          <div>
+            <h3>Kalkulator HPL &amp; IMT</h3>
+            <p>Hitung perkiraan hari lahir kehamilan dan status gizi standar Kemenkes RI.</p>
+          </div>
+          <a href="<?= base_url('kalkulator') ?>" class="btn-enamel-ghost btn-enamel-sm flex-shrink-0">Buka Kalkulator</a>
+        </div>
+      </div>
+      <div class="ruled-row">
+        <span class="ruled-num"><i class="bi bi-flower1"></i></span>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+          <div>
+            <h3>Panduan Etnomedisin Aman</h3>
+            <p>Referensi bahan herbal rumah tangga beserta batas aman dan peringatan Farmasi.</p>
+          </div>
+          <a href="<?= base_url('etnomedisin') ?>" class="btn-enamel-ghost btn-enamel-sm flex-shrink-0">Lihat Panduan</a>
+        </div>
+      </div>
+      <div class="ruled-row">
+        <span class="ruled-num"><i class="bi bi-whatsapp"></i></span>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+          <div>
+            <h3>Konsultasi Pakar via WhatsApp</h3>
+            <p>Formulir keluhan yang otomatis mengarahkan ke Bidan, Ahli Gizi, atau Apoteker.</p>
+          </div>
+          <button type="button" class="btn-enamel btn-enamel-sm flex-shrink-0" data-open-wa>Mulai Konsultasi</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
 <?= $this->endSection() ?>

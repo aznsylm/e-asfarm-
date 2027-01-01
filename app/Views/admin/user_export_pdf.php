@@ -4,25 +4,26 @@
     <meta charset="UTF-8">
     <title>Laporan Monitoring - Kunjungan Terakhir</title>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 10pt; margin: 20px; }
-        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #047d78; padding-bottom: 10px; }
-        .header h2 { margin: 5px 0; color: #047d78; font-size: 16pt; }
-        .header h3 { margin: 5px 0; color: #555; font-size: 12pt; }
-        .info-table { width: 100%; margin-bottom: 15px; border-collapse: collapse; }
-        .info-table td { padding: 5px; border: 1px solid #ddd; }
-        .info-table td:first-child { background: #f5f5f5; font-weight: bold; width: 30%; }
-        .section-title { background: #047d78; color: white; padding: 8px; margin: 20px 0 10px 0; font-weight: bold; font-size: 12pt; }
-        .identity-box { border: 1px solid #ddd; padding: 10px; margin-bottom: 15px; background: #f9f9f9; }
-        .identity-box table { width: 100%; }
-        .identity-box td { padding: 3px 5px; }
-        .identity-box td:first-child { font-weight: bold; width: 35%; }
-        .kunjungan-box { border: 1px solid #047d78; padding: 10px; margin-bottom: 10px; page-break-inside: avoid; }
-        .kunjungan-box h4 { margin: 0 0 8px 0; color: #047d78; font-size: 11pt; }
-        .kunjungan-box table { width: 100%; font-size: 9pt; }
+        @page { margin: 18mm 16mm; }
+        body { font-family: 'Times New Roman', Times, serif; font-size: 11pt; color: #000000; margin: 0; line-height: 1.4; }
+        .header { text-align: center; margin-bottom: 16px; border-bottom: 2px solid #000000; padding-bottom: 10px; }
+        .header h2 { margin: 0 0 4px; color: #000000; font-size: 14pt; font-weight: bold; }
+        .header h3 { margin: 0; color: #000000; font-size: 11.5pt; font-weight: normal; }
+        .info-table { width: 100%; margin-bottom: 14px; border-collapse: collapse; }
+        .info-table td { padding: 5px 8px; border: 1px solid #000000; font-size: 10pt; }
+        .info-table td:first-child { font-weight: bold; width: 28%; background: #f2f2f2; }
+        .section-title { border-bottom: 1.5px solid #000000; border-top: 1.5px solid #000000; background: #f2f2f2; color: #000000; padding: 6px 8px; margin: 16px 0 8px 0; font-weight: bold; font-size: 11pt; text-transform: uppercase; }
+        .identity-box { border: 1px solid #000000; padding: 8px; margin-bottom: 12px; }
+        .identity-box table { width: 100%; border-collapse: collapse; }
+        .identity-box td { padding: 3px 6px; font-size: 10pt; }
+        .identity-box td:first-child { font-weight: bold; width: 32%; }
+        .kunjungan-box { border: 1px solid #000000; padding: 8px 10px; margin-bottom: 10px; page-break-inside: avoid; }
+        .kunjungan-box h4 { margin: 0 0 6px 0; color: #000000; font-size: 10.5pt; border-bottom: 1px solid #000000; padding-bottom: 3px; }
+        .kunjungan-box table { width: 100%; font-size: 9.5pt; border-collapse: collapse; }
         .kunjungan-box td { padding: 2px 5px; vertical-align: top; }
         .kunjungan-box td:first-child { font-weight: bold; width: 30%; }
-        .footer { margin-top: 30px; padding-top: 10px; border-top: 1px solid #ddd; font-size: 8pt; color: #666; text-align: center; }
-        .no-data { text-align: center; padding: 20px; color: #999; font-style: italic; }
+        .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid #000000; font-size: 9pt; color: #000000; text-align: center; }
+        .no-data { text-align: center; padding: 14px; color: #000000; font-style: italic; border: 1px solid #000000; }
     </style>
 </head>
 <body>
@@ -257,7 +258,7 @@
 
     <div class="footer">
         <p><strong>Disclaimer:</strong> Dokumen ini bersifat rahasia dan hanya untuk keperluan monitoring kesehatan. Dilarang menyebarluaskan tanpa izin.</p>
-        <p>Dicetak pada: <?= date('d-m-Y H:i:s') ?> | Sistem Informasi Monitoring Kesehatan e-Asfarm</p>
+        <p>Dicetak pada: <?= date('d-m-Y H:i:s') ?> | Sistem Informasi Monitoring Kesehatan E-Asfarm</p>
     </div>
 </body>
 </html>

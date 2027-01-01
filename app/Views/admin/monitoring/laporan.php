@@ -1,127 +1,105 @@
 <?= $this->extend('layouts/adminlte_layout') ?>
 <?= $this->section('content') ?>
 
+<?php
+$namaBulan = [
+    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+    '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+    '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+];
+$qsBase = '&bulan=' . urlencode((string) $bulan) . '&tahun=' . urlencode((string) $tahun) . '&search=' . urlencode((string) ($search ?? ''));
+?>
+
 <div class="mb-3">
-    <a href="<?= base_url('admin/monitoring/dashboard') ?>" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali
-    </a>
+    <a href="<?= base_url('admin/monitoring/dashboard') ?>" class="btn btn-light btn-sm border">Kembali</a>
 </div>
 
-<div class="row mb-3">
-    <div class="col-md-4">
-        <div class="small-box bg-info">
-            <div class="inner">
-                <h3><?= $totalIbuHamil ?></h3>
-                <p>Total Ibu Hamil</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-user-nurse"></i>
-            </div>
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="mz-kpi">
+            <div class="mz-kpi-label">Ibu Hamil</div>
+            <div class="mz-kpi-value"><?= (int) $totalIbuHamil ?></div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="small-box bg-success">
-            <div class="inner">
-                <h3><?= $totalBalita ?></h3>
-                <p>Total Balita & Anak</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-baby"></i>
-            </div>
+    <div class="col-4">
+        <div class="mz-kpi">
+            <div class="mz-kpi-label">Balita &amp; Anak</div>
+            <div class="mz-kpi-value"><?= (int) $totalBalita ?></div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="small-box bg-warning">
-            <div class="inner">
-                <h3><?= $totalRemaja ?></h3>
-                <p>Total Remaja</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-users"></i>
-            </div>
+    <div class="col-4">
+        <div class="mz-kpi">
+            <div class="mz-kpi-label">Remaja</div>
+            <div class="mz-kpi-value"><?= (int) $totalRemaja ?></div>
         </div>
     </div>
 </div>
 
-<div class="row mb-3">
-    <div class="col-md-8">
-        <form method="GET" action="<?= base_url('admin/monitoring/laporan') ?>" class="form-inline">
-            <input type="hidden" name="tab" value="<?= esc($tab) ?>">
-            <div class="form-group mr-2">
-                <select name="bulan" class="form-control">
-                    <?php for($i=1; $i<=12; $i++): ?>
-                        <option value="<?= str_pad($i, 2, '0', STR_PAD_LEFT) ?>" <?= $bulan == str_pad($i, 2, '0', STR_PAD_LEFT) ? 'selected' : '' ?>>
-                            <?= date('F', mktime(0,0,0,$i,1)) ?>
-                        </option>
-                    <?php endfor; ?>
-                </select>
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-center">
+            <div class="col-lg-7">
+                <form method="GET" action="<?= base_url('admin/monitoring/laporan') ?>" class="row g-2 align-items-center">
+                    <input type="hidden" name="tab" value="<?= esc($tab) ?>">
+                    <?php if (! empty($search)): ?>
+                        <input type="hidden" name="search" value="<?= esc($search) ?>">
+                    <?php endif; ?>
+                    <div class="col-6 col-sm-5">
+                        <select name="bulan" data-auto-filter class="form-select form-select-sm">
+                            <?php foreach ($namaBulan as $kode => $label): ?>
+                                <option value="<?= $kode ?>" <?= $bulan == $kode ? 'selected' : '' ?>><?= $label ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <select name="tahun" data-auto-filter class="form-select form-select-sm">
+                            <?php for ($y = (int) date('Y'); $y >= 2020; $y--): ?>
+                                <option value="<?= $y ?>" <?= (int) $tahun === $y ? 'selected' : '' ?>><?= $y ?></option>
+                            <?php endfor; ?>
+                        </select>
+                    </div>
+                </form>
             </div>
-            <div class="form-group mr-2">
-                <select name="tahun" class="form-control">
-                    <?php for($y=date('Y'); $y>=2020; $y--): ?>
-                        <option value="<?= $y ?>" <?= $tahun == $y ? 'selected' : '' ?>><?= $y ?></option>
-                    <?php endfor; ?>
-                </select>
+            <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="<?= base_url('admin/monitoring/laporan/export-excel?tab=' . urlencode((string) $tab) . $qsBase) ?>" class="btn btn-outline-success btn-sm">Ekspor Excel</a>
+                <a href="<?= base_url('admin/monitoring/laporan/export-pdf?tab=' . urlencode((string) $tab) . $qsBase) ?>" class="btn btn-outline-danger btn-sm">Ekspor PDF</a>
             </div>
-            <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
-        </form>
-    </div>
-    <div class="col-md-4 text-right">
-        <a href="<?= base_url('admin/monitoring/laporan/export-excel?tab='.$tab.'&bulan='.$bulan.'&tahun='.$tahun.'&search='.$search) ?>" class="btn btn-success btn-sm">
-            <i class="fas fa-file-excel"></i> Export Excel
-        </a>
-        <a href="<?= base_url('admin/monitoring/laporan/export-pdf?tab='.$tab.'&bulan='.$bulan.'&tahun='.$tahun.'&search='.$search) ?>" class="btn btn-danger btn-sm">
-            <i class="fas fa-file-pdf"></i> Export PDF
-        </a>
+        </div>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header p-0">
-        <ul class="nav nav-tabs" role="tablist">
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link <?= $tab === 'ibu-hamil' ? 'active' : '' ?>" 
-                       href="<?= base_url('admin/monitoring/laporan?tab=ibu-hamil') ?>">
-                        Ibu Hamil
-                    </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link <?= $tab === 'balita' ? 'active' : '' ?>" 
-                       href="<?= base_url('admin/monitoring/laporan?tab=balita') ?>">
-                        Balita & Anak
-                    </a>
-                </li>
-                <li class="nav-item" role="presentation">
-                    <a class="nav-link <?= $tab === 'remaja' ? 'active' : '' ?>" 
-                       href="<?= base_url('admin/monitoring/laporan?tab=remaja') ?>">
-                        Remaja
-                    </a>
-                </li>
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs flex-wrap" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link <?= $tab === 'ibu-hamil' ? 'active' : '' ?>" href="<?= base_url('admin/monitoring/laporan?tab=ibu-hamil' . $qsBase) ?>">Ibu Hamil</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link <?= $tab === 'balita' ? 'active' : '' ?>" href="<?= base_url('admin/monitoring/laporan?tab=balita' . $qsBase) ?>">Balita &amp; Anak</a>
+            </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link <?= $tab === 'remaja' ? 'active' : '' ?>" href="<?= base_url('admin/monitoring/laporan?tab=remaja' . $qsBase) ?>">Remaja</a>
+            </li>
         </ul>
     </div>
     <div class="card-body">
         <div class="tab-content">
             <div class="mb-3">
-                <form method="GET" action="<?= base_url('admin/monitoring/laporan') ?>">
+                <form method="GET" action="<?= base_url('admin/monitoring/laporan') ?>" class="d-flex flex-wrap gap-2 align-items-center">
                     <input type="hidden" name="tab" value="<?= esc($tab) ?>">
                     <input type="hidden" name="bulan" value="<?= esc($bulan) ?>">
                     <input type="hidden" name="tahun" value="<?= esc($tahun) ?>">
-                    <div class="input-group">
-                        <input type="text" name="search" class="form-control" placeholder="Cari berdasarkan nama..." value="<?= esc($search ?? '') ?>">
-                        <div class="input-group-append">
-                            <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Cari</button>
-                            <?php if(!empty($search)): ?>
-                                <a href="<?= base_url('admin/monitoring/laporan?tab='.$tab) ?>" class="btn btn-secondary"><i class="fas fa-times"></i></a>
-                            <?php endif; ?>
-                        </div>
-                    </div>
+                    <input type="search" name="search" data-live-search class="form-control form-control-sm" style="max-width: 340px;" placeholder="Ketik nama pasien..." value="<?= esc($search ?? '') ?>">
+                    <?php if (! empty($search)): ?>
+                        <a href="<?= base_url('admin/monitoring/laporan?tab=' . urlencode((string) $tab) . '&bulan=' . urlencode((string) $bulan) . '&tahun=' . urlencode((string) $tahun)) ?>" class="btn btn-light btn-sm border">Reset</a>
+                    <?php endif; ?>
                 </form>
             </div>
 
             <?php if($tab === 'ibu-hamil'): ?>
                 <?php if(empty($dataList)): ?>
                     <div class="text-center py-5">
-                        <i class="fas fa-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
                         <p class="text-muted mt-3">Belum ada data</p>
                     </div>
                 <?php else: ?>
@@ -174,13 +152,13 @@
                                         <td><span class="badge badge-<?= $statusClass ?>"><?= $status ?></span></td>
                                         <td>
                                             <a href="<?= base_url('admin/monitoring/riwayat/'.$d['id']) ?>" class="btn btn-sm btn-info" title="Lihat Detail">
-                                                <i class="fas fa-eye"></i>
+                                                <i class="bi bi-eye"></i>
                                             </a>
                                             <a href="<?= base_url('admin/monitoring/laporan/export-detail-excel/ibu-hamil/'.$d['id']) ?>" class="btn btn-sm btn-success" title="Export Excel">
-                                                <i class="fas fa-file-excel"></i>
+                                                <i class="bi bi-file-earmark-excel"></i>
                                             </a>
                                             <a href="<?= base_url('admin/monitoring/laporan/export-detail-pdf/ibu-hamil/'.$d['id']) ?>" class="btn btn-sm btn-danger" title="Export PDF">
-                                                <i class="fas fa-file-pdf"></i>
+                                                <i class="bi bi-file-earmark-pdf"></i>
                                             </a>
                                         </td>
                                     </tr>
@@ -193,7 +171,7 @@
             <?php elseif($tab === 'balita'): ?>
                 <?php if(empty($dataList)): ?>
                     <div class="text-center py-5">
-                        <i class="fas fa-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
                         <p class="text-muted mt-3">Belum ada data</p>
                     </div>
                 <?php else: ?>
@@ -249,13 +227,13 @@
                                         <td><span class="badge badge-<?= $statusClass ?>"><?= $statusGizi ?></span></td>
                                         <td>
                                             <a href="<?= base_url('admin/monitoring/balita/riwayat/'.$d['id']) ?>" class="btn btn-sm btn-info" title="Lihat Detail">
-                                                <i class="fas fa-eye"></i>
+                                                <i class="bi bi-eye"></i>
                                             </a>
                                             <a href="<?= base_url('admin/monitoring/laporan/export-detail-excel/balita/'.$d['id']) ?>" class="btn btn-sm btn-success" title="Export Excel">
-                                                <i class="fas fa-file-excel"></i>
+                                                <i class="bi bi-file-earmark-excel"></i>
                                             </a>
                                             <a href="<?= base_url('admin/monitoring/laporan/export-detail-pdf/balita/'.$d['id']) ?>" class="btn btn-sm btn-danger" title="Export PDF">
-                                                <i class="fas fa-file-pdf"></i>
+                                                <i class="bi bi-file-earmark-pdf"></i>
                                             </a>
                                         </td>
                                     </tr>
@@ -268,7 +246,7 @@
             <?php elseif($tab === 'remaja'): ?>
                 <?php if(empty($dataList)): ?>
                     <div class="text-center py-5">
-                        <i class="fas fa-inbox" style="font-size: 4rem; color: #ccc;"></i>
+                        <i class="bi bi-inbox" style="font-size: 4rem; color: #ccc;"></i>
                         <p class="text-muted mt-3">Belum ada data</p>
                     </div>
                 <?php else: ?>
@@ -324,13 +302,13 @@
                                         <td><span class="badge badge-<?= $statusClass ?>"><?= $statusAnemia ?></span></td>
                                         <td>
                                             <a href="<?= base_url('admin/monitoring/remaja/riwayat/'.$d['id']) ?>" class="btn btn-sm btn-info" title="Lihat Detail">
-                                                <i class="fas fa-eye"></i>
+                                                <i class="bi bi-eye"></i>
                                             </a>
                                             <a href="<?= base_url('admin/monitoring/laporan/export-detail-excel/remaja/'.$d['id']) ?>" class="btn btn-sm btn-success" title="Export Excel">
-                                                <i class="fas fa-file-excel"></i>
+                                                <i class="bi bi-file-earmark-excel"></i>
                                             </a>
                                             <a href="<?= base_url('admin/monitoring/laporan/export-detail-pdf/remaja/'.$d['id']) ?>" class="btn btn-sm btn-danger" title="Export PDF">
-                                                <i class="fas fa-file-pdf"></i>
+                                                <i class="bi bi-file-earmark-pdf"></i>
                                             </a>
                                         </td>
                                     </tr>

@@ -6,6 +6,7 @@ use App\Controllers\BaseController;
 use App\Libraries\ImageOptimizer;
 use App\Models\ArticleModel;
 use App\Models\CategoryModel;
+use App\Services\KelasOrangTua\KurikulumService;
 
 class ArtikelController extends BaseController
 {
@@ -37,12 +38,18 @@ class ArtikelController extends BaseController
         }
 
         if (! $this->validate([
-            'title'    => 'required|min_length[5]',
-            'content'  => 'required|min_length[20]',
+            'title'    => 'required|min_length[5]|max_length[150]',
+            'content'  => 'required',
             'category' => 'required',
             'image'    => 'uploaded[image]|max_size[image,2048]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|ext_in[image,jpg,jpeg,png,webp]',
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+        }
+
+        $cleanContent = KurikulumService::sanitizeArtikelHtml((string) $this->request->getPost('content'));
+        $plainContent = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($cleanContent), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        if (mb_strlen($plainContent) < 20) {
+            return $this->response->setJSON(['success' => false, 'errors' => ['content' => 'Konten artikel minimal 20 karakter teks.']]);
         }
 
         $image = $this->request->getFile('image');
@@ -57,20 +64,20 @@ class ArtikelController extends BaseController
         ImageOptimizer::optimize(FCPATH . 'uploads/articles/' . $imageName);
 
         $articleModel = new ArticleModel();
-        $title        = (string) $this->request->getPost('title');
-        $content      = (string) $this->request->getPost('content');
+        $title        = trim((string) $this->request->getPost('title'));
         $categoryName = trim((string) $this->request->getPost('category'));
+        $authorName   = trim((string) ($user->full_name ?? '')) ?: (string) $user->username;
 
         $data = [
             'title'            => $title,
             'slug'             => $articleModel->generateSlug($title),
             'seo_title'        => $this->request->getPost('seo_title') ?: $title,
-            'meta_description' => $this->request->getPost('meta_description') ?: substr(strip_tags($content), 0, 160),
-            'content'          => $content,
+            'meta_description' => $this->request->getPost('meta_description') ?: mb_substr($plainContent, 0, 160),
+            'content'          => $cleanContent,
             'category'         => $categoryName,
             'image'            => $imageName,
             'author_id'        => $user->id,
-            'author_name'      => $user->username,
+            'author_name'      => $authorName,
             'padukuhan_id'     => $user->padukuhan_id ?? session()->get('padukuhan_id'),
             'status'           => 'pending',
         ];
@@ -104,23 +111,30 @@ class ArtikelController extends BaseController
         }
 
         if (! $this->validate([
-            'title'    => 'required|min_length[5]',
-            'content'  => 'required|min_length[20]',
+            'title'    => 'required|min_length[5]|max_length[150]',
+            'content'  => 'required',
             'category' => 'required',
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
         }
 
-        $title   = (string) $this->request->getPost('title');
-        $content = (string) $this->request->getPost('content');
-        $data    = [
+        $cleanContent = KurikulumService::sanitizeArtikelHtml((string) $this->request->getPost('content'));
+        $plainContent = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($cleanContent), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        if (mb_strlen($plainContent) < 20) {
+            return $this->response->setJSON(['success' => false, 'errors' => ['content' => 'Konten artikel minimal 20 karakter teks.']]);
+        }
+
+        $title = trim((string) $this->request->getPost('title'));
+        $data  = [
             'title'            => $title,
             'slug'             => $articleModel->generateSlug($title, $id),
             'seo_title'        => $this->request->getPost('seo_title') ?: $title,
-            'meta_description' => $this->request->getPost('meta_description') ?: substr(strip_tags($content), 0, 160),
-            'content'          => $content,
+            'meta_description' => $this->request->getPost('meta_description') ?: mb_substr($plainContent, 0, 160),
+            'content'          => $cleanContent,
             'category'         => trim((string) $this->request->getPost('category')),
             'status'           => 'pending',
+            'approved_by'      => null,
+            'approved_at'      => null,
         ];
 
         $newImageName = null;

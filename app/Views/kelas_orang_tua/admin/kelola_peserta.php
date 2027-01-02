@@ -182,7 +182,8 @@ $(function () {
         $.post('<?= base_url('admin/kelola-kelas/peserta/simpan') ?>', $(this).serialize())
             .done(function (res) { if (res.status === 'sukses') window.location.reload(); })
             .fail(function (xhr) {
-                $('#pesertaAlert').html('<div class="alert alert-danger py-2 small">' + ((xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal mendaftarkan peserta.') + '</div>');
+                var msg = (xhr.responseJSON && xhr.responseJSON.pesan) || 'Gagal mendaftarkan peserta.';
+                $('#pesertaAlert').empty().append($('<div class="alert alert-danger py-2 small">').text(msg));
             });
     });
 

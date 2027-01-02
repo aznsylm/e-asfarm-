@@ -17,27 +17,44 @@ class ModulController extends BaseController
     public function publicIndex()
     {
         $categoryModel = new \App\Models\CategoryModel();
-        $categories = $categoryModel->where('type', 'modul')->where('is_active', 1)->findAll();
-        
-        $modulsByCategory = [];
-        foreach($categories as $cat) {
-            $moduls = $this->modulModel
-                ->distinct()
-                ->select('moduls.*')
-                ->join('modul_categories', 'modul_categories.modul_id = moduls.id')
-                ->where('modul_categories.category_id', $cat['id'])
-                ->groupBy('moduls.id')
-                ->orderBy('moduls.created_at', 'DESC')
-                ->findAll();
-            
-            foreach($moduls as &$modul) {
-                $modul['categories'] = $this->modulModel->getCategories($modul['id']);
+        $categories    = $categoryModel->where(['type' => 'modul', 'is_active' => 1])->orderBy('name', 'ASC')->findAll();
+
+        $activeCatSlug = trim((string) $this->request->getGet('kategori'));
+        $search        = trim((string) $this->request->getGet('q'));
+        $activeCat     = null;
+
+        if ($activeCatSlug !== '') {
+            foreach ($categories as $c) {
+                if (($c['slug'] ?? '') === $activeCatSlug) {
+                    $activeCat = $c;
+                    break;
+                }
             }
-            
-            $modulsByCategory[$cat['name']] = $moduls;
         }
-        
-        return view('pages/modul', ['modulsByCategory' => $modulsByCategory, 'categories' => $categories]);
+
+        $builder = $this->modulModel->select('moduls.*');
+        if ($activeCat) {
+            $builder->join('modul_categories', 'modul_categories.modul_id = moduls.id')
+                ->where('modul_categories.category_id', (int) $activeCat['id'])
+                ->groupBy('moduls.id');
+        }
+        if ($search !== '') {
+            $builder->groupStart()
+                ->like('moduls.title', $search)
+                ->orLike('moduls.category', $search)
+                ->groupEnd();
+        }
+
+        $moduls = $builder->orderBy('moduls.created_at', 'DESC')->paginate(12);
+        $pager  = $this->modulModel->pager;
+
+        return view('pages/modul', [
+            'moduls'        => $moduls,
+            'pager'         => $pager,
+            'categories'    => $categories,
+            'activeCatSlug' => $activeCat ? $activeCat['slug'] : '',
+            'search'        => $search,
+        ]);
     }
 
     public function index()

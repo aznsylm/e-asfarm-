@@ -238,7 +238,9 @@ $routes->group('admin/kelola-kelas', ['filter' => 'admin'], static function ($ro
         $routes->post('soal/hapus/(:num)', 'KelasOrangTua\Admin\SoalAdminController::hapus/$1');
         $routes->get('opsi', 'KelasOrangTua\Admin\OpsiFormulirAdminController::index');
         $routes->post('opsi/simpan', 'KelasOrangTua\Admin\OpsiFormulirAdminController::simpan');
+        $routes->post('opsi/ubah/(:num)', 'KelasOrangTua\Admin\OpsiFormulirAdminController::ubah/$1');
         $routes->post('opsi/toggle/(:num)', 'KelasOrangTua\Admin\OpsiFormulirAdminController::toggle/$1');
+        $routes->post('opsi/hapus/(:num)', 'KelasOrangTua\Admin\OpsiFormulirAdminController::hapus/$1');
         $routes->match(['get', 'post'], 'pengaturan', 'KelasOrangTua\Admin\PengaturanKelasController::index');
     });
 });

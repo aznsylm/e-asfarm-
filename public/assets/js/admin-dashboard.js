@@ -51,7 +51,9 @@ function tambahArtikel() {
     $('#titleInput').val('');
     $('.artikel-category-checkbox').prop('checked', false);
     setRichHtml('#contentArtikel', '');
-    $('#imageArtikel').attr('required', 'required');
+    $('#imageArtikel').val('');
+    $('#imageArtikelReqMark').show();
+    $('#currentArtikelImage').hide().text('');
     $('.error-message').hide().text('');
     $('.form-control, .form-select').removeClass('is-invalid');
     $('.helper-text').hide();
@@ -122,8 +124,7 @@ function tambahPengguna() {
     $('#googleAccountNotice').hide();
 
     if ($('#roleInput').length) {
-        $('#roleInput').val('pengguna').prop('disabled', false);
-        $('#roleFieldWrap').show();
+        $('#roleInput').val('pengguna');
     }
     $('#padReqMark').hide();
     $('#phoneReqMark').show();
@@ -302,7 +303,6 @@ function editPengguna(id) {
 
     if ($('#roleInput').length) {
         $('#roleInput').val(user.role || 'pengguna');
-        $('#roleFieldWrap').toggle(!isGoogle);
     }
 
     $('#padReqMark').toggle(isAdminRole);
@@ -368,8 +368,8 @@ $('#formArtikel').on('submit', function(e) {
         $('#error-title').text('Judul artikel wajib diisi').show();
         $('#titleInput').addClass('is-invalid');
         hasError = true;
-    } else if (title.length < 10) {
-        $('#error-title').text('Judul minimal 10 karakter').show();
+    } else if (title.length < 5 || title.length > 150) {
+        $('#error-title').text('Judul artikel harus 5–150 karakter').show();
         $('#titleInput').addClass('is-invalid');
         hasError = true;
     }
@@ -381,13 +381,14 @@ $('#formArtikel').on('submit', function(e) {
         hasError = true;
     }
     
-    // Validate content
+    // Validate content (cek panjang teks murni, bukan tag HTML)
     const content = getRichHtml('#contentArtikel');
-    if (!content || content === '') {
+    const plainContent = $('<div>').html(content).text().replace(/\s+/g, ' ').trim();
+    if (!plainContent) {
         $('#error-content').text('Konten artikel wajib diisi').show();
         hasError = true;
-    } else if (content.length < 50) {
-        $('#error-content').text('Konten minimal 50 karakter').show();
+    } else if (plainContent.length < 20) {
+        $('#error-content').text('Konten artikel minimal 20 karakter teks').show();
         hasError = true;
     }
     
@@ -461,14 +462,36 @@ function editArtikel(id) {
     $('#artikelId').val(article.id);
     $('[name="title"]').val(article.title);
     $('.artikel-category-checkbox').prop('checked', false);
-    if (Array.isArray(article.categories)) {
+
+    let checkedCount = 0;
+    if (Array.isArray(article.categories) && article.categories.length > 0) {
         article.categories.forEach(cat => {
-            $(`#artCat${cat.id}`).prop('checked', true);
+            const $cb = $(`#artCat${cat.id}`);
+            if ($cb.length) {
+                $cb.prop('checked', true);
+                checkedCount++;
+            }
+        });
+    }
+    // Fallback jika pivot article_categories kosong: cocokkan berdasarkan nama articles.category
+    if (checkedCount === 0 && article.category) {
+        const targetName = String(article.category).trim().toLowerCase();
+        $('.artikel-category-checkbox').each(function () {
+            const nm = String($(this).data('name') || '').trim().toLowerCase();
+            if (nm && nm === targetName) {
+                $(this).prop('checked', true);
+            }
         });
     }
 
     setRichHtml('#contentArtikel', article.content || '');
-    $('#imageArtikel').removeAttr('required');
+    $('#imageArtikel').removeAttr('required').val('');
+    $('#imageArtikelReqMark').hide();
+    if (article.image) {
+        $('#currentArtikelImage').text('Gambar saat ini: ' + article.image).show();
+    } else {
+        $('#currentArtikelImage').hide().text('');
+    }
     window.bsModalShow('#modalArtikel');
 }
 
@@ -900,7 +923,15 @@ function hapusPoster(id) {
 $('.modal').on('hidden.bs.modal', function() {
     const form = $(this).find('form')[0];
     if (form) form.reset();
-    $(this).find('[type="hidden"]').val('');
+    $(this).find('[type="hidden"]').not('[name="padukuhan_id"], [name="role"]').val('');
+    if ($(this).is('#modalArtikel')) {
+        setRichHtml('#contentArtikel', '');
+        $('#currentArtikelImage').hide().text('');
+        $('#imageArtikelReqMark').show();
+    }
+    if ($(this).is('#modalFaq')) {
+        setRichHtml('#jawabanFaq', '');
+    }
     const titleEl = $(this).find('.modal-title');
     if (titleEl.length) titleEl.text(titleEl.text().replace('Edit', 'Tambah'));
     $(this).find('[type="file"]').attr('required', 'required');

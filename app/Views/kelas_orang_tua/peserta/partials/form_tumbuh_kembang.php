@@ -30,8 +30,8 @@
             <div class="row g-3 mb-3">
                 <div class="col-6 col-sm-4">
                     <label class="form-label small fw-semibold">Berat Badan (kg) <span class="text-danger">*</span></label>
-                    <input type="number" step="0.1" min="2" max="40" name="berat_badan_kg" class="form-control form-control-sm" placeholder="Contoh: 11.4" required>
-                    <div class="form-text">Rentang 2–40 kg.</div>
+                    <input type="number" step="0.01" min="1.5" max="40" name="berat_badan_kg" class="form-control form-control-sm" placeholder="Contoh: 11.4" required>
+                    <div class="form-text">Rentang 1,5–40 kg.</div>
                 </div>
                 <div class="col-6 col-sm-4">
                     <label class="form-label small fw-semibold">Tinggi / PB (cm) <span class="text-danger">*</span></label>

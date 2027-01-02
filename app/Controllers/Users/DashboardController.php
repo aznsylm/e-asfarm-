@@ -210,19 +210,25 @@ class DashboardController extends BaseController
 
         $adminContacts = [];
         $padukuhanName = null;
-        if ($user && ! empty($user['padukuhan_id'])) {
+        $hasPadukuhan  = ! empty($user['padukuhan_id']);
+        if ($user && $hasPadukuhan) {
             $adminContacts = $userModel->where('padukuhan_id', $user['padukuhan_id'])
                 ->where('role', 'admin')
+                ->where('active', 1)
                 ->findAll();
 
             $padukuhan     = (new PadukuhanModel())->find($user['padukuhan_id']);
             $padukuhanName = $padukuhan['nama_padukuhan'] ?? null;
         }
 
+        $displayName = trim((string) ($user['full_name'] ?? '')) ?: (string) ($currentUser->username ?? 'Peserta');
+
         return view('users/hubungi-kami', [
             'user'          => $currentUser,
+            'displayName'   => $displayName,
             'title'         => 'Hubungi Kami',
             'breadcrumb'    => 'Hubungi Kami',
+            'hasPadukuhan'  => $hasPadukuhan,
             'adminContacts' => $adminContacts,
             'padukuhanName' => $padukuhanName,
             'apotekerList'  => (new WhatsappService())->getDaftarApoteker(),

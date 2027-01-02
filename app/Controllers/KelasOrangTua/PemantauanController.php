@@ -34,7 +34,7 @@ class PemantauanController extends BaseController
         $rules = [
             'periode_pencatatan'  => 'required|max_length[60]',
             'tanggal_pengukuran'  => 'required|valid_date[Y-m-d]',
-            'berat_badan_kg'      => 'required|numeric|greater_than_equal_to[2]|less_than_equal_to[40]',
+            'berat_badan_kg'      => 'required|numeric|greater_than_equal_to[1.5]|less_than_equal_to[40]',
             'tinggi_badan_cm'     => 'required|numeric|greater_than_equal_to[40]|less_than_equal_to[150]',
             'lingkar_kepala_cm'   => 'permit_empty|numeric|greater_than_equal_to[25]|less_than_equal_to[65]',
             'frekuensi_ispa'      => 'required|max_length[60]',
@@ -50,7 +50,7 @@ class PemantauanController extends BaseController
             'berat_badan_kg' => [
                 'required'              => 'Berat badan anak wajib diisi.',
                 'numeric'               => 'Berat badan harus berupa angka (contoh: 11.4).',
-                'greater_than_equal_to' => 'Berat badan minimal 2 kg.',
+                'greater_than_equal_to' => 'Berat badan minimal 1,5 kg.',
                 'less_than_equal_to'    => 'Berat badan maksimal 40 kg.',
             ],
             'tinggi_badan_cm' => [
@@ -167,7 +167,7 @@ class PemantauanController extends BaseController
         }
 
         $rules = [
-            'jenis_pengisian'     => 'required|in_list[Pengisian Awal (Baseline),Pemantauan Bulanan,Saat Anak Sakit]',
+            'jenis_pengisian'     => 'required|in_list[Pengisian Awal,Pengisian Awal (Baseline),Pemantauan Bulanan,Saat Anak Sakit]',
             'tanggal_pencatatan'  => 'required|valid_date[Y-m-d]',
             'lama_keluhan_hari'   => 'required|is_natural|less_than_equal_to[60]',
             'obat_kimia'          => 'required|min_length[2]|max_length[500]',
@@ -294,17 +294,32 @@ class PemantauanController extends BaseController
             $catatan = $model->find($id);
         }
 
-        // Peringatan edukatif berbasis kondisi klinis
-        $peringatan = [];
+        // Peringatan edukatif berbasis kondisi klinis (cek kode_opsi + kata kunci agar tahan perubahan label)
+        $peringatan   = [];
+        $opsiModel    = new \App\Models\KelasOrangTua\OpsiFormulirModel();
+        $abOpt        = $opsiModel->where(['grup_opsi' => 'antibiotik', 'label_opsi' => $statusAb])->first();
+        $isTanpaResep = (stripos($statusAb, 'tanpa resep') !== false)
+            || ($abOpt && stripos((string) ($abOpt['kode_opsi'] ?? ''), 'tanpa_resep') !== false);
+
         if ($lamaHari >= 7) {
             $peringatan[] = 'Keluhan sudah berlangsung ' . $lamaHari . ' hari. Segera periksakan anak ke Puskesmas/dokter jika gejala belum membaik atau muncul napas cepat/lemas.';
         }
-        if (stripos($statusAb, 'tanpa resep') !== false) {
+        if ($isTanpaResep) {
             $peringatan[] = 'Pemberian antibiotik tanpa resep dokter berisiko memicu resistensi bakteri. Konsultasikan segera dengan Apoteker atau dokter.';
         }
         if ($usiaBulan < 12) {
             $herbalGabung = implode(' ', $herbal) . ' ' . $herbalLainnya;
-            if (stripos($herbalGabung, 'madu') !== false) {
+            $hasMaduCode  = false;
+            if (! empty($herbal)) {
+                $matchedHerbal = $opsiModel->where('grup_opsi', 'herbal')->whereIn('label_opsi', $herbal)->findAll();
+                foreach ($matchedHerbal as $mh) {
+                    if (stripos((string) ($mh['kode_opsi'] ?? ''), 'madu') !== false) {
+                        $hasMaduCode = true;
+                        break;
+                    }
+                }
+            }
+            if ($hasMaduCode || stripos($herbalGabung, 'madu') !== false) {
                 $peringatan[] = 'Perhatian: Usia anak di bawah 12 bulan. Madu tidak dianjurkan untuk bayi < 1 tahun karena risiko botulisme.';
             }
         }
@@ -404,30 +419,89 @@ class PemantauanController extends BaseController
                 ->where('anak_id', (int) $anak['id'])
                 ->orderBy('tanggal_pengukuran', 'DESC')
                 ->findAll();
+            $swList = (new CatatanSwamedikasiModel())
+                ->where('anak_id', (int) $anak['id'])
+                ->orderBy('tanggal_pencatatan', 'DESC')
+                ->findAll();
+
+            $padukuhanNama = $this->resolvePadukuhanNama((int) ($ortu['user_id'] ?? 0));
+            $usiaSekarang  = ProfilAnakModel::hitungUsiaBulan((string) $anak['tanggal_lahir']);
 
             $rows = [];
-            foreach ($tkbList as $t) {
-                $rows[] = [
-                    $t['periode_pencatatan'],
-                    $t['bulan_pencatatan'],
-                    $t['tanggal_pengukuran'],
-                    $t['usia_saat_ukur_bulan'],
-                    $t['berat_badan_kg'],
-                    $t['tinggi_badan_cm'],
-                    $t['lingkar_kepala_cm'] ?? '-',
-                    $t['frekuensi_ispa'],
-                    $t['kondisi_nafsu_makan'],
-                    $t['catatan_tambahan'] ?? '',
-                ];
+            $rows[] = ['Nama Orang Tua', $ortu['nama_ortu'], 'No. WhatsApp', $ortu['no_wa']];
+            $rows[] = ['Nama Anak', $anak['nama_anak'] . ' (' . $anak['jenis_kelamin'] . ')', 'Tanggal Lahir / Usia', date('d/m/Y', strtotime((string) $anak['tanggal_lahir'])) . ' (' . $usiaSekarang . ' bulan)'];
+            $rows[] = ['Padukuhan', $padukuhanNama ?: '-', 'Riwayat Alergi', $anak['riwayat_alergi'] ?: 'Tidak ada'];
+            $rows[] = [];
+            $rows[] = ['=== BAGIAN 1: CATATAN TUMBUH KEMBANG BULANAN ==='];
+            $rows[] = ['Periode', 'Bulan', 'Tanggal Ukur', 'Usia (Bln)', 'BB (kg)', 'TB (cm)', 'LK (cm)', 'Frekuensi Batuk Pilek', 'Nafsu Makan', 'Catatan Tambahan'];
+
+            if (empty($tkbList)) {
+                $rows[] = ['Belum ada catatan tumbuh kembang.'];
+            } else {
+                foreach ($tkbList as $t) {
+                    $rows[] = [
+                        $t['periode_pencatatan'],
+                        $t['bulan_pencatatan'],
+                        date('d/m/Y', strtotime((string) $t['tanggal_pengukuran'])),
+                        $t['usia_saat_ukur_bulan'],
+                        $t['berat_badan_kg'],
+                        $t['tinggi_badan_cm'],
+                        $t['lingkar_kepala_cm'] ?? '-',
+                        $t['frekuensi_ispa'],
+                        $t['kondisi_nafsu_makan'],
+                        $t['catatan_tambahan'] ?? '-',
+                    ];
+                }
             }
 
-            $csv = $eksporService->buildCsv(
-                ['Periode', 'Bulan', 'Tanggal Ukur', 'Usia (Bln)', 'BB (kg)', 'TB (cm)', 'LK (cm)', 'Frekuensi ISPA', 'Nafsu Makan', 'Catatan'],
-                $rows
-            );
+            $rows[] = [];
+            $rows[] = ['=== BAGIAN 2: CATATAN OBAT, HERBAL & KONSULTASI ==='];
+            $rows[] = ['Tanggal', 'Jenis Pengisian', 'Keluhan', 'Lama (Hari)', 'Obat Apotek/Dokter', 'Alat Takar', 'Antibiotik', 'Perawatan Tradisional', 'Herbal Diminum', 'Cek KLIK & Non-Obat', 'Status WA'];
+
+            if (empty($swList)) {
+                $rows[] = ['Belum ada catatan obat & herbal.'];
+            } else {
+                foreach ($swList as $s) {
+                    $kel = json_decode((string) $s['keluhan_json'], true) ?: [];
+                    if (! empty($s['keluhan_lainnya'])) {
+                        $kel[] = $s['keluhan_lainnya'];
+                    }
+                    $etn = json_decode((string) $s['etnomedisin_json'], true) ?: [];
+                    if (! empty($s['etnomedisin_lainnya'])) {
+                        $etn[] = $s['etnomedisin_lainnya'];
+                    }
+                    $hrb = json_decode((string) $s['herbal_json'], true) ?: [];
+                    if (! empty($s['herbal_lainnya'])) {
+                        $hrb[] = $s['herbal_lainnya'];
+                    }
+                    $klik = json_decode((string) ($s['cek_klik_json'] ?? '[]'), true) ?: [];
+                    $non  = json_decode((string) ($s['perawatan_non_obat_json'] ?? '[]'), true) ?: [];
+                    $cekGabung = array_filter([
+                        ! empty($klik) ? 'Cek KLIK: ' . implode(', ', $klik) : '',
+                        ! empty($non) ? 'Non-Obat: ' . implode(', ', $non) : '',
+                    ]);
+
+                    $rows[] = [
+                        date('d/m/Y', strtotime((string) $s['tanggal_pencatatan'])),
+                        $s['jenis_pengisian'],
+                        implode(', ', $kel) ?: '-',
+                        (int) $s['lama_keluhan_hari'],
+                        $s['obat_kimia'],
+                        $s['alat_takar'],
+                        $s['status_antibiotik'],
+                        implode(', ', $etn) ?: '-',
+                        implode(', ', $hrb) ?: '-',
+                        implode(' | ', $cekGabung) ?: '-',
+                        ! empty($s['wa_dikirim_pada']) ? 'Terkirim (' . date('d/m/Y H:i', strtotime((string) $s['wa_dikirim_pada'])) . ')' : 'Belum',
+                    ];
+                }
+            }
+
+            $csv = $eksporService->buildCsv(['LAPORAN PANTAU ANAK & OBAT — E-ASFARM', 'Dicetak: ' . date('d/m/Y H:i') . ' WIB'], $rows);
+            $safeAnak = preg_replace('/[^A-Za-z0-9]+/', '_', (string) $anak['nama_anak']) ?: 'Anak';
             return $this->response
                 ->setHeader('Content-Type', 'text/csv; charset=utf-8')
-                ->setHeader('Content-Disposition', 'attachment; filename="Catatan_Tumbuh_Kembang_' . date('Ymd') . '.csv"')
+                ->setHeader('Content-Disposition', 'attachment; filename="Pantau_Anak_' . trim($safeAnak, '_') . '_' . date('Ymd') . '.csv"')
                 ->setBody($csv);
         }
 
@@ -441,10 +515,14 @@ class PemantauanController extends BaseController
                 ->orderBy('tanggal_pencatatan', 'DESC')
                 ->findAll();
 
-            $pdf = (new SertifikatService())->renderKartuKontrolPdf($ortu, $anak, $tkbList, $swList);
+            $padukuhanNama = $this->resolvePadukuhanNama((int) ($ortu['user_id'] ?? 0));
+            $usiaSekarang  = ProfilAnakModel::hitungUsiaBulan((string) $anak['tanggal_lahir']);
+
+            $pdf = (new SertifikatService())->renderKartuKontrolPdf($ortu, $anak, $tkbList, $swList, $padukuhanNama, $usiaSekarang);
+            $safeAnak = preg_replace('/[^A-Za-z0-9]+/', '_', (string) $anak['nama_anak']) ?: 'Anak';
             return $this->response
                 ->setHeader('Content-Type', 'application/pdf')
-                ->setHeader('Content-Disposition', 'attachment; filename="Kartu_Kontrol_Anak_' . date('Ymd') . '.pdf"')
+                ->setHeader('Content-Disposition', 'attachment; filename="Kartu_Kontrol_' . trim($safeAnak, '_') . '_' . date('Ymd') . '.pdf"')
                 ->setBody($pdf);
         }
 
@@ -458,6 +536,19 @@ class PemantauanController extends BaseController
             return null;
         }
         return (new ProfilOrangTuaModel())->where('user_id', $userId)->first();
+    }
+
+    private function resolvePadukuhanNama(int $userId): ?string
+    {
+        if ($userId <= 0) {
+            return null;
+        }
+        $user = (new \App\Models\UserModel())->select('padukuhan_id')->find($userId);
+        if (! $user || empty($user['padukuhan_id'])) {
+            return null;
+        }
+        $pad = (new \App\Models\PadukuhanModel())->find((int) $user['padukuhan_id']);
+        return $pad['nama_padukuhan'] ?? null;
     }
 
     private function cleanArrayInput(mixed $input): array

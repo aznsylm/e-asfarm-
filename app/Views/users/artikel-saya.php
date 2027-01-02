@@ -29,7 +29,9 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php $no = 1; foreach ($artikelSaya as $artikel):
+                        <?php
+                        $no = 1 + (10 * (max(1, (int) ($_GET['page'] ?? 1)) - 1));
+                        foreach ($artikelSaya as $artikel):
                             $status = (string) ($artikel['status'] ?? 'draft');
                             $badgeClass = match ($status) {
                                 'approved' => 'mz-badge-success',
@@ -63,12 +65,8 @@
                                 <?php if ($status === 'approved'): ?>
                                     <a href="<?= base_url('artikel/baca/' . ($artikel['slug'] ?: $artikel['id'])) ?>" class="btn btn-light btn-sm border" target="_blank">Lihat</a>
                                 <?php endif; ?>
-                                <?php if (in_array($status, ['pending', 'rejected'], true)): ?>
-                                    <button type="button" class="btn btn-light btn-sm border" onclick="editArtikel(<?= (int) $artikel['id'] ?>)">Edit</button>
-                                <?php endif; ?>
-                                <?php if ($status === 'rejected'): ?>
-                                    <button type="button" class="btn btn-light btn-sm border text-danger" onclick="hapusArtikel(<?= (int) $artikel['id'] ?>)">Hapus</button>
-                                <?php endif; ?>
+                                <button type="button" class="btn btn-light btn-sm border" onclick="editArtikel(<?= (int) $artikel['id'] ?>)">Edit</button>
+                                <button type="button" class="btn btn-light btn-sm border text-danger" onclick="hapusArtikel(<?= (int) $artikel['id'] ?>)">Hapus</button>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -96,13 +94,16 @@
                 <h5 class="modal-title" id="titleArtikel">Buat Artikel Baru</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <form id="formArtikel" enctype="multipart/form-data">
+            <form id="formArtikel" enctype="multipart/form-data" novalidate>
                 <?= csrf_field() ?>
                 <input type="hidden" id="artikelId">
                 <div class="modal-body">
+                    <div class="alert alert-light border small text-muted py-2 mb-3 d-none" id="editApprovedNotice">
+                        Artikel yang diubah akan dikirim kembali dengan status <strong>Menunggu</strong> untuk ditinjau admin sebelum tayang ulang.
+                    </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Judul <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="title" required>
+                        <input type="text" class="form-control" name="title" minlength="5" maxlength="150" placeholder="5–150 karakter" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Kategori <span class="text-danger">*</span></label>
@@ -115,12 +116,14 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Konten <span class="text-danger">*</span></label>
-                        <textarea class="form-control" name="content" id="contentArtikel" rows="5" required></textarea>
+                        <textarea class="form-control" name="content" id="contentArtikel" rows="5"></textarea>
+                        <div class="form-text">Minimal 20 karakter teks.</div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-semibold">Gambar <span class="text-danger">*</span></label>
-                        <input type="file" class="form-control" name="image" id="imageArtikel" accept="image/jpeg,image/jpg,image/png,image/webp" required>
-                        <small class="text-muted">Format: JPG, PNG, WEBP · Maksimal 2 MB</small>
+                        <label class="form-label small fw-semibold">Gambar <span class="text-danger" id="userImgReqMark">*</span></label>
+                        <input type="file" class="form-control" name="image" id="imageArtikel" accept="image/jpeg,image/jpg,image/png,image/webp">
+                        <div class="small text-muted mt-1 d-none" id="userCurrentImage"></div>
+                        <div class="form-text">Format: JPG, PNG, WEBP · Maksimal 2 MB. Kosongkan saat edit jika tidak ingin ganti gambar.</div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -156,9 +159,36 @@ $(function () {
         const $form = $(this);
         if ($form.data('submitting')) return;
 
-        $('#contentArtikel').val($('#contentArtikel').summernote('code') || '');
+        const title = ($form.find('[name="title"]').val() || '').trim();
+        const cat   = ($form.find('[name="category"]').val() || '').trim();
+        const html  = $('#contentArtikel').summernote('code') || '';
+        const plain = $('<div>').html(html).text().replace(/\s+/g, ' ').trim();
+        $('#contentArtikel').val(html);
 
         const id  = $('#artikelId').val();
+        const imgFile = $('#imageArtikel')[0].files[0];
+
+        if (title.length < 5 || title.length > 150) {
+            window.showToast('error', 'Judul artikel harus 5–150 karakter.');
+            return;
+        }
+        if (!cat) {
+            window.showToast('error', 'Silakan pilih kategori artikel.');
+            return;
+        }
+        if (plain.length < 20) {
+            window.showToast('error', 'Konten artikel minimal 20 karakter teks.');
+            return;
+        }
+        if (!id && !imgFile) {
+            window.showToast('error', 'Gambar artikel wajib diunggah.');
+            return;
+        }
+        if (imgFile && imgFile.size > 2 * 1024 * 1024) {
+            window.showToast('error', 'Ukuran gambar maksimal 2 MB.');
+            return;
+        }
+
         const url = id ? `${artikelBaseUrl}/pengguna/artikel/ubah/${id}` : `${artikelBaseUrl}/pengguna/artikel/tambah`;
         const $btn = $('#btnSubmitArtikel');
 
@@ -199,7 +229,9 @@ $(function () {
         $('#formArtikel')[0].reset();
         $('#artikelId').val('');
         $('#titleArtikel').text('Buat Artikel Baru');
-        $('#imageArtikel').attr('required', 'required');
+        $('#userImgReqMark').show();
+        $('#userCurrentImage').addClass('d-none').text('');
+        $('#editApprovedNotice').addClass('d-none');
         $('#contentArtikel').summernote('code', '');
     });
 });
@@ -212,7 +244,14 @@ function editArtikel(id) {
     $('[name="title"]').val(article.title);
     $('[name="category"]').val(article.category);
     $('#contentArtikel').summernote('code', article.content || '');
-    $('#imageArtikel').removeAttr('required');
+    $('#imageArtikel').val('');
+    $('#userImgReqMark').hide();
+    if (article.image) {
+        $('#userCurrentImage').text('Gambar saat ini: ' + article.image).removeClass('d-none');
+    } else {
+        $('#userCurrentImage').addClass('d-none').text('');
+    }
+    $('#editApprovedNotice').toggleClass('d-none', article.status !== 'approved');
     window.bsModalShow('#modalArtikel');
 }
 

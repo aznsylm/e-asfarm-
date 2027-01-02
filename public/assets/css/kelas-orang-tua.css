@@ -23,6 +23,28 @@
     flex-shrink: 0;
 }
 
+/* Info Bar datar tanpa border-left */
+.kot-info-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.65rem;
+    border: 1px solid #CFE3FA;
+    background: #F4F9FF;
+    color: var(--kot-navy);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.kot-info-bar.is-warning {
+    border-color: #FCD34D;
+    background: #FFFBEB;
+    color: #78350F;
+}
+
 .kot-week-card {
     border: 1px solid var(--kot-border);
     border-radius: 0.65rem;
@@ -31,21 +53,22 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: border-color 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
 }
 
 .kot-week-card.is-active {
-    border-left: 4px solid var(--kot-blue);
+    border-color: rgba(14, 122, 230, 0.5);
+    box-shadow: 0 2px 10px rgba(14, 122, 230, 0.08);
 }
 
 .kot-week-card.is-done {
-    border-left: 4px solid #16A34A;
+    border-color: #BBF7D0;
     background: #F8FCF9;
 }
 
 .kot-week-card.is-locked {
     background: var(--kot-surface-soft);
-    opacity: 0.82;
+    opacity: 0.8;
 }
 
 .kot-materi-list li {
@@ -53,11 +76,10 @@
     line-height: 1.5;
 }
 
-/* Panduan Cek BPOM — Solid Flat Standar Mazer (Zero Gradient) */
+/* Panduan Cek BPOM — Solid Flat Standar Mazer (Zero Gradient, Zero border-left) */
 .kot-bpom-card {
     background: #FFFFFF;
     border: 1px solid var(--kot-border);
-    border-left: 4px solid var(--kot-blue);
     color: var(--kot-navy);
 }
 
@@ -135,40 +157,255 @@
     gap: 0.5rem 1rem;
 }
 
+/* Kartu Materi di dalam Modal Belajar */
 .kot-materi-box {
     border: 1px solid var(--kot-border);
-    border-radius: 0.55rem;
+    border-radius: 0.65rem;
     padding: 1rem;
     margin-bottom: 1rem;
     background: #FFFFFF;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .kot-materi-box.is-done {
-    border-color: #16A34A;
-    background: #F8FFF9;
+    border-color: #BBF7D0;
+    background: #F9FEFA;
 }
 
+.kot-materi-viewer {
+    animation: kotFadeIn 0.18s ease-out;
+}
+
+@keyframes kotFadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Frame Gambar Auto-Fit (Landscape & Portrait tanpa terpotong/gepeng) */
+.kot-media-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--kot-surface-soft);
+    border: 1px solid var(--kot-border);
+    border-radius: 0.55rem;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.kot-media-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    border-radius: 0.4rem;
+    cursor: zoom-in;
+    transition: transform 0.18s ease;
+}
+
+.kot-media-img:hover {
+    transform: scale(1.01);
+}
+
+/* Tipografi Artikel Rich-Text yang Rapi */
 .kot-artikel-body {
-    padding: 0.9rem;
+    padding: 1rem 1.1rem;
     background: #F9FBFD;
     border: 1px solid var(--kot-border);
-    border-radius: 0.45rem;
+    border-radius: 0.55rem;
     font-size: 0.95rem;
-    line-height: 1.7;
+    line-height: 1.75;
+    color: var(--kot-navy);
     word-wrap: break-word;
     overflow-wrap: break-word;
+}
+
+.kot-artikel-body p {
+    margin-bottom: 0.85rem;
+}
+
+.kot-artikel-body p:last-child {
+    margin-bottom: 0;
+}
+
+.kot-artikel-body h3,
+.kot-artikel-body h4,
+.kot-artikel-body h5 {
+    font-weight: 700;
+    color: var(--kot-navy);
+    margin-top: 1.1rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.35;
+}
+
+.kot-artikel-body h3 { font-size: 1.1rem; }
+.kot-artikel-body h4 { font-size: 1.02rem; }
+.kot-artikel-body h5 { font-size: 0.96rem; }
+
+.kot-artikel-body ul,
+.kot-artikel-body ol {
+    padding-left: 1.35rem;
+    margin-bottom: 0.85rem;
+}
+
+.kot-artikel-body li {
+    margin-bottom: 0.35rem;
+}
+
+.kot-artikel-body blockquote {
+    margin: 0.85rem 0;
+    padding: 0.7rem 0.95rem;
+    background: #FFFFFF;
+    border: 1px solid var(--kot-border);
+    border-radius: 0.45rem;
+    color: #334155;
+    font-style: italic;
+}
+
+.kot-artikel-body a {
+    color: var(--kot-blue);
+    text-decoration: underline;
 }
 
 .kot-artikel-body img {
     max-width: 100%;
     height: auto;
-    border-radius: 0.35rem;
+    border-radius: 0.4rem;
 }
 
 .kot-artikel-body table {
     display: block;
     width: 100%;
     overflow-x: auto;
+}
+
+/* YouTube Thumbnail Click-to-Play Facade */
+.kot-yt-facade {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    background: #0F172A;
+    border: 1px solid var(--kot-border);
+    cursor: pointer;
+}
+
+.kot-yt-facade img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.kot-yt-facade:hover img {
+    transform: scale(1.02);
+    opacity: 0.92;
+}
+
+.kot-yt-play-btn {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(15, 23, 42, 0.35);
+    border: 0;
+    width: 100%;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.kot-yt-play-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--kot-blue);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    box-shadow: 0 6px 20px rgba(14, 122, 230, 0.45);
+    transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.kot-yt-facade:hover .kot-yt-play-circle {
+    transform: scale(1.07);
+    background: var(--kot-blue-dark);
+}
+
+.kot-yt-play-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    background: rgba(15, 23, 42, 0.72);
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+}
+
+/* Lightbox Fullscreen */
+.kot-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1085;
+    display: flex;
+    flex-direction: column;
+}
+
+.kot-lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.88);
+}
+
+.kot-lightbox-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.kot-lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(15, 23, 42, 0.7);
+    color: #FFFFFF;
+}
+
+.kot-lightbox-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.kot-lightbox-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    overflow: auto;
+}
+
+.kot-lightbox-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 0.4rem;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
 }
 
 .kot-quiz-card {
@@ -240,9 +477,8 @@
         padding: 0.85rem;
     }
 
-    #modalBelajar .modal-dialog {
-        margin: 0.35rem;
-        max-width: calc(100% - 0.7rem);
+    .kot-media-img {
+        max-height: 360px;
     }
 
     #modalBelajar .modal-body {

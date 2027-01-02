@@ -71,8 +71,8 @@
                 ], static fn ($v) => $v !== null && $v !== ''));
                 $exportUrl = base_url('admin/kelola-kelas/ekspor-monitoring') . ($exportQuery ? '?' . $exportQuery : '');
             ?>
-            <a href="<?= $exportUrl ?>" class="btn btn-sm btn-success">
-                <i class="bi bi-file-earmark-excel me-1"></i> Ekspor Excel (4 Sheet)
+            <a href="<?= esc($exportUrl, 'attr') ?>" class="btn btn-sm btn-success">
+                Ekspor Excel (4 Sheet)
             </a>
         </div>
     </div>

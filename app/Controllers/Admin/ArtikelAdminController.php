@@ -7,6 +7,7 @@ use App\Libraries\ImageOptimizer;
 use App\Models\ArticleModel;
 use App\Models\CategoryModel;
 use App\Models\UserModel;
+use App\Services\KelasOrangTua\KurikulumService;
 
 class ArtikelAdminController extends BaseController
 {
@@ -110,11 +111,17 @@ class ArtikelAdminController extends BaseController
         }
 
         if (! $this->validate([
-            'title'   => 'required|min_length[5]',
-            'content' => 'required|min_length[20]',
+            'title'   => 'required|min_length[5]|max_length[150]',
+            'content' => 'required',
             'image'   => 'uploaded[image]|max_size[image,2048]|is_image[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|ext_in[image,jpg,jpeg,png,webp]',
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+        }
+
+        $cleanContent = KurikulumService::sanitizeArtikelHtml((string) $this->request->getPost('content'));
+        $plainContent = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($cleanContent), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        if (mb_strlen($plainContent) < 20) {
+            return $this->response->setJSON(['success' => false, 'errors' => ['content' => 'Konten artikel minimal 20 karakter teks.']]);
         }
 
         $firstCategory = (new CategoryModel())->find($categories[0]);
@@ -129,10 +136,10 @@ class ArtikelAdminController extends BaseController
         ImageOptimizer::optimize(FCPATH . 'uploads/articles/' . $imageName);
 
         $status   = in_array($user->role, ['admin', 'superadmin'], true) ? 'approved' : 'pending';
-        $title    = (string) $this->request->getPost('title');
+        $title    = trim((string) $this->request->getPost('title'));
         $slug     = $this->articleModel->generateSlug($title);
         $seoTitle = $this->request->getPost('seo_title') ?: $title;
-        $metaDesc = $this->request->getPost('meta_description') ?: substr(strip_tags((string) $this->request->getPost('content')), 0, 160);
+        $metaDesc = $this->request->getPost('meta_description') ?: mb_substr($plainContent, 0, 160);
 
         $padukuhanId = null;
         if ($user->role === 'admin') {
@@ -147,13 +154,15 @@ class ArtikelAdminController extends BaseController
             'slug'             => $slug,
             'seo_title'        => $seoTitle,
             'meta_description' => $metaDesc,
-            'content'          => $this->request->getPost('content'),
+            'content'          => $cleanContent,
             'category'         => $firstCategory['name'],
             'image'            => $imageName,
             'author_id'        => ((int) $user->id > 0) ? (int) $user->id : null,
             'author_name'      => $user->username,
             'padukuhan_id'     => $padukuhanId,
             'status'           => $status,
+            'approved_by'      => ($status === 'approved' && (int) $user->id > 0) ? (int) $user->id : null,
+            'approved_at'      => ($status === 'approved') ? date('Y-m-d H:i:s') : null,
         ];
 
         if ($this->articleModel->insert($data)) {
@@ -187,10 +196,16 @@ class ArtikelAdminController extends BaseController
         }
 
         if (! $this->validate([
-            'title'   => 'required|min_length[5]',
-            'content' => 'required|min_length[20]',
+            'title'   => 'required|min_length[5]|max_length[150]',
+            'content' => 'required',
         ])) {
             return $this->response->setJSON(['success' => false, 'errors' => $this->validator->getErrors()]);
+        }
+
+        $cleanContent = KurikulumService::sanitizeArtikelHtml((string) $this->request->getPost('content'));
+        $plainContent = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($cleanContent), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+        if (mb_strlen($plainContent) < 20) {
+            return $this->response->setJSON(['success' => false, 'errors' => ['content' => 'Konten artikel minimal 20 karakter teks.']]);
         }
 
         $article       = $this->articleModel->find($id);
@@ -199,13 +214,13 @@ class ArtikelAdminController extends BaseController
             return $this->response->setJSON(['success' => false, 'message' => 'Artikel atau kategori tidak ditemukan']);
         }
 
-        $title = (string) $this->request->getPost('title');
+        $title = trim((string) $this->request->getPost('title'));
         $data  = [
             'title'            => $title,
             'slug'             => $this->articleModel->generateSlug($title, $id),
             'seo_title'        => $this->request->getPost('seo_title') ?: $title,
-            'meta_description' => $this->request->getPost('meta_description') ?: substr(strip_tags((string) $this->request->getPost('content')), 0, 160),
-            'content'          => $this->request->getPost('content'),
+            'meta_description' => $this->request->getPost('meta_description') ?: mb_substr($plainContent, 0, 160),
+            'content'          => $cleanContent,
             'category'         => $firstCategory['name'],
         ];
 

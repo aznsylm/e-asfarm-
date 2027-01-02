@@ -73,13 +73,21 @@ class SertifikatService
     }
 
     /** Render Kartu Kontrol Tumbuh Kembang & Swamedikasi ke PDF (A4 Portrait) */
-    public function renderKartuKontrolPdf(array $ortu, array $anak, array $riwayatTkb, array $riwayatSwamedikasi): string
-    {
+    public function renderKartuKontrolPdf(
+        array $ortu,
+        array $anak,
+        array $riwayatTkb,
+        array $riwayatSwamedikasi,
+        ?string $padukuhanNama = null,
+        ?int $usiaBulan = null
+    ): string {
         $html = view('kelas_orang_tua/peserta/pdf/kartu_kontrol', [
             'ortu'               => $ortu,
             'anak'               => $anak,
             'riwayatTkb'         => $riwayatTkb,
             'riwayatSwamedikasi' => $riwayatSwamedikasi,
+            'padukuhanNama'      => $padukuhanNama,
+            'usiaBulan'          => $usiaBulan,
             'tanggalCetak'       => date('d/m/Y H:i'),
         ]);
 

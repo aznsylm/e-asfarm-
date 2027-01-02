@@ -126,9 +126,73 @@
 }
 
 .site-header.is-scrolled {
-  background-color: rgba(255, 255, 255, 0.9);
+  background-color: #ffffff;
   border-bottom-color: rgba(19, 37, 58, 0.12);
-  box-shadow: 0 8px 28px rgba(19, 37, 58, 0.08);
+  box-shadow: 0 8px 24px rgba(19, 37, 58, 0.08);
+}
+
+/* Transparent-to-Solid Navbar khusus Beranda (menyatu dengan Hero, zero gradient) */
+body.page-home-hero .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .brand-link {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 5px 11px;
+  border-radius: 10px;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .nav-desktop > li > a {
+  color: #ffffff;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .nav-desktop > li > a::after {
+  background: #ffffff;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .nav-desktop > li > a:hover,
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .nav-desktop > li > a.active {
+  color: #ffffff;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .icon-btn {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .btn-enamel-ghost {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+body.page-home-hero .site-header:not(.is-scrolled):not(.is-drawer-open) .btn-enamel-ghost:hover {
+  background-color: #ffffff;
+  color: #13253A;
+  border-color: #ffffff;
+}
+
+body.page-home-hero .site-header.is-drawer-open {
+  background-color: #ffffff;
+  border-bottom-color: rgba(19, 37, 58, 0.12);
+  box-shadow: 0 8px 24px rgba(19, 37, 58, 0.1);
 }
 
 .site-header .header-main {

@@ -51,7 +51,9 @@
 
   function onScroll() {
     const y = window.scrollY || 0;
-    if (header) header.classList.toggle('is-scrolled', y > 16);
+    const isHomeHero = document.body.classList.contains('page-home-hero');
+    const threshold = isHomeHero ? 40 : 16;
+    if (header) header.classList.toggle('is-scrolled', y > threshold);
     if (scrollTopBtn) scrollTopBtn.classList.toggle('active', y > 320);
 
     if (readingBar) {
@@ -62,6 +64,23 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Pastikan navbar langsung solid saat drawer/dropdown dibuka di posisi atas
+  if (header) {
+    document.addEventListener('show.bs.dropdown', function (e) {
+      if (header.contains(e.target)) header.classList.add('is-drawer-open');
+    });
+    document.addEventListener('hide.bs.dropdown', function (e) {
+      if (header.contains(e.target)) header.classList.remove('is-drawer-open');
+    });
+    const moreSheet = document.getElementById('pubMoreSheet');
+    if (moreSheet) {
+      const obs = new MutationObserver(function () {
+        header.classList.toggle('is-drawer-open', moreSheet.classList.contains('is-open'));
+      });
+      obs.observe(moreSheet, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
 
   // 3. Announcement bar gentle rotation
   const annItems = document.querySelectorAll('[data-ann-item]');

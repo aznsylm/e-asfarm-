@@ -1,4 +1,4 @@
-const CACHE_NAME = 'e-asfarm-v15';
+const CACHE_NAME = 'e-asfarm-v16';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [

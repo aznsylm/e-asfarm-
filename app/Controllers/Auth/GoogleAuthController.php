@@ -39,10 +39,11 @@ class GoogleAuthController extends BaseController
         $error = trim((string) $this->request->getGet('error'));
         if ($error !== '') {
             $this->clearOAuthSession();
-            $msg = $error === 'access_denied'
-                ? 'Login dengan Google dibatalkan.'
-                : 'Otorisasi Google gagal: ' . $error;
-            return redirect()->to('/login')->with('error', $msg);
+            if ($error === 'access_denied') {
+                return redirect()->to('/login')->with('error', 'Login dengan Google dibatalkan.');
+            }
+            log_message('warning', 'Google OAuth callback error param: ' . $error);
+            return redirect()->to('/login')->with('error', 'Proses masuk dengan Google gagal. Silakan coba lagi.');
         }
 
         $incomingState  = (string) $this->request->getGet('state');

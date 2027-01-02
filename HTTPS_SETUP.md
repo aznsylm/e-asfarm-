@@ -71,3 +71,32 @@ Setelah setup, cek:
 2. Cek icon gembok di browser
 3. Coba login → harus tetap HTTPS
 4. Cek semua halaman tidak ada mixed content warning
+
+---
+
+## Google OAuth 2.0 di Production (HTTPS)
+
+### 1. Cookie Session Wajib `SameSite = Lax`
+Alur redirect lintas-domain dari `accounts.google.com` kembali ke `/auth/google/callback` membutuhkan cookie session dengan `SameSite=Lax` agar `google_oauth_state` dan `PKCE verifier` tidak hilang.
+- Pastikan di `.env` production:
+  ```ini
+  cookie.secure = true
+  cookie.samesite = 'Lax'
+  ```
+- **Jangan** set `cookie.samesite = 'Strict'` karena akan memicu error *"Sesi otorisasi Google tidak valid atau kedaluwarsa"* saat login.
+
+### 2. Konfigurasi `.env` Production untuk Google OAuth
+Pastikan URL callback menggunakan HTTPS dan cocok persis dengan Google Auth Platform:
+```ini
+app.baseURL = 'https://yourdomain.com/'
+GOOGLE_CLIENT_ID = 'your-client-id.apps.googleusercontent.com'
+GOOGLE_CLIENT_SECRET = 'your-client-secret'
+GOOGLE_REDIRECT_URI = 'https://yourdomain.com/auth/google/callback'
+```
+
+### 3. Checklist Google Auth Platform (Google Cloud Console)
+1. **Authorized JavaScript origins:** tambahkan `https://yourdomain.com`
+2. **Authorized redirect URIs:** tambahkan `https://yourdomain.com/auth/google/callback` (harus persis sama, termasuk `https://` dan tanpa trailing slash).
+3. **Audience (Publishing Status):** ubah status aplikasi dari *Testing* ke **In Production (Published)** agar seluruh akun Gmail pasien dapat langsung login tanpa harus didaftarkan manual di *Test Users*.
+4. **Mode Aplikasi:** pastikan `CI_ENVIRONMENT = production` di `.env` agar Debug Toolbar nonaktif dan performa halaman optimal.
+

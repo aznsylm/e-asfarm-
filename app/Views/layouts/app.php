@@ -48,15 +48,18 @@
   <!-- E-Asfarm Modular Enamel Design System -->
   <link rel="stylesheet" href="<?= base_url('assets/css/public/tokens.css') ?>">
   <link rel="stylesheet" href="<?= base_url('assets/css/public/base.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/css/public/components.css') ?>?v=20270108">
-  <link rel="stylesheet" href="<?= base_url('assets/css/public/pages.css') ?>?v=20270108">
+  <link rel="stylesheet" href="<?= base_url('assets/css/public/components.css') ?>?v=20270109">
+  <link rel="stylesheet" href="<?= base_url('assets/css/public/pages.css') ?>?v=20270109">
 
   <?= $this->renderSection('head') ?>
   <?= $this->renderSection('styles') ?>
 </head>
-<body>
+<?php $isHomeHeroPage = (service('uri')->getTotalSegments() === 0); ?>
+<body class="<?= $isHomeHeroPage ? 'page-home-hero' : '' ?>">
 
-  <?= $this->include('layouts/partials/announcement_bar') ?>
+  <?php if (! $isHomeHeroPage): ?>
+    <?= $this->include('layouts/partials/announcement_bar') ?>
+  <?php endif; ?>
   <?= $this->include('layouts/partials/navbar') ?>
 
   <main id="mainContent">

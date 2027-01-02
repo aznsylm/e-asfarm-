@@ -109,11 +109,14 @@ class KurikulumService
         return count($selesaiRows) >= count($materiWajib);
     }
 
-    /** Ambil batas lulus efektif: override modul -> global setting -> default 70 */
+    /** Ambil batas lulus efektif: override modul (> 0) -> global setting -> default 70 */
     public function getBatasLulusEfektif(array $modul): float
     {
         if (isset($modul['skor_minimal_lulus']) && $modul['skor_minimal_lulus'] !== null && $modul['skor_minimal_lulus'] !== '') {
-            return (float) $modul['skor_minimal_lulus'];
+            $override = (float) $modul['skor_minimal_lulus'];
+            if ($override > 0) {
+                return $override;
+            }
         }
         return (float) $this->pengaturanModel->getNilai('skor_minimal_lulus', '70');
     }
@@ -591,19 +594,131 @@ class KurikulumService
         ];
     }
 
-    /** Ubah URL YouTube/Vimeo biasa menjadi URL embed aman */
+    /** Ekstrak YouTube Video ID dari berbagai format URL YouTube */
+    public static function extractYoutubeId(?string $url): ?string
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+        if (preg_match('~(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $url, $m)) {
+            return $m[1];
+        }
+        return null;
+    }
+
+    /** Ubah URL YouTube / MP4 menjadi URL embed aman */
     public static function parseVideoEmbed(?string $url): ?string
     {
         $url = trim((string) $url);
         if ($url === '') {
             return null;
         }
-        if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $url, $m)) {
-            return 'https://www.youtube.com/embed/' . $m[1] . '?rel=0';
+        $ytId = self::extractYoutubeId($url);
+        if ($ytId !== null) {
+            return 'https://www.youtube.com/embed/' . $ytId . '?rel=0&modestbranding=1';
         }
         if (preg_match('~^https?://.+\.(mp4|webm)(\?.*)?$~i', $url)) {
             return $url;
         }
         return null;
+    }
+
+    /** Sanitasi HTML konten artikel (defense-in-depth anti-XSS & normalisasi konten kosong) */
+    public static function sanitizeArtikelHtml(string $html): string
+    {
+        $html = trim($html);
+        if ($html === '') {
+            return '';
+        }
+
+        // Normalisasi output kosong Summernote seperti <p><br></p>
+        $plainCheck = trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $plainCheck = preg_replace('/[\x{00A0}\s]+/u', '', $plainCheck) ?? '';
+        if ($plainCheck === '') {
+            return '';
+        }
+
+        $allowedTags = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h3', 'h4', 'h5', 'blockquote', 'a', 'code'];
+
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $prevUseErrors = libxml_use_internal_errors(true);
+        $dom->loadHTML(
+            '<?xml encoding="utf-8" ?><div id="kot-root">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        foreach (['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math'] as $dangerTag) {
+            $nodes = $dom->getElementsByTagName($dangerTag);
+            while ($nodes->length > 0) {
+                $node = $nodes->item(0);
+                if ($node && $node->parentNode) {
+                    $node->parentNode->removeChild($node);
+                }
+            }
+        }
+
+        $root = $dom->getElementById('kot-root');
+        if (! $root) {
+            return strip_tags($html);
+        }
+
+        $sanitizeNode = static function (\DOMNode $node) use (&$sanitizeNode, $allowedTags): void {
+            if ($node->hasChildNodes()) {
+                $children = [];
+                foreach ($node->childNodes as $child) {
+                    $children[] = $child;
+                }
+                foreach ($children as $child) {
+                    if ($child instanceof \DOMElement) {
+                        $tag = strtolower($child->tagName);
+                        if (! in_array($tag, $allowedTags, true)) {
+                            $sanitizeNode($child);
+                            while ($child->firstChild) {
+                                $node->insertBefore($child->firstChild, $child);
+                            }
+                            $node->removeChild($child);
+                            continue;
+                        }
+
+                        $attrsToRemove = [];
+                        foreach ($child->attributes as $attr) {
+                            $name = strtolower($attr->name);
+                            if ($tag === 'a' && $name === 'href') {
+                                $href = trim(html_entity_decode($attr->value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                                $hrefCheck = preg_replace('/[\x00-\x20]+/', '', $href) ?? '';
+                                if (! preg_match('#^(https?://|/|mailto:)#i', $hrefCheck)) {
+                                    $attrsToRemove[] = $attr->name;
+                                }
+                            } elseif ($tag === 'a' && $name === 'target') {
+                                if ($attr->value !== '_blank') {
+                                    $attrsToRemove[] = $attr->name;
+                                }
+                            } else {
+                                $attrsToRemove[] = $attr->name;
+                            }
+                        }
+                        foreach ($attrsToRemove as $attrName) {
+                            $child->removeAttribute($attrName);
+                        }
+                        if ($tag === 'a' && $child->getAttribute('target') === '_blank') {
+                            $child->setAttribute('rel', 'noopener noreferrer');
+                        }
+
+                        $sanitizeNode($child);
+                    }
+                }
+            }
+        };
+
+        $sanitizeNode($root);
+
+        $out = '';
+        foreach ($root->childNodes as $child) {
+            $out .= $dom->saveHTML($child);
+        }
+        return trim($out);
     }
 }

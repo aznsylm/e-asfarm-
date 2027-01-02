@@ -1,4 +1,79 @@
 <?= $this->extend('layouts/user_layout') ?>
+
+<?= $this->section('styles') ?>
+<style>
+.hk-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.75rem;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.hk-card:hover {
+    border-color: rgba(14, 122, 230, 0.35);
+    box-shadow: 0 6px 20px rgba(19, 37, 58, 0.06);
+}
+.hk-avatar-photo {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #EAF3FE;
+    flex-shrink: 0;
+}
+.hk-avatar-initial {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #EAF3FE;
+    color: #0E7AE6;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.hk-role-pill {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #0E7AE6;
+    background: #EAF3FE;
+    padding: 0.2rem 0.6rem;
+    border-radius: 99px;
+}
+.hk-wa-btn {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    border-radius: 0.55rem;
+}
+.hk-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+.hk-info-tile {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.6rem;
+    padding: 0.75rem 0.9rem;
+}
+@media (max-width: 767.98px) {
+    .hk-avatar-photo {
+        width: 72px;
+        height: 72px;
+    }
+    .hk-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+<?= $this->endSection() ?>
+
 <?= $this->section('content') ?>
 
 <?php
@@ -10,160 +85,173 @@ $waEtno = $apotekerList['etnomedisin'] ?? [
     'nama'  => 'apt. Emelda, M.Farm',
     'nomor' => '6285752334536',
 ];
+
 $fmtLocal = static function (string $num): string {
     $digits = preg_replace('/[^0-9]/', '', $num) ?? '';
-    return str_starts_with($digits, '62') ? '0' . substr($digits, 2) : $digits;
+    if (str_starts_with($digits, '62')) {
+        $digits = '0' . substr($digits, 2);
+    }
+    if (strlen($digits) >= 10) {
+        return substr($digits, 0, 4) . '-' . substr($digits, 4, 4) . '-' . substr($digits, 8);
+    }
+    return $digits;
 };
+
+$toWaNumber = static function (string $num): string {
+    $digits = preg_replace('/[^0-9]/', '', $num) ?? '';
+    if (str_starts_with($digits, '0')) {
+        return '62' . substr($digits, 1);
+    }
+    return $digits;
+};
+
+$namaPasien = trim((string) ($displayName ?? ''));
+$sapaNama   = $namaPasien !== '' ? "Saya {$namaPasien}" : 'Saya pengguna E-Asfarm';
+
+$waUrlKlinis = 'https://wa.me/' . $toWaNumber((string) $waKlinis['nomor']) . '?text=' . rawurlencode(
+    "Halo {$waKlinis['nama']}, {$sapaNama} dari layanan E-Asfarm. Saya ingin berkonsultasi mengenai penggunaan obat untuk keluarga."
+);
+$waUrlEtno = 'https://wa.me/' . $toWaNumber((string) $waEtno['nomor']) . '?text=' . rawurlencode(
+    "Halo {$waEtno['nama']}, {$sapaNama} dari layanan E-Asfarm. Saya ingin berkonsultasi mengenai perawatan tradisional dan herbal untuk keluarga."
+);
 ?>
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header" style="background:#13253A;color:#fff;">
-                <h3 class="card-title"><i class="bi bi-telephone mr-2"></i>Hubungi Tenaga Ahli E-Asfarm</h3>
+<!-- Pengantar Ringkas -->
+<div class="mb-3">
+    <p class="text-muted small mb-0">
+        Pilih kontak di bawah untuk berkonsultasi langsung melalui WhatsApp dengan Apoteker E-Asfarm atau Admin Padukuhan Anda.
+    </p>
+</div>
+
+<!-- Bagian 1: Kontak Apoteker E-Asfarm (2 Kontak Utama) -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-semibold text-dark mb-0">Konsultasi Apoteker E-Asfarm</h6>
+        <span class="small text-muted">Gratis &amp; Rahasia</span>
+    </div>
+
+    <div class="row g-3">
+        <!-- Apoteker 1: Klinis -->
+        <div class="col-md-6">
+            <div class="hk-card h-100 p-3 p-sm-4 d-flex flex-column justify-content-between">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="<?= base_url('assets/images/frontend-pages/Nurul.webp') ?>"
+                         alt="<?= esc($waKlinis['nama']) ?>"
+                         loading="lazy" decoding="async"
+                         class="hk-avatar-photo">
+                    <div class="min-w-0">
+                        <span class="hk-role-pill mb-1">Apoteker Klinis</span>
+                        <h5 class="fw-bold text-dark mb-1 fs-6"><?= esc($waKlinis['nama']) ?></h5>
+                        <div class="small text-muted"><?= esc($fmtLocal((string) $waKlinis['nomor'])) ?></div>
+                    </div>
+                </div>
+                <div>
+                    <p class="small text-muted mb-3">
+                        Konsultasi dosis obat apotek/dokter, aturan minum, dan keamanan obat keluarga.
+                    </p>
+                    <a href="<?= esc($waUrlKlinis, 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100 hk-wa-btn">
+                        <i class="bi bi-whatsapp"></i> Chat via WhatsApp
+                    </a>
+                </div>
             </div>
-            <div class="card-body">
-                <p class="text-muted mb-0">Jika Anda memiliki pertanyaan atau membutuhkan konsultasi kesehatan, silakan hubungi tenaga ahli kami melalui kontak WhatsApp di bawah ini.</p>
+        </div>
+
+        <!-- Apoteker 2: Etnomedisin -->
+        <div class="col-md-6">
+            <div class="hk-card h-100 p-3 p-sm-4 d-flex flex-column justify-content-between">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="<?= base_url('assets/images/frontend-pages/Emelda.webp') ?>"
+                         alt="<?= esc($waEtno['nama']) ?>"
+                         loading="lazy" decoding="async"
+                         class="hk-avatar-photo">
+                    <div class="min-w-0">
+                        <span class="hk-role-pill mb-1">Apoteker Etnomedisin</span>
+                        <h5 class="fw-bold text-dark mb-1 fs-6"><?= esc($waEtno['nama']) ?></h5>
+                        <div class="small text-muted"><?= esc($fmtLocal((string) $waEtno['nomor'])) ?></div>
+                    </div>
+                </div>
+                <div>
+                    <p class="small text-muted mb-3">
+                        Konsultasi pemanfaatan herbal, obat tradisional, dan perawatan pendukung di rumah.
+                    </p>
+                    <a href="<?= esc($waUrlEtno, 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100 hk-wa-btn">
+                        <i class="bi bi-whatsapp"></i> Chat via WhatsApp
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<?php if (isset($adminContacts) && ! empty($adminContacts)): ?>
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header" style="background:#13253A;color:#fff;">
-                <h3 class="card-title">Admin Padukuhan <?= esc($padukuhanName) ?></h3>
-            </div>
-            <div class="card-body">
-                <?php foreach ($adminContacts as $admin): ?>
-                <div class="row align-items-center <?= $admin !== end($adminContacts) ? 'mb-3 pb-3 border-bottom' : '' ?>">
-                    <div class="col-md-8 col-12 mb-2 mb-md-0">
-                        <h5 class="font-weight-bold mb-1"><?= esc($admin['full_name'] ?: $admin['username']) ?></h5>
-                        <p class="text-muted mb-0"><?= esc($admin['phone_number']) ?></p>
+<!-- Bagian 2: Kontak Admin Padukuhan Pasien -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-semibold text-dark mb-0">
+            Admin Padukuhan<?= ! empty($padukuhanName) ? ' — ' . esc($padukuhanName) : '' ?>
+        </h6>
+        <span class="small text-muted">Pendamping Wilayah</span>
+    </div>
+
+    <?php if (! empty($adminContacts)): ?>
+        <div class="hk-card p-3 p-sm-4">
+            <?php foreach ($adminContacts as $idx => $admin): ?>
+                <?php
+                    $admName  = trim((string) ($admin['full_name'] ?: $admin['username']));
+                    $admPhone = trim((string) ($admin['phone_number'] ?? ''));
+                    $admWaNum = $toWaNumber($admPhone);
+                    $admWaUrl = $admWaNum !== ''
+                        ? 'https://wa.me/' . $admWaNum . '?text=' . rawurlencode("Halo {$admName}, {$sapaNama} dari Padukuhan " . ($padukuhanName ?: '') . ". Saya ingin menanyakan informasi terkait layanan E-Asfarm.")
+                        : '';
+                ?>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 <?= $idx < count($adminContacts) - 1 ? 'pb-3 mb-3 border-bottom' : '' ?>">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="hk-avatar-initial"><?= esc(strtoupper(substr($admName, 0, 2))) ?></div>
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-dark text-truncate"><?= esc($admName) ?></div>
+                            <div class="small text-muted">
+                                Admin Padukuhan <?= esc($padukuhanName ?: '') ?>
+                                <?php if ($admPhone !== ''): ?>
+                                    · <?= esc($fmtLocal($admPhone)) ?>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-4 col-12 text-md-right">
-                        <a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', (string) $admin['phone_number'])) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                            <i class="bi bi-whatsapp mr-1"></i> Hubungi Admin
+                    <?php if ($admWaUrl !== ''): ?>
+                        <a href="<?= esc($admWaUrl, 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm hk-wa-btn px-3 flex-shrink-0">
+                            <i class="bi bi-whatsapp"></i> Hubungi Admin
                         </a>
-                    </div>
+                    <?php else: ?>
+                        <span class="small text-muted">Nomor belum tersedia</span>
+                    <?php endif; ?>
                 </div>
-                <?php endforeach; ?>
-            </div>
+            <?php endforeach; ?>
         </div>
-    </div>
-</div>
-<?php endif; ?>
-
-<div class="row">
-    <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column justify-content-between">
-                <div>
-                    <img src="<?= base_url('assets/images/frontend-pages/Nurul.webp') ?>" alt="<?= esc($waKlinis['nama']) ?>" loading="lazy" decoding="async" class="rounded-circle mb-3" style="width:130px;height:130px;object-fit:cover;">
-                    <h5 class="font-weight-bold"><?= esc($waKlinis['nama']) ?></h5>
-                    <p class="text-muted mb-2">Apoteker Klinis</p>
-                    <p class="text-muted small mb-3"><i class="bi bi-telephone mr-1"></i><?= esc($fmtLocal($waKlinis['nomor'])) ?></p>
-                </div>
-                <a href="https://wa.me/<?= esc($waKlinis['nomor']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                    <i class="bi bi-whatsapp mr-1"></i> Hubungi via WhatsApp
-                </a>
+    <?php elseif (empty($hasPadukuhan)): ?>
+        <div class="hk-card p-3 p-sm-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <div>
+                <div class="fw-semibold text-dark small mb-1">Padukuhan belum dipilih</div>
+                <div class="small text-muted">Pilih Padukuhan di profil Anda agar nomor kontak Admin Padukuhan setempat muncul di sini.</div>
             </div>
+            <a href="<?= base_url('pengguna/profil') ?>" class="btn btn-primary btn-sm flex-shrink-0">Pilih di Profil</a>
         </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column justify-content-between">
-                <div>
-                    <img src="<?= base_url('assets/images/frontend-pages/Emelda.webp') ?>" alt="<?= esc($waEtno['nama']) ?>" loading="lazy" decoding="async" class="rounded-circle mb-3" style="width:130px;height:130px;object-fit:cover;">
-                    <h5 class="font-weight-bold"><?= esc($waEtno['nama']) ?></h5>
-                    <p class="text-muted mb-2">Apoteker Bidang Etnomedisin</p>
-                    <p class="text-muted small mb-3"><i class="bi bi-telephone mr-1"></i><?= esc($fmtLocal($waEtno['nomor'])) ?></p>
-                </div>
-                <a href="https://wa.me/<?= esc($waEtno['nomor']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                    <i class="bi bi-whatsapp mr-1"></i> Hubungi via WhatsApp
-                </a>
-            </div>
+    <?php else: ?>
+        <div class="hk-card p-3 p-sm-4">
+            <div class="small text-muted">Kontak Admin untuk Padukuhan <strong><?= esc($padukuhanName) ?></strong> belum terdaftar saat ini. Silakan hubungi Apoteker E-Asfarm di atas.</div>
         </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column justify-content-between">
-                <div>
-                    <img src="<?= base_url('assets/images/frontend-pages/Eliza.webp') ?>" alt="apt. Eliza Dwinta" loading="lazy" decoding="async" class="rounded-circle mb-3" style="width:130px;height:130px;object-fit:cover;">
-                    <h5 class="font-weight-bold">apt. Eliza Dwinta, M.Pharm.Sci</h5>
-                    <p class="text-muted mb-2">Apoteker Bidang Kesehatan Mental</p>
-                    <p class="text-muted small mb-3"><i class="bi bi-telephone mr-1"></i>082226351616</p>
-                </div>
-                <a href="https://wa.me/6282226351616" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                    <i class="bi bi-whatsapp mr-1"></i> Hubungi via WhatsApp
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column justify-content-between">
-                <div>
-                    <img src="<?= base_url('assets/images/frontend-pages/Silvia.webp') ?>" alt="Silvia Rizki Syah Putri" loading="lazy" decoding="async" class="rounded-circle mb-3" style="width:130px;height:130px;object-fit:cover;">
-                    <h5 class="font-weight-bold">Silvia Rizki Syah Putri, S.Tr.Keb., M.Keb</h5>
-                    <p class="text-muted mb-2">Bidan</p>
-                    <p class="text-muted small mb-3"><i class="bi bi-telephone mr-1"></i>088233780554</p>
-                </div>
-                <a href="https://wa.me/6288233780554" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                    <i class="bi bi-whatsapp mr-1"></i> Hubungi via WhatsApp
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column justify-content-between">
-                <div>
-                    <img src="<?= base_url('assets/images/frontend-pages/Adelia.webp') ?>" alt="Adelia Kholila Putri" loading="lazy" decoding="async" class="rounded-circle mb-3" style="width:130px;height:130px;object-fit:cover;">
-                    <h5 class="font-weight-bold">Adelia Kholila Putri, S.Keb</h5>
-                    <p class="text-muted mb-2">Bidan</p>
-                    <p class="text-muted small mb-3"><i class="bi bi-telephone mr-1"></i>081297161149</p>
-                </div>
-                <a href="https://wa.me/6281297161149" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                    <i class="bi bi-whatsapp mr-1"></i> Hubungi via WhatsApp
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6 col-12 mb-3">
-        <div class="card h-100">
-            <div class="card-body text-center d-flex flex-column justify-content-between">
-                <div>
-                    <img src="<?= base_url('assets/images/frontend-pages/Indah.webp') ?>" alt="Wiji Indah Lestari" loading="lazy" decoding="async" class="rounded-circle mb-3" style="width:130px;height:130px;object-fit:cover;">
-                    <h5 class="font-weight-bold">Wiji Indah Lestari, S.Gz., M.K.M</h5>
-                    <p class="text-muted mb-2">Ahli Gizi</p>
-                    <p class="text-muted small mb-3"><i class="bi bi-telephone mr-1"></i>082293679312</p>
-                </div>
-                <a href="https://wa.me/6282293679312" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-block">
-                    <i class="bi bi-whatsapp mr-1"></i> Hubungi via WhatsApp
-                </a>
-            </div>
-        </div>
-    </div>
+    <?php endif; ?>
 </div>
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="alert alert-info">
-            <h5><i class="bi bi-info-circle mr-1"></i> Informasi Layanan</h5>
-            <ul class="mb-0">
-                <li>Layanan konsultasi tersedia pada hari kerja (Senin - Jumat).</li>
-                <li>Waktu respon maksimal 1x24 jam.</li>
-                <li>Untuk kondisi darurat, segera hubungi fasilitas kesehatan terdekat.</li>
-                <li>Konsultasi bersifat gratis dan rahasia.</li>
-            </ul>
+<!-- Bagian 3: Informasi Layanan Ringkas -->
+<div class="hk-card p-3 p-sm-4">
+    <h6 class="fw-semibold text-dark mb-3">Informasi Layanan</h6>
+    <div class="hk-info-grid">
+        <div class="hk-info-tile">
+            <div class="small fw-semibold text-dark mb-1">Jam Layanan</div>
+            <div class="small text-muted">Hari kerja (Senin – Jumat), waktu respons maksimal 1×24 jam.</div>
+        </div>
+        <div class="hk-info-tile">
+            <div class="small fw-semibold text-dark mb-1">Kondisi Darurat</div>
+            <div class="small text-muted">Segera kunjungi Puskesmas, IGD, atau fasilitas kesehatan terdekat.</div>
         </div>
     </div>
 </div>

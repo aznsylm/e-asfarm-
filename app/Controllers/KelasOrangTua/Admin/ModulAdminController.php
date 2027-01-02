@@ -5,7 +5,9 @@ namespace App\Controllers\KelasOrangTua\Admin;
 use App\Controllers\BaseController;
 use App\Libraries\ImageOptimizer;
 use App\Models\KelasOrangTua\ModulMingguanModel;
+use App\Models\KelasOrangTua\PengaturanModel;
 use App\Models\KelasOrangTua\SoalKuisModel;
+use App\Services\KelasOrangTua\KurikulumService;
 
 class ModulAdminController extends BaseController
 {
@@ -13,6 +15,7 @@ class ModulAdminController extends BaseController
     {
         $isSuperAdmin = session()->get('role') === 'superadmin';
         $modulList    = (new ModulMingguanModel())->orderBy('nomor_minggu', 'ASC')->findAll();
+        $skorDefault  = (float) (new PengaturanModel())->getNilai('skor_minimal_lulus', '70');
 
         $soalCounts = [];
         $rows       = (new SoalKuisModel())->select('modul_id, COUNT(id) as jml')->where('aktif', 1)->groupBy('modul_id')->findAll();
@@ -26,6 +29,7 @@ class ModulAdminController extends BaseController
             'isSuperAdmin' => $isSuperAdmin,
             'modulList'    => $modulList,
             'soalCounts'   => $soalCounts,
+            'skorDefault'  => $skorDefault,
         ]);
     }
 
@@ -47,11 +51,21 @@ class ModulAdminController extends BaseController
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'pesan' => "Modul untuk Minggu {$minggu} sudah ada."]);
         }
 
+        $payload = $this->extractModulPayload();
+
+        // Guard integritas: modul baru belum punya soal kuis, arahkan simpan sebagai Draft/Siap Unggah dulu
+        if ($payload['status_konten'] === 'aktif') {
+            return $this->response->setStatusCode(422)->setJSON([
+                'status' => 'error',
+                'pesan'  => 'Modul baru belum memiliki soal Mini Quiz. Simpan sebagai Draft atau Siap Unggah terlebih dahulu, lalu tambahkan minimal 1 soal aktif.',
+            ]);
+        }
+
         $fileArtikel = null;
         $filePoster  = null;
         try {
-            $fileArtikel = $this->handleUploadPdf('file_artikel');
-            $filePoster  = $this->handleUploadPoster('file_poster');
+            $fileArtikel = $this->handleUploadImage('file_artikel', 'artikel', 'Gambar artikel');
+            $filePoster  = $this->handleUploadImage('file_poster', 'poster', 'Gambar poster');
         } catch (\Throwable $e) {
             if ($fileArtikel) {
                 $this->deleteOldFile('artikel', $fileArtikel);
@@ -60,14 +74,12 @@ class ModulAdminController extends BaseController
         }
 
         $actorId                 = (int) session()->get('user_id');
-        $payload                 = $this->extractModulPayload();
         $payload['file_artikel'] = $fileArtikel;
         $payload['file_poster']  = $filePoster;
         $payload['dibuat_oleh']  = $actorId > 0 ? $actorId : null;
 
         try {
             if ($softRow) {
-                // Pulihkan & timpa baris soft-deleted agar tidak menabrak UNIQUE(nomor_minggu)
                 $payload['dihapus_pada'] = null;
                 $model->withDeleted()->update((int) $softRow['id'], $payload);
             } else {
@@ -102,49 +114,76 @@ class ModulAdminController extends BaseController
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'pesan' => $validation]);
         }
 
-        $minggu = (int) $this->request->getPost('nomor_minggu');
+        $minggu   = (int) $this->request->getPost('nomor_minggu');
         $duplikat = $model->withDeleted()->where('nomor_minggu', $minggu)->where('id !=', $id)->first();
         if ($duplikat) {
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'pesan' => "Nomor Minggu {$minggu} sudah dipakai modul lain."]);
         }
 
+        $newArtikel = null;
+        $newPoster  = null;
         try {
-            $newArtikel = $this->handleUploadPdf('file_artikel');
-            $newPoster  = $this->handleUploadPoster('file_poster');
+            $newArtikel = $this->handleUploadImage('file_artikel', 'artikel', 'Gambar artikel');
+            $newPoster  = $this->handleUploadImage('file_poster', 'poster', 'Gambar poster');
         } catch (\Throwable $e) {
+            if ($newArtikel) {
+                $this->deleteOldFile('artikel', $newArtikel);
+            }
             return $this->response->setStatusCode(422)->setJSON(['status' => 'error', 'pesan' => $e->getMessage()]);
         }
 
-        $payload = $this->extractModulPayload();
-        if ($newArtikel !== null) {
-            $this->deleteOldFile('artikel', $modul['file_artikel'] ?? null);
-            $payload['file_artikel'] = $newArtikel;
-        }
-        if ($newPoster !== null) {
-            $this->deleteOldFile('poster', $modul['file_poster'] ?? null);
-            $payload['file_poster'] = $newPoster;
-        }
+        $payload        = $this->extractModulPayload();
+        $hapusArtikel   = $this->request->getPost('hapus_file_artikel') === '1';
+        $hapusPoster    = $this->request->getPost('hapus_file_poster') === '1';
+        $effArtikel     = $newArtikel ?? ($hapusArtikel ? null : ($modul['file_artikel'] ?? null));
+        $effPoster      = $newPoster ?? ($hapusPoster ? null : ($modul['file_poster'] ?? null));
 
         // Guard integritas: modul berstatus 'aktif' wajib punya minimal 1 materi & minimal 1 soal kuis aktif
         if ($payload['status_konten'] === 'aktif') {
-            $effArtikel = $payload['file_artikel'] ?? ($modul['file_artikel'] ?? null);
-            $effPoster  = $payload['file_poster'] ?? ($modul['file_poster'] ?? null);
-            $hasMateri  = ! empty($payload['konten_artikel']) || ! empty($effArtikel) || ! empty($effPoster) || ! empty($payload['url_video']);
+            $hasMateri = ! empty($payload['konten_artikel']) || ! empty($effArtikel) || ! empty($effPoster) || ! empty($payload['url_video']);
             if (! $hasMateri) {
+                if ($newArtikel) {
+                    $this->deleteOldFile('artikel', $newArtikel);
+                }
+                if ($newPoster) {
+                    $this->deleteOldFile('poster', $newPoster);
+                }
                 return $this->response->setStatusCode(422)->setJSON([
                     'status' => 'error',
                     'pesan'  => 'Modul tidak dapat diaktifkan tanpa minimal 1 materi (artikel, poster, atau video).',
                 ]);
             }
-            $soalAktifCount = (new \App\Models\KelasOrangTua\SoalKuisModel())
+            $soalAktifCount = (new SoalKuisModel())
                 ->where(['modul_id' => $id, 'aktif' => 1])
                 ->countAllResults();
             if ($soalAktifCount < 1) {
+                if ($newArtikel) {
+                    $this->deleteOldFile('artikel', $newArtikel);
+                }
+                if ($newPoster) {
+                    $this->deleteOldFile('poster', $newPoster);
+                }
                 return $this->response->setStatusCode(422)->setJSON([
                     'status' => 'error',
                     'pesan'  => 'Modul tidak dapat diaktifkan sebelum memiliki minimal 1 soal Mini Quiz aktif.',
                 ]);
             }
+        }
+
+        if ($newArtikel !== null) {
+            $this->deleteOldFile('artikel', $modul['file_artikel'] ?? null);
+            $payload['file_artikel'] = $newArtikel;
+        } elseif ($hapusArtikel) {
+            $this->deleteOldFile('artikel', $modul['file_artikel'] ?? null);
+            $payload['file_artikel'] = null;
+        }
+
+        if ($newPoster !== null) {
+            $this->deleteOldFile('poster', $modul['file_poster'] ?? null);
+            $payload['file_poster'] = $newPoster;
+        } elseif ($hapusPoster) {
+            $this->deleteOldFile('poster', $modul['file_poster'] ?? null);
+            $payload['file_poster'] = null;
         }
 
         $model->update($id, $payload);
@@ -171,26 +210,64 @@ class ModulAdminController extends BaseController
         $rules = [
             'nomor_minggu'       => 'required|is_natural_no_zero|less_than_equal_to[52]',
             'nomor_tahap'        => 'required|is_natural_no_zero|less_than_equal_to[10]',
-            'nama_tahap'         => 'required|max_length[100]',
-            'judul_artikel'      => 'required|max_length[255]',
-            'judul_poster'       => 'required|max_length[255]',
-            'judul_video'        => 'required|max_length[255]',
+            'nama_tahap'         => 'required|min_length[3]|max_length[100]',
+            'judul_artikel'      => 'required|min_length[5]|max_length[150]',
+            'judul_poster'       => 'required|min_length[5]|max_length[150]',
+            'judul_video'        => 'required|min_length[5]|max_length[150]',
             'url_video'          => 'permit_empty|valid_url_strict|max_length[500]',
             'skor_minimal_lulus' => 'permit_empty|decimal|greater_than_equal_to[0]|less_than_equal_to[100]',
             'status_konten'      => 'required|in_list[draft,siap_unggah,aktif]',
         ];
 
-        if (! $this->validate($rules)) {
+        $messages = [
+            'judul_artikel' => [
+                'required'   => 'Judul artikel wajib diisi.',
+                'min_length' => 'Judul artikel minimal 5 karakter.',
+                'max_length' => 'Judul artikel maksimal 150 karakter.',
+            ],
+            'judul_poster' => [
+                'required'   => 'Judul poster wajib diisi.',
+                'min_length' => 'Judul poster minimal 5 karakter.',
+                'max_length' => 'Judul poster maksimal 150 karakter.',
+            ],
+            'judul_video' => [
+                'required'   => 'Judul video wajib diisi.',
+                'min_length' => 'Judul video minimal 5 karakter.',
+                'max_length' => 'Judul video maksimal 150 karakter.',
+            ],
+            'url_video' => [
+                'valid_url_strict' => 'URL video harus berupa tautan yang valid (diawali https://).',
+            ],
+            'skor_minimal_lulus' => [
+                'decimal'               => 'Skor minimal lulus harus berupa angka.',
+                'greater_than_equal_to' => 'Skor minimal lulus harus antara 0 (default) sampai 100.',
+                'less_than_equal_to'    => 'Skor minimal lulus maksimal 100.',
+            ],
+        ];
+
+        if (! $this->validate($rules, $messages)) {
             return implode(' ', $this->validator->getErrors());
         }
+
+        // Validasi format URL video (YouTube atau tautan video langsung .mp4/.webm)
+        $urlVideo = trim((string) $this->request->getPost('url_video'));
+        if ($urlVideo !== '' && KurikulumService::parseVideoEmbed($urlVideo) === null) {
+            return 'URL video harus berupa tautan YouTube (youtube.com / youtu.be) atau file video langsung (.mp4 / .webm).';
+        }
+
         return true;
     }
 
     private function extractModulPayload(): array
     {
         $skorRaw = trim((string) $this->request->getPost('skor_minimal_lulus'));
-        $konten  = (string) $this->request->getPost('konten_artikel');
-        $konten  = $this->sanitizeHtml($konten);
+        $skorVal = null;
+        if ($skorRaw !== '') {
+            $num     = (float) $skorRaw;
+            $skorVal = $num > 0 ? $num : null; // 0 = gunakan nilai standar default global
+        }
+
+        $konten = KurikulumService::sanitizeArtikelHtml((string) $this->request->getPost('konten_artikel'));
 
         return [
             'nomor_minggu'       => (int) $this->request->getPost('nomor_minggu'),
@@ -204,54 +281,31 @@ class ModulAdminController extends BaseController
             'url_video'          => trim((string) $this->request->getPost('url_video')) ?: null,
             'penanda_utama'      => $this->request->getPost('penanda_utama') ? 1 : 0,
             'keterangan_utama'   => trim((string) $this->request->getPost('keterangan_utama')) ?: null,
-            'skor_minimal_lulus' => $skorRaw !== '' ? (float) $skorRaw : null,
+            'skor_minimal_lulus' => $skorVal,
             'status_konten'      => (string) $this->request->getPost('status_konten'),
         ];
     }
 
-    private function handleUploadPdf(string $field): ?string
+    private function handleUploadImage(string $field, string $folder, string $label): ?string
     {
         $file = $this->request->getFile($field);
         if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
             return null;
         }
         if (! $file->isValid()) {
-            throw new \RuntimeException('File PDF artikel tidak valid.');
+            throw new \RuntimeException("{$label} tidak valid atau gagal diunggah.");
         }
-        if ($file->getSize() > 5 * 1024 * 1024) {
-            throw new \RuntimeException('Ukuran file PDF artikel maksimal 5 MB.');
-        }
-        if ($file->getMimeType() !== 'application/pdf' || strtolower($file->getExtension()) !== 'pdf') {
-            throw new \RuntimeException('File artikel harus berformat PDF.');
-        }
-
-        $targetDir = FCPATH . 'uploads/kelas_orang_tua/artikel';
-        if (! is_dir($targetDir)) {
-            mkdir($targetDir, 0755, true);
-        }
-        $newName = $file->getRandomName();
-        $file->move($targetDir, $newName);
-        return $newName;
-    }
-
-    private function handleUploadPoster(string $field): ?string
-    {
-        $file = $this->request->getFile($field);
-        if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
-            return null;
-        }
-        if (! $file->isValid()) {
-            throw new \RuntimeException('File gambar poster tidak valid.');
-        }
-        if ($file->getSize() > 4 * 1024 * 1024) {
-            throw new \RuntimeException('Ukuran file poster maksimal 4 MB.');
+        if ($file->getSize() > 2 * 1024 * 1024) {
+            throw new \RuntimeException("Ukuran {$label} maksimal 2 MB.");
         }
         $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-        if (! in_array($file->getMimeType(), $allowedMimes, true)) {
-            throw new \RuntimeException('File poster harus berupa gambar JPG, PNG, atau WebP.');
+        $allowedExts  = ['jpg', 'jpeg', 'png', 'webp'];
+        $ext          = strtolower($file->getClientExtension() ?: $file->getExtension());
+        if (! in_array($file->getMimeType(), $allowedMimes, true) || ! in_array($ext, $allowedExts, true)) {
+            throw new \RuntimeException("{$label} harus berformat JPG, PNG, atau WebP.");
         }
 
-        $targetDir = FCPATH . 'uploads/kelas_orang_tua/poster';
+        $targetDir = FCPATH . 'uploads/kelas_orang_tua/' . $folder;
         if (! is_dir($targetDir)) {
             mkdir($targetDir, 0755, true);
         }
@@ -274,98 +328,5 @@ class ModulAdminController extends BaseController
         if (is_file($path)) {
             @unlink($path);
         }
-    }
-
-    private function sanitizeHtml(string $html): string
-    {
-        $html = trim($html);
-        if ($html === '') {
-            return '';
-        }
-
-        $allowedTags = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h3', 'h4', 'h5', 'blockquote', 'a', 'code'];
-
-        $dom = new \DOMDocument('1.0', 'UTF-8');
-        $prevUseErrors = libxml_use_internal_errors(true);
-        $dom->loadHTML(
-            '<?xml encoding="utf-8" ?><div id="kot-root">' . $html . '</div>',
-            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
-        );
-        libxml_clear_errors();
-        libxml_use_internal_errors($prevUseErrors);
-
-        // Buang elemen berbahaya beserta seluruh isinya
-        foreach (['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math'] as $dangerTag) {
-            $nodes = $dom->getElementsByTagName($dangerTag);
-            while ($nodes->length > 0) {
-                $node = $nodes->item(0);
-                if ($node && $node->parentNode) {
-                    $node->parentNode->removeChild($node);
-                }
-            }
-        }
-
-        $root = $dom->getElementById('kot-root');
-        if (! $root) {
-            return strip_tags($html);
-        }
-
-        $sanitizeNode = static function (\DOMNode $node) use (&$sanitizeNode, $allowedTags): void {
-            if ($node->hasChildNodes()) {
-                $children = [];
-                foreach ($node->childNodes as $child) {
-                    $children[] = $child;
-                }
-                foreach ($children as $child) {
-                    if ($child instanceof \DOMElement) {
-                        $tag = strtolower($child->tagName);
-                        if (! in_array($tag, $allowedTags, true)) {
-                            // Unwrap tag tidak diizinkan (pertahankan teks aman)
-                            $sanitizeNode($child);
-                            while ($child->firstChild) {
-                                $node->insertBefore($child->firstChild, $child);
-                            }
-                            $node->removeChild($child);
-                            continue;
-                        }
-
-                        // Bersihkan seluruh atribut berbahaya (on*, style, javascript:, data:)
-                        $attrsToRemove = [];
-                        foreach ($child->attributes as $attr) {
-                            $name = strtolower($attr->name);
-                            if ($tag === 'a' && $name === 'href') {
-                                $href = trim(html_entity_decode($attr->value, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-                                $hrefCheck = preg_replace('/[\x00-\x20]+/', '', $href) ?? '';
-                                if (! preg_match('#^(https?://|/|mailto:)#i', $hrefCheck)) {
-                                    $attrsToRemove[] = $attr->name;
-                                }
-                            } elseif ($tag === 'a' && $name === 'target') {
-                                if ($attr->value !== '_blank') {
-                                    $attrsToRemove[] = $attr->name;
-                                }
-                            } else {
-                                $attrsToRemove[] = $attr->name;
-                            }
-                        }
-                        foreach ($attrsToRemove as $attrName) {
-                            $child->removeAttribute($attrName);
-                        }
-                        if ($tag === 'a' && $child->getAttribute('target') === '_blank') {
-                            $child->setAttribute('rel', 'noopener noreferrer');
-                        }
-
-                        $sanitizeNode($child);
-                    }
-                }
-            }
-        };
-
-        $sanitizeNode($root);
-
-        $out = '';
-        foreach ($root->childNodes as $child) {
-            $out .= $dom->saveHTML($child);
-        }
-        return trim($out);
     }
 }

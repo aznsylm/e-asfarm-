@@ -13,7 +13,7 @@
                 <div class="col-sm-6">
                     <label class="form-label small fw-semibold">Jenis Pengisian <span class="text-danger">*</span></label>
                     <select name="jenis_pengisian" class="form-select form-select-sm" required>
-                        <option value="Pengisian Awal (Baseline)">Pengisian Awal (Baseline)</option>
+                        <option value="Pengisian Awal">Pengisian Awal</option>
                         <option value="Pemantauan Bulanan">Pemantauan Bulanan</option>
                         <option value="Saat Anak Sakit" selected>Saat Anak Sakit</option>
                     </select>
@@ -45,12 +45,12 @@
             <div class="row g-3 mb-3">
                 <div class="col-sm-4">
                     <label class="form-label small fw-semibold">Lama Keluhan (Hari) <span class="text-danger">*</span></label>
-                    <input type="number" min="0" max="60" name="lama_keluhan_hari" class="form-control form-control-sm" value="1" required>
+                    <input type="number" min="1" max="60" name="lama_keluhan_hari" class="form-control form-control-sm" value="1" required>
                     <div class="form-text">Maks. 60 hari.</div>
                 </div>
                 <div class="col-sm-8">
                     <label class="form-label small fw-semibold">Obat dari Apotek / Dokter <span class="text-danger">*</span></label>
-                    <input type="text" name="obat_kimia" maxlength="500" class="form-control form-control-sm" placeholder="Contoh: Parasetamol sirup 3x5 ml" required>
+                    <input type="text" name="obat_kimia" minlength="2" maxlength="500" class="form-control form-control-sm" placeholder="Contoh: Parasetamol sirup 3x5 ml" required>
                     <div class="form-text">Tulis nama &amp; dosis, atau isi "Tidak ada".</div>
                 </div>
             </div>
@@ -75,7 +75,7 @@
             </div>
 
             <div class="p-3 rounded bg-light border mb-3">
-                <label class="form-label small fw-semibold text-dark mb-2">Perawatan Tradisional (Luar Tubuh)</label>
+                <label class="form-label small fw-semibold text-dark mb-2">Perawatan Tradisional — Luar Tubuh <span class="text-muted fw-normal">(Opsional)</span></label>
                 <div class="row g-2">
                     <?php foreach (($opsiForm['etnomedisin'] ?? []) as $op): ?>
                         <div class="col-sm-6">
@@ -90,7 +90,7 @@
             </div>
 
             <div class="p-3 rounded bg-light border mb-3">
-                <label class="form-label small fw-semibold text-dark mb-2">Herbal / Bahan Alami (Diminum)</label>
+                <label class="form-label small fw-semibold text-dark mb-2">Herbal / Bahan Alami — Diminum <span class="text-muted fw-normal">(Opsional)</span></label>
                 <div class="row g-2">
                     <?php foreach (($opsiForm['herbal'] ?? []) as $op): ?>
                         <div class="col-sm-6">

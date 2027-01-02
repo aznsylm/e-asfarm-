@@ -181,6 +181,34 @@ class PesertaController extends BaseController
             $namaOrtu = preg_replace('/\s+/u', ' ', trim((string) $this->request->getPost('nama_ortu'))) ?? '';
             $alamat   = preg_replace('/\s+/u', ' ', trim((string) $this->request->getPost('alamat_domisili'))) ?? '';
 
+            $rawAlergi   = (string) $this->request->getPost('riwayat_alergi');
+            $alergiParts = array_filter(array_map(static function (string $item): string {
+                $clean = preg_replace('/\s+/u', ' ', trim(strip_tags($item))) ?? '';
+                return $clean;
+            }, explode(',', $rawAlergi)), static function (string $item): bool {
+                $low = mb_strtolower($item);
+                return $item !== '' && $low !== 'tidak ada' && $low !== '-';
+            });
+
+            $alergiUnique = [];
+            $seenLower    = [];
+            foreach ($alergiParts as $item) {
+                $low = mb_strtolower($item);
+                if (! isset($seenLower[$low])) {
+                    $seenLower[$low] = true;
+                    $alergiUnique[]  = $item;
+                }
+            }
+
+            if (count($alergiUnique) > 10) {
+                return redirect()->back()->withInput()->with('error', 'Riwayat alergi obat atau herbal maksimal 10 item.');
+            }
+
+            $alergiFinal = ! empty($alergiUnique) ? implode(', ', $alergiUnique) : 'Tidak ada';
+            if (mb_strlen($alergiFinal) > 255) {
+                return redirect()->back()->withInput()->with('error', 'Total panjang teks riwayat alergi maksimal 255 karakter.');
+            }
+
             $db = \Config\Database::connect();
             $db->transStart();
 
@@ -205,13 +233,13 @@ class PesertaController extends BaseController
                 $ortuId                      = (int) $ortuModel->insert($ortuPayload, true);
             }
 
-            $alergi      = trim((string) $this->request->getPost('riwayat_alergi'));
+            $namaAnak    = preg_replace('/\s+/u', ' ', trim((string) $this->request->getPost('nama_anak'))) ?? '';
             $anakPayload = [
                 'orang_tua_id'   => $ortuId,
-                'nama_anak'      => trim((string) $this->request->getPost('nama_anak')),
+                'nama_anak'      => $namaAnak,
                 'tanggal_lahir'  => $tglLahir,
                 'jenis_kelamin'  => (string) $this->request->getPost('jenis_kelamin'),
-                'riwayat_alergi' => $alergi !== '' ? $alergi : 'Tidak ada',
+                'riwayat_alergi' => $alergiFinal,
                 'anak_utama'     => 1,
             ];
 
@@ -228,6 +256,38 @@ class PesertaController extends BaseController
                 'address'      => $alamat !== '' ? $alamat : null,
                 'padukuhan_id' => $padukuhanId,
             ]);
+
+            // Sinkronkan otomatis data anak ke Monitoring Balita (/admin/monitoring/balita)
+            $monBalitaModel = new \App\Models\MonitoringBalita\MonitoringBalitaModel();
+            $monBalita      = $monBalitaModel->getByUserIdAndCategory($userId, 'balita');
+            if ($monBalita) {
+                $monBalitaId = (int) $monBalita['id'];
+            } else {
+                $monBalitaId = (int) $monBalitaModel->insert([
+                    'user_id'  => $userId,
+                    'kategori' => 'balita',
+                ], true);
+            }
+
+            if ($monBalitaId > 0) {
+                $nowStr    = date('Y-m-d H:i:s');
+                $identTbl  = $db->table('monitoring_balita_identitas');
+                $existing  = $identTbl->where('monitoring_balita_id', $monBalitaId)->get()->getRowArray();
+                $identData = [
+                    'nama_anak'     => $namaAnak,
+                    'tanggal_lahir' => $tglLahir,
+                    'nama_wali'     => $namaOrtu,
+                    'no_hp_wali'    => $rawWa,
+                    'updated_at'    => $nowStr,
+                ];
+                if ($existing) {
+                    $identTbl->where('id', (int) $existing['id'])->update($identData);
+                } else {
+                    $identData['monitoring_balita_id'] = $monBalitaId;
+                    $identData['created_at']           = $nowStr;
+                    $identTbl->insert($identData);
+                }
+            }
 
             $db->transComplete();
 
@@ -298,6 +358,8 @@ class PesertaController extends BaseController
             ->first();
 
         $materiWajib = $service->getMateriWajib($modul);
+        $youtubeId   = KurikulumService::extractYoutubeId($modul['url_video'] ?? null);
+        $kontenAman  = KurikulumService::sanitizeArtikelHtml((string) ($modul['konten_artikel'] ?? ''));
 
         return $this->response->setJSON([
             'status' => 'sukses',
@@ -309,12 +371,14 @@ class PesertaController extends BaseController
                 'penanda_utama'        => (bool) $modul['penanda_utama'],
                 'keterangan_utama'     => $modul['keterangan_utama'],
                 'judul_artikel'        => $modul['judul_artikel'],
-                'konten_artikel'       => $modul['konten_artikel'],
+                'konten_artikel'       => $kontenAman !== '' ? $kontenAman : null,
                 'file_artikel_url'     => ! empty($modul['file_artikel']) ? base_url('uploads/kelas_orang_tua/artikel/' . $modul['file_artikel']) : null,
                 'judul_poster'         => $modul['judul_poster'],
                 'file_poster_url'      => ! empty($modul['file_poster']) ? base_url('uploads/kelas_orang_tua/poster/' . $modul['file_poster']) : null,
                 'judul_video'          => $modul['judul_video'],
                 'url_video'            => $modul['url_video'],
+                'youtube_id'           => $youtubeId,
+                'video_thumbnail_url'  => $youtubeId ? 'https://i.ytimg.com/vi/' . $youtubeId . '/hqdefault.jpg' : null,
                 'video_embed_url'      => KurikulumService::parseVideoEmbed($modul['url_video'] ?? null),
                 'materi_wajib'         => $materiWajib,
                 'progres'              => $progresMap,

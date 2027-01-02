@@ -34,9 +34,10 @@ class PengaturanModel extends Model
     public function setNilai(string $kunci, ?string $nilai, ?int $actorId = null, ?string $keterangan = null): void
     {
         $existing = $this->where('kunci', $kunci)->first();
+        $cleanActor = ($actorId !== null && $actorId > 0) ? $actorId : null;
         $payload = [
             'nilai'       => $nilai,
-            'diubah_oleh' => $actorId,
+            'diubah_oleh' => $cleanActor,
             'diubah_pada' => date('Y-m-d H:i:s'),
         ];
         if ($keterangan !== null) {

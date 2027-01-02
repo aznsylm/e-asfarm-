@@ -26,12 +26,7 @@ class FaqController extends BaseController
             ->groupBy('faqs.id')
             ->orderBy('faqs.created_at', 'DESC')
             ->findAll();
-        
-        // Load categories untuk setiap FAQ
-        foreach($tanyaJawab as &$faq) {
-            $faq['categories'] = $faqModel->getCategories($faq['id']);
-        }
-        
+
         // Get all tanya_jawab categories for tabs
         $tanyaJawabCategories = $categoryModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->findAll();
         

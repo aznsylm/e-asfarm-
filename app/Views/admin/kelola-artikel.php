@@ -131,6 +131,7 @@ $pendingTotal = (isset($pagerPending) && $pagerPending) ? (int) $pagerPending->g
                                 <td class="text-nowrap small text-muted"><?= date('d/m/Y', strtotime($p['created_at'] ?? 'now')) ?></td>
                                 <td class="text-end text-nowrap">
                                     <button type="button" class="btn btn-light btn-sm border" onclick="previewArtikel(<?= (int) $p['id'] ?>)" title="Pratinjau" aria-label="Pratinjau"><i class="bi bi-eye"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" onclick="editArtikel(<?= (int) $p['id'] ?>)" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></button>
                                     <button type="button" class="btn btn-light btn-sm border text-success" onclick="setujuiArtikel(<?= (int) $p['id'] ?>)" title="Setujui" aria-label="Setujui"><i class="bi bi-check-lg"></i></button>
                                     <button type="button" class="btn btn-light btn-sm border text-danger" onclick="tolakArtikel(<?= (int) $p['id'] ?>)" title="Tolak" aria-label="Tolak"><i class="bi bi-x-lg"></i></button>
                                 </td>
@@ -209,5 +210,24 @@ $pendingTotal = (isset($pagerPending) && $pagerPending) ? (int) $pagerPending->g
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="<?= base_url('assets/js/admin-dashboard.js') ?>?v=20270101"></script>
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.js"></script>
+<script>
+$(function () {
+    if ($.fn.summernote && $('#contentArtikel').length) {
+        $('#contentArtikel').summernote({
+            height: 260,
+            placeholder: 'Tulis konten artikel di sini...',
+            styleTags: ['p', 'blockquote', 'h3', 'h4', 'h5'],
+            toolbar: [
+                ['style', ['style']],
+                ['font', ['bold', 'italic', 'underline', 'clear']],
+                ['para', ['ul', 'ol', 'paragraph']],
+                ['insert', ['link']],
+                ['view', ['codeview']]
+            ]
+        });
+    }
+});
+</script>
+<script src="<?= base_url('assets/js/admin-dashboard.js') ?>?v=20270105"></script>
 <?= $this->endSection() ?>

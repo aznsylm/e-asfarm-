@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/user_layout') ?>
 
 <?= $this->section('styles') ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/kelas-orang-tua.css') ?>?v=20270104">
+<link rel="stylesheet" href="<?= base_url('assets/css/kelas-orang-tua.css') ?>?v=20270105">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
@@ -28,7 +28,7 @@ if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
 <div class="kot-page-wrap">
 
 <?php if ($padukuhanKosong): ?>
-<div class="mz-notice mb-3">
+<div class="kot-info-bar is-warning mb-3">
     <div>
         <strong>Padukuhan belum dipilih.</strong> Pilih Padukuhan Anda agar terhubung dengan kader setempat (opsional).
     </div>
@@ -100,13 +100,13 @@ if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
 
     <?php if (! $isCompleted): ?>
         <?php if (! empty($ringkasan['batas_harian_tercapai'])): ?>
-        <div class="mz-notice mz-notice-warning mb-3">
+        <div class="kot-info-bar is-warning mb-3">
             <div>
                 <strong>Target Harian Tercapai:</strong> Anda sudah menyelesaikan <?= (int) ($ringkasan['lulus_hari_ini'] ?? 2) ?> modul hari ini. Lanjutkan modul berikutnya besok agar materi lebih mudah dipahami.
             </div>
         </div>
         <?php else: ?>
-        <div class="mz-notice mb-3">
+        <div class="kot-info-bar mb-3">
             <div>
                 <strong>Cara Belajar:</strong> Buka materi di minggu aktif, klik <em>Tandai Selesai</em>, lalu kerjakan kuis singkat untuk membuka minggu berikutnya (maks. <?= (int) ($ringkasan['maks_lulus_harian'] ?? 2) ?> modul lulus/hari).
             </div>
@@ -121,6 +121,20 @@ if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
             </div>
         </div>
     <?php else: ?>
+        <?php
+            // Cari tahap yang memiliki minggu aktif agar hanya 1 tahap terbuka secara default
+            $activeStageIdx = 0;
+            if (! $isCompleted) {
+                foreach ($ringkasan['tahap_list'] as $idxCheck => $tCheck) {
+                    foreach ($tCheck['minggu'] as $itCheck) {
+                        if (! empty($itCheck['terbuka']) && empty($itCheck['kuis']['lulus'])) {
+                            $activeStageIdx = $idxCheck;
+                            break 2;
+                        }
+                    }
+                }
+            }
+        ?>
         <?php foreach ($ringkasan['tahap_list'] as $stageIdx => $tahap): ?>
             <?php
                 $stageTotal     = count($tahap['minggu']);
@@ -135,7 +149,7 @@ if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
                 }
                 $stageDone  = ($stageTotal > 0 && $stageLulus >= $stageTotal);
                 $collapseId = 'kotStageCollapse' . ($stageIdx + 1);
-                $isExpanded = $isCompleted ? ($stageIdx === 0) : ($stageHasActive || ! $stageDone);
+                $isExpanded = ($stageIdx === $activeStageIdx);
             ?>
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between align-items-start gap-2 flex-nowrap">
@@ -265,7 +279,7 @@ if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
     <div class="card">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h2 class="card-title mb-0">Daftar Nilai Kuis Mingguan</h2>
-            <a href="<?= base_url('pengguna/kelas-orang-tua/ekspor/kuis') ?>" class="btn btn-light btn-sm border">Unduh CSV</a>
+            <button type="button" class="btn btn-primary btn-sm" id="btnUnduhGambarRekap">Unduh Gambar (PNG)</button>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -505,10 +519,43 @@ if (! $isCompleted && ! empty($ringkasan['tahap_list'])) {
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<?php
+$rekapItemsPayload = [];
+if ($activeSection === 'rekap' && ! empty($ringkasan['tahap_list'])) {
+    foreach ($ringkasan['tahap_list'] as $tRec) {
+        foreach ($tRec['minggu'] as $itRec) {
+            $rekapItemsPayload[] = [
+                'minggu' => (int) $itRec['modul']['nomor_minggu'],
+                'topik'  => (string) $itRec['modul']['judul_artikel'],
+                'skor'   => $itRec['kuis']['skor_terbaik'] !== null ? round((float) $itRec['kuis']['skor_terbaik'], 1) : null,
+                'status' => $itRec['kuis']['lulus'] ? 'Lulus' : ($itRec['kuis']['total_percobaan'] > 0 ? 'Belum Lulus' : 'Belum'),
+                'tgl'    => $itRec['kuis']['tanggal_terakhir'] ? date('d/m/Y', strtotime($itRec['kuis']['tanggal_terakhir'])) : '-',
+            ];
+        }
+    }
+}
+$rekapCanvasPayload = [
+    'nama_ortu'      => (string) ($ortu['nama_ortu'] ?? ''),
+    'nama_anak'      => (string) ($anak['nama_anak'] ?? ''),
+    'usia_bulan'     => (int) ($usiaBulan ?? 0),
+    'padukuhan'      => (string) ($padukuhanNama ?: 'Belum dipilih'),
+    'modul_lulus'    => $modulLulus,
+    'total_modul'    => $totalModul,
+    'persen_progres' => $persenProgres,
+    'rata_rata_skor' => round((float) ($ringkasan['rata_rata_skor'] ?? 0), 1),
+    'status_kelas'   => $isCompleted ? 'Selesai & Lulus' : 'Sedang Berjalan',
+    'tanggal_unduh'  => date('d/m/Y H:i') . ' WIB',
+    'logo_url'       => base_url('assets/images/logos/E-Asfarm-Logo.png'),
+    'items'          => $rekapItemsPayload,
+];
+?>
 <script>
 window.KOT_CONFIG = {
     baseUrl: '<?= rtrim(base_url('pengguna/kelas-orang-tua'), '/') ?>'
 };
+<?php if ($activeSection === 'rekap'): ?>
+window.KOT_REKAP_DATA = <?= json_encode($rekapCanvasPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+<?php endif; ?>
 
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-bs-target^="#kotStageCollapse"]').forEach(function (btn) {
@@ -517,6 +564,14 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!targetEl) return;
         targetEl.addEventListener('shown.bs.collapse', function () { btn.textContent = 'Ringkas'; });
         targetEl.addEventListener('hidden.bs.collapse', function () { btn.textContent = 'Lihat'; });
+    });
+
+    ['#collapseRekapTkb', '#collapseRekapSwamedikasi'].forEach(function (sel) {
+        var targetEl = document.querySelector(sel);
+        var btn      = document.querySelector('[data-bs-target="' + sel + '"]');
+        if (!targetEl || !btn) return;
+        targetEl.addEventListener('shown.bs.collapse', function () { btn.textContent = 'Sembunyikan'; });
+        targetEl.addEventListener('hidden.bs.collapse', function () { btn.textContent = 'Lihat Riwayat'; });
     });
 
     var activeCard = document.getElementById('kotActiveWeek');
@@ -537,5 +592,5 @@ document.addEventListener('DOMContentLoaded', function () {
     <?php endif; ?>
 });
 </script>
-<script src="<?= base_url('assets/js/kelas-orang-tua.js') ?>?v=20270104"></script>
+<script src="<?= base_url('assets/js/kelas-orang-tua.js') ?>?v=20270105"></script>
 <?= $this->endSection() ?>

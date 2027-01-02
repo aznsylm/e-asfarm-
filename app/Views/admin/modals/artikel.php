@@ -3,20 +3,19 @@
 
 <!-- Modal Artikel (Bootstrap 5) -->
 <div class="modal fade" id="modalArtikel" tabindex="-1" aria-labelledby="titleArtikel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="titleArtikel">Tambah Artikel</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <form id="formArtikel" enctype="multipart/form-data">
+            <form id="formArtikel" enctype="multipart/form-data" novalidate>
                 <input type="hidden" id="artikelId">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Judul <span class="text-danger">*</span></label>
+                        <label for="titleInput" class="form-label small fw-semibold">Judul <span class="text-danger">*</span></label>
                         <div class="error-message text-danger small mb-1" id="error-title" style="display:none;"></div>
-                        <input type="text" class="form-control form-control-sm" name="title" id="titleInput" placeholder="Masukkan judul artikel" required>
-                        <small class="text-muted helper-text" id="helper-title" style="display:none;">Minimal 10 karakter</small>
+                        <input type="text" class="form-control form-control-sm" name="title" id="titleInput" minlength="5" maxlength="150" placeholder="Masukkan judul artikel (5–150 karakter)" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Kategori <span class="text-danger">*</span> <span class="text-muted fw-normal">(Pilih minimal 1)</span></label>
@@ -28,23 +27,24 @@
                             foreach ($artikelCategories as $cat):
                             ?>
                             <div class="form-check">
-                                <input class="form-check-input artikel-category-checkbox" type="checkbox" name="categories[]" value="<?= (int) $cat['id'] ?>" id="artCat<?= (int) $cat['id'] ?>">
+                                <input class="form-check-input artikel-category-checkbox" type="checkbox" name="categories[]" value="<?= (int) $cat['id'] ?>" data-name="<?= esc($cat['name'], 'attr') ?>" id="artCat<?= (int) $cat['id'] ?>">
                                 <label class="form-check-label small" for="artCat<?= (int) $cat['id'] ?>"><?= esc($cat['name']) ?></label>
                             </div>
                             <?php endforeach; ?>
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-semibold">Konten <span class="text-danger">*</span></label>
+                        <label for="contentArtikel" class="form-label small fw-semibold">Konten <span class="text-danger">*</span></label>
                         <div class="error-message text-danger small mb-1" id="error-content" style="display:none;"></div>
-                        <textarea class="form-control form-control-sm" name="content" id="contentArtikel" rows="5" placeholder="Tulis konten artikel di sini..." required></textarea>
-                        <small class="text-muted helper-text" id="helper-content" style="display:none;">Minimal 50 karakter</small>
+                        <textarea class="form-control form-control-sm" name="content" id="contentArtikel" rows="5" placeholder="Tulis konten artikel di sini..."></textarea>
+                        <div class="form-text">Minimal 20 karakter teks.</div>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-semibold">Gambar <span class="text-danger">*</span></label>
+                        <label for="imageArtikel" class="form-label small fw-semibold">Gambar <span class="text-danger" id="imageArtikelReqMark">*</span></label>
                         <div class="error-message text-danger small mb-1" id="error-image" style="display:none;"></div>
-                        <input type="file" class="form-control form-control-sm" name="image" id="imageArtikel" accept="image/jpeg,image/jpg,image/png,image/webp" required>
-                        <small class="text-muted">Format: JPG, PNG, WEBP · Maksimal 2 MB</small>
+                        <input type="file" class="form-control form-control-sm" name="image" id="imageArtikel" accept="image/jpeg,image/jpg,image/png,image/webp">
+                        <div class="small text-muted mt-1" id="currentArtikelImage" style="display:none;"></div>
+                        <div class="form-text">Format: JPG, PNG, WEBP · Maksimal 2 MB. Kosongkan saat edit jika tidak ingin mengganti gambar.</div>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -58,7 +58,7 @@
 
 <!-- Modal Preview Artikel (Bootstrap 5) -->
 <div class="modal fade" id="modalPreviewArtikel" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Detail Artikel</h5>
@@ -110,29 +110,6 @@
     </div>
 </div>
 
-<!-- Summernote BS5 JS -->
 <script>
 const dataArticles = <?= json_encode($articles ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-
-document.addEventListener('DOMContentLoaded', function() {
-    var snScript = document.createElement('script');
-    snScript.src = 'https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.js';
-    snScript.onload = function () {
-        if (window.jQuery && $.fn.summernote && $('#contentArtikel').length) {
-            $('#contentArtikel').summernote({
-                height: 260,
-                placeholder: 'Tulis konten artikel di sini...',
-                toolbar: [
-                    ['style', ['bold', 'italic', 'underline', 'clear']],
-                    ['para', ['ul', 'ol', 'paragraph']],
-                    ['insert', ['link']],
-                    ['view', ['codeview']]
-                ]
-            });
-        }
-    };
-    document.body.appendChild(snScript);
-
-    $('#titleInput').on('focus', function() { $('#helper-title').slideDown(150); }).on('blur', function() { $('#helper-title').slideUp(150); });
-});
 </script>

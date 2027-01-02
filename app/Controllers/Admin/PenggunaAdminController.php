@@ -261,18 +261,11 @@ class PenggunaAdminController extends BaseController
             }
         }
 
-        $requestedRole = trim((string) ($this->request->getPost('role') ?? ''));
-        if ($requestedRole === 'superadmin') {
-            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Tidak dapat mengubah role menjadi SuperAdmin.']);
-        }
-
         $isGoogleUser  = ($targetUser['auth_provider'] ?? 'manual') === 'google';
-        $effectiveRole = ($userRole === 'superadmin' && in_array($requestedRole, ['pengguna', 'admin'], true))
-            ? $requestedRole
-            : (string) $targetUser['role'];
+        $effectiveRole = (string) $targetUser['role'];
 
-        if ($isGoogleUser && $effectiveRole !== 'pengguna') {
-            return $this->response->setJSON(['success' => false, 'message' => 'Akun pasien Google tidak dapat diubah menjadi Admin. Buat akun Admin terpisah dengan login manual.']);
+        if (! in_array($effectiveRole, ['pengguna', 'admin'], true)) {
+            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => 'Role akun ini tidak dapat diubah dari halaman ini.']);
         }
 
         $fullName = preg_replace('/\s+/u', ' ', trim((string) $this->request->getPost('full_name'))) ?? '';

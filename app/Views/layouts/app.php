@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="<?= base_url('assets/css/public/pages.css') ?>?v=20270108">
 
   <?= $this->renderSection('head') ?>
+  <?= $this->renderSection('styles') ?>
 </head>
 <body>
 

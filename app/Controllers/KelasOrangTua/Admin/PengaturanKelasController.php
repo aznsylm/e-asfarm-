@@ -18,16 +18,33 @@ class PengaturanKelasController extends BaseController
 
         if ($this->request->getMethod() === 'post') {
             $rules = [
-                'skor_minimal_lulus'           => 'required|decimal|greater_than_equal_to[1]|less_than_equal_to[100]',
-                'wa_apoteker_klinis_nama'      => 'required|max_length[150]',
-                'wa_apoteker_klinis_nomor'     => 'required|max_length[20]',
-                'wa_apoteker_etnomedisin_nama' => 'required|max_length[150]',
-                'wa_apoteker_etnomedisin_nomor'=> 'required|max_length[20]',
-                'template_pesan_wa'            => 'required',
-                'penandatangan_sertifikat'     => 'required|max_length[150]',
+                'skor_minimal_lulus'            => 'required|decimal|greater_than_equal_to[1]|less_than_equal_to[100]',
+                'maks_modul_lulus_per_hari'     => 'required|is_natural_no_zero|less_than_equal_to[12]',
+                'wa_apoteker_klinis_nama'       => 'required|min_length[3]|max_length[150]',
+                'wa_apoteker_klinis_nomor'      => 'required|max_length[20]',
+                'wa_apoteker_etnomedisin_nama'  => 'required|min_length[3]|max_length[150]',
+                'wa_apoteker_etnomedisin_nomor' => 'required|max_length[20]',
+                'template_pesan_wa'             => 'required|min_length[20]|max_length[1500]',
+                'penandatangan_sertifikat'      => 'required|min_length[3]|max_length[150]',
+                'jabatan_penandatangan'         => 'permit_empty|max_length[150]',
             ];
 
-            if (! $this->validate($rules)) {
+            $messages = [
+                'skor_minimal_lulus' => [
+                    'greater_than_equal_to' => 'Batas lulus global minimal 1%.',
+                    'less_than_equal_to'    => 'Batas lulus global maksimal 100%.',
+                ],
+                'maks_modul_lulus_per_hari' => [
+                    'is_natural_no_zero' => 'Batas modul lulus per hari minimal 1 modul.',
+                    'less_than_equal_to' => 'Batas modul lulus per hari maksimal 12 modul.',
+                ],
+                'template_pesan_wa' => [
+                    'min_length' => 'Template pesan WhatsApp minimal 20 karakter.',
+                    'max_length' => 'Template pesan WhatsApp maksimal 1.500 karakter agar tautan WhatsApp tetap valid.',
+                ],
+            ];
+
+            if (! $this->validate($rules, $messages)) {
                 return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
             }
 
@@ -45,14 +62,15 @@ class PengaturanKelasController extends BaseController
 
             $waKlinis = $normalizeWa((string) $this->request->getPost('wa_apoteker_klinis_nomor'));
             $waEtno   = $normalizeWa((string) $this->request->getPost('wa_apoteker_etnomedisin_nomor'));
-            if (strlen($waKlinis) < 10 || strlen($waKlinis) > 15 || strlen($waEtno) < 10 || strlen($waEtno) > 15) {
-                return redirect()->back()->withInput()->with('error', 'Nomor WhatsApp Apoteker harus berisi 10–15 digit angka valid (contoh: 62819xxxx atau 0819xxxx).');
+            if (! preg_match('/^628[0-9]{7,12}$/', $waKlinis) || ! preg_match('/^628[0-9]{7,12}$/', $waEtno)) {
+                return redirect()->back()->withInput()->with('error', 'Nomor WhatsApp Apoteker harus 10–15 digit nomor seluler Indonesia (contoh: 62819xxxx atau 0819xxxx).');
             }
 
             $actorId = (int) session()->get('user_id');
             $fields  = [
                 'skor_minimal_lulus'            => trim((string) $this->request->getPost('skor_minimal_lulus')),
-                'izinkan_daftar_mandiri'        => $this->request->getPost('izinkan_daftar_mandiri') ? '1' : '0',
+                'maks_modul_lulus_per_hari'     => (string) (int) $this->request->getPost('maks_modul_lulus_per_hari'),
+                'izinkan_daftar_mandiri'        => $this->request->getPost('izinkan_daftar_mandiri') === '1' ? '1' : '0',
                 'wa_apoteker_klinis_nama'       => trim((string) $this->request->getPost('wa_apoteker_klinis_nama')),
                 'wa_apoteker_klinis_nomor'      => $waKlinis,
                 'wa_apoteker_etnomedisin_nama'  => trim((string) $this->request->getPost('wa_apoteker_etnomedisin_nama')),
@@ -63,7 +81,7 @@ class PengaturanKelasController extends BaseController
             ];
 
             foreach ($fields as $kunci => $nilai) {
-                $model->setNilai($kunci, $nilai, $actorId);
+                $model->setNilai($kunci, $nilai, $actorId > 0 ? $actorId : null);
             }
 
             return redirect()->to('/admin/kelola-kelas/pengaturan')

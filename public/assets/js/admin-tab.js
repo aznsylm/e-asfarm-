@@ -19,8 +19,7 @@ function tambahAdmin() {
     $('#googleAccountNotice').hide();
 
     if ($('#roleInput').length) {
-        $('#roleInput').val('admin').prop('disabled', false);
-        $('#roleFieldWrap').show();
+        $('#roleInput').val('admin');
     }
     $('#padReqMark').show();
     $('#phoneReqMark').show();

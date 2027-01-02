@@ -90,6 +90,7 @@
                         <textarea class="form-control form-control-sm" name="address" id="addressInput" rows="2" maxlength="255" placeholder="Dusun, RT/RW, Kalurahan"></textarea>
                     </div>
 
+                    <input type="hidden" name="role" id="roleInput" value="pengguna">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6" id="activeFieldWrap" style="display:none;">
                             <label class="form-label small fw-semibold">Status Akun</label>
@@ -98,15 +99,6 @@
                                 <option value="0">Nonaktif</option>
                             </select>
                         </div>
-                        <?php if (session()->get('role') === 'superadmin'): ?>
-                        <div class="col-md-6" id="roleFieldWrap">
-                            <label class="form-label small fw-semibold">Role <span class="text-danger">*</span></label>
-                            <select class="form-select form-select-sm" name="role" id="roleInput" required>
-                                <option value="pengguna">Pasien</option>
-                                <option value="admin">Admin Padukuhan</option>
-                            </select>
-                        </div>
-                        <?php endif; ?>
                     </div>
 
                     <div class="mb-2" id="passwordFieldAdd">
@@ -218,13 +210,5 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    const roleSelect = document.getElementById('roleInput');
-    if (roleSelect) {
-        roleSelect.addEventListener('change', function() {
-            const isAdminRole = this.value === 'admin';
-            $('#padReqMark').toggle(isAdminRole);
-            $('#phoneReqMark').toggle(isAdminRole || !$('#penggunaId').val());
-        });
-    }
 });
 </script>

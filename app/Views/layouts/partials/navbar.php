@@ -2,10 +2,21 @@
 $uri = service('uri');
 $seg1 = $uri->getTotalSegments() >= 1 ? $uri->getSegment(1) : '';
 
-$navFaqCats = [];
+$firstFaqSlug = 'umum';
 try {
-    $catModel = new \App\Models\CategoryModel();
-    $navFaqCats = $catModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->findAll();
+    $cachedSlug = cache('pub_first_faq_slug');
+    if (is_string($cachedSlug) && $cachedSlug !== '') {
+        $firstFaqSlug = $cachedSlug;
+    } else {
+        $catRow = (new \App\Models\CategoryModel())
+            ->select('slug')
+            ->where(['type' => 'tanya_jawab', 'is_active' => 1])
+            ->first();
+        if (! empty($catRow['slug'])) {
+            $firstFaqSlug = (string) $catRow['slug'];
+            cache()->save('pub_first_faq_slug', $firstFaqSlug, 600);
+        }
+    }
 } catch (\Throwable $e) {
     // Graceful fallback if DB unavailable
 }
@@ -13,7 +24,6 @@ try {
 $isLoggedIn = session()->get('logged_in') === true;
 $userRole   = session()->get('role') ?? 'pengguna';
 $isAdmin    = in_array($userRole, ['admin', 'superadmin'], true);
-$firstFaqSlug = !empty($navFaqCats) ? $navFaqCats[0]['slug'] : 'umum';
 ?>
 <header id="siteHeader" class="site-header sticky-top">
   <div class="container">

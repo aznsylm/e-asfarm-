@@ -37,7 +37,7 @@
                     <div class="mb-2">
                         <label class="form-label small fw-semibold">Jawaban <span class="text-danger">*</span></label>
                         <div class="error-message text-danger small mb-1" id="error-jawaban" style="display:none;"></div>
-                        <textarea class="form-control form-control-sm" name="jawaban" id="jawabanFaq" rows="5" placeholder="Tulis jawaban di sini..." required></textarea>
+                        <textarea class="form-control form-control-sm" name="jawaban" id="jawabanFaq" rows="5" placeholder="Tulis jawaban di sini..."></textarea>
                         <small class="text-muted helper-text" id="helper-jawaban" style="display:none;">Minimal 20 karakter</small>
                     </div>
                 </div>

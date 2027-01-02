@@ -32,33 +32,42 @@ class Home extends BaseController
 
         $title = 'Beranda';
 
-        // 6 artikel terbaru (dipakai juga untuk variasi tampilan & kompatibilitas view)
-        $latestArticles = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(6)->findAll();
+        // 5 artikel terbaru untuk layout editorial asimetris Beranda (1 Utama + 4 Pendamping)
+        $latestArticles = $articles
+            ->select('id, title, slug, category, image, author_name, views, created_at, LEFT(content, 260) as content')
+            ->where('status', 'approved')
+            ->orderBy('id', 'DESC')
+            ->findAll(5);
         $data = array_map(fn($item) => (object) $item, $latestArticles ?: []);
         $data1 = array_slice($data, 0, 1);
         $data3 = array_slice($data, 0, 2);
         $dataFourPosts = array_slice($data, 0, 4);
 
-        // Statistik real dari database
-        $totalArtikel = $articles->where('status', 'approved')->countAllResults();
-        $totalPadukuhan = $padukuhanModel->countAllResults();
-        $totalPoster = $posterModel->countAllResults();
-        $totalModul = $modulModel->countAllResults();
-        $totalPeserta = (new MonitoringIbuHamilModel())->where('status', 'active')->countAllResults()
-            + (new MonitoringBalitaModel())->countAllResults()
-            + (new MonitoringRemajaModel())->countAllResults();
+        // Statistik real dari database (cache ringan 5 menit agar Beranda cepat diakses)
+        $stats = cache('pub_beranda_stats');
+        if (! is_array($stats)) {
+            $totalArtikel = $articles->where('status', 'approved')->countAllResults();
+            $totalPadukuhan = $padukuhanModel->countAllResults();
+            $totalPoster = $posterModel->countAllResults();
+            $totalModul = $modulModel->countAllResults();
+            $totalPeserta = (new MonitoringIbuHamilModel())->where('status', 'active')->countAllResults()
+                + (new MonitoringBalitaModel())->countAllResults()
+                + (new MonitoringRemajaModel())->countAllResults();
 
-        $stats = [
-            'artikel' => $totalArtikel,
-            'padukuhan' => $totalPadukuhan,
-            'materi' => $totalPoster + $totalModul,
-            'peserta' => $totalPeserta,
-        ];
+            $stats = [
+                'artikel' => $totalArtikel,
+                'padukuhan' => $totalPadukuhan,
+                'materi' => $totalPoster + $totalModul,
+                'peserta' => $totalPeserta,
+            ];
+            cache()->save('pub_beranda_stats', $stats, 300);
+        }
+        $totalArtikel = (int) ($stats['artikel'] ?? 0);
 
         // Running text / announcement bar
         $latestDownloads = $runningTextModel->getRunningTextItems();
         if (empty($latestDownloads)) {
-            $fallbackPosters = $posterModel->orderBy('created_at', 'DESC')->limit(5)->findAll();
+            $fallbackPosters = $posterModel->orderBy('created_at', 'DESC')->findAll(5);
             $latestDownloads = array_map(function ($item) {
                 return [
                     'item_type' => 'poster',
@@ -68,17 +77,19 @@ class Home extends BaseController
             }, $fallbackPosters);
         }
 
-        // Poster, modul, dan FAQ preview untuk Beranda
-        $latestPosters = $posterModel->orderBy('created_at', 'DESC')->limit(4)->findAll();
-        $latestModuls = $modulModel->orderBy('created_at', 'DESC')->limit(4)->findAll();
-        $faqs = $faqModel->orderBy('id', 'DESC')->limit(5)->findAll();
+        // Poster, modul, dan 4 FAQ ringkas + daftar kategori FAQ untuk Beranda
+        $latestPosters = $posterModel->orderBy('created_at', 'DESC')->findAll(4);
+        $latestModuls  = $modulModel->orderBy('created_at', 'DESC')->findAll(4);
+        $faqs          = $faqModel->orderBy('id', 'DESC')->findAll(4);
+        $totalFaqs     = $faqModel->countAllResults();
+        $faqCategories = $categoryModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->orderBy('name', 'ASC')->findAll();
 
         // Kategori artikel aktif & link dinamis (fix: 'artikel/{slug}', bukan 'artikel/kategori/{slug}')
         $artikelCategories = $categoryModel->where(['type' => 'artikel', 'is_active' => 1])->findAll();
         $firstArtikelCategory = $artikelCategories[0] ?? null;
         $artikelLink = $firstArtikelCategory ? 'artikel/' . $firstArtikelCategory['slug'] : 'artikel';
 
-        $firstTanyaJawabCategory = $categoryModel->where(['type' => 'tanya_jawab', 'is_active' => 1])->first();
+        $firstTanyaJawabCategory = $faqCategories[0] ?? null;
         $tanyaJawabLink = $firstTanyaJawabCategory ? 'tanya-jawab/' . $firstTanyaJawabCategory['slug'] : 'tanya-jawab/umum';
 
         $categories = [['name' => 'Farmasi'], ['name' => 'Gizi'], ['name' => 'Bidan']];
@@ -86,7 +97,7 @@ class Home extends BaseController
         return view('home', compact(
             'title', 'data', 'data1', 'data3', 'dataFourPosts', 'categories',
             'totalArtikel', 'stats', 'latestDownloads', 'latestPosters', 'latestModuls',
-            'faqs', 'artikelCategories', 'artikelLink', 'tanyaJawabLink'
+            'faqs', 'totalFaqs', 'faqCategories', 'artikelCategories', 'artikelLink', 'tanyaJawabLink'
         ));
     }
 
@@ -144,7 +155,7 @@ class Home extends BaseController
         $kategori = $this->request->getPost('kategori');
         
         if ($kategori === 'semua') {
-            $data = $articles->where('status', 'approved')->orderBy('id', 'DESC')->limit(5)->findAll();
+            $data = $articles->where('status', 'approved')->orderBy('id', 'DESC')->findAll(5);
         } else {
             // Find category by slug
             $categoryModel = new CategoryModel();
@@ -159,8 +170,7 @@ class Home extends BaseController
                     ->where('articles.status', 'approved')
                     ->groupBy('articles.id')
                     ->orderBy('articles.created_at', 'DESC')
-                    ->limit(5)
-                    ->findAll();
+                    ->findAll(5);
             } else {
                 $data = [];
             }
